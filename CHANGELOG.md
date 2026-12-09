@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- TODO: SIG-9 names the indoor venues, MARK Salzburg and Gasthof Gut Staudham near Wasserburg.
+- TODO: SIG-9 counts 6 Achenbach 18 at MARK Salzburg and none at Krampustek.
+- TODO: SIG-9 records PSL's Soundcraft stagebox, the CAT core and its DSP amplifiers for Krampustek.
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
 
