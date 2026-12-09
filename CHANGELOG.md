@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
 
 ## [0.158.5] - 2026-11-05
