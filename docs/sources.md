@@ -17,10 +17,12 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 | | | | `PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx`, confirmed by the owner | Width 0.59 m; weight 85 kg (70 empty + 15 driver) |
 | | | | `Hardware/Hardware Overview.xlsx` | Quantity 14, 38–200 Hz, 1800 W, driver models |
 | | | | `145dB Frequency Response_ 38Hz ~ 200Hz.docx`, a one-line note in the Drive's Flexy folder, removed on 17.10.2026 after this transcription | The claim "145dB Frequency Response: 38Hz ~ 200Hz". Unmeasured, recorded as a claim only |
+| | | | Owner, 2026-12-17 | MrFlexySMP gives 38–200 Hz as the most the design does; he simulated and designed it but never built one, so the band is a simulation |
 | `skram` | Josh Ricci SKRAM | `plans` | `Josh Ricci (SKRAM, OTHORN, GHORN, SKHORN)/Skram Panel List.csv` | Cut list: largest panel 914 × 813 mm at 18 mm, and 813 × 574 giving 574 + 2×18 = 610 mm width |
 | | | | Josh Ricci's published SKRAM design (24″ × 32″ × 36″) | Independent confirmation of the same 0.610 × 0.813 × 0.914 m |
 | | | | `PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx` | Weight 90 kg (56 empty + 34 driver), 1800 W |
 | | | | `Josh Ricci (…)/SKRAM Driver.xlsx` | 21″ driver shortlist ranked by efficiency per euro |
+| | | | [JW Sound: Ricci's SKRAM plans](https://www.jwsound.live/designs/riccis-skram-subwoofer), hosted with Josh Ricci's permission, read 2026-12-17 | Vent tuning: all vents open 29.5 Hz, three 25.5 Hz, two 20.5 Hz, one 14.5 Hz; 52 kg unloaded; driver list includes the 18Sound 21NLW9601. No high-pass or EQ recommendation published there |
 | `tecnare-m2122` | — (factory cabinet) | `datasheet` | [Tecnare L2122LT datasheet](https://www.tecnare.co/wp-content/uploads/2020/01/l2122lt.pdf) | 96 × 50 front / 34.5 rear × 52 cm, 68 kg, 60° × 40°, 150 Hz–20 kHz, crossover, impedance. Same cabinet geometry as the M2122 |
 | | | | The owner, 2026-10-15 | The re-fitted driver complement: 2× 18Sound 12NMB1000, 1× PRV D4400Ti-Nd, 2× PRV D280Ti-B. `Hardware/Hardware Overview.xlsx` listed an older one (Celestion 12″, RCF ND650, B&C DE25), and its quantity of 2 counts only the factory pair |
 | | | | [PRV D4400Ti-Nd datasheet](https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf) | 2″ exit, 200 W nominal |

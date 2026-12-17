@@ -21,6 +21,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
 
+## [0.158.6] - 2026-12-17
+
+### Changed
+
+- `skram`: plans URL, vent tuning from the JW Sound plans page, driven from 20 Hz with all vents open (owner)
+- `flexy-folded-horn-hybrid`: 38–200 Hz is MrFlexySMP's simulation of a design he never built (owner)
+- `docs/sources.md`: both sources
+
 ## [0.158.5] - 2026-11-05
 
 ### Added
