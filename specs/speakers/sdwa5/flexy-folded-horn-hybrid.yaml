@@ -1,5 +1,5 @@
-# Dimensions from the design's own CAD mesh, published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj.
-# See docs/sources.md.
+# The plan gives 591 mm across: 555 mm between two 18 mm sides. The one-wall OBJ spans 573 mm.
+# Both the two-wall OBJ and the STL span 588 mm at full scale. See docs/sources.md.
 id: flexy-folded-horn-hybrid
 name: "Flexy Folded Horn Hybrid"
 category: speaker
@@ -17,9 +17,9 @@ clone_of:
 provenance: plans
 deviations: |
   Width is 0.591 m — confirmed by the owner and by
-  PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx. The original CAD export in Drive measures only
-  0.573 m across, so it is missing roughly 17 mm of the real cabinet (side cladding or a baffle the
-  model leaves out). The `flexy-1to10.stl` export this spec uses measures 0.588 m and passes within the
+  PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx. The original CAD export in Drive measures
+  0.573 m across. It omits one 18 mm side wall from the plan.
+  The `flexy-1to10.stl` export this spec uses measures 0.588 m and passes within the
   5 mm tolerance. Height and depth are taken from the mesh, which agrees with the spreadsheet's
   rounded 0.76 / 0.96 while being more precise.
 
@@ -139,8 +139,9 @@ mesh_override:
         section_m: [ [ 0.2625, -0.2115 ], [ 0.3875, -0.2115 ], [ 0.3875, -0.1535 ], [ 0.2625, -0.1535 ] ] }
 
 notes: |
-  The backbone of the PA — 14 cabinets, 1190 kg of sub on its own.
-  Drivers across the 14: 6x Eighteensound 18NLW9601 and 8x 18NLW9600 (both 18", 1800 W, 8 Ohm).
+  The 12 cabinets in the inventory weigh 1020 kg at 85 kg each.
+  The earlier 14-cabinet list named 6x Eighteensound 18NLW9601 and 8x 18NLW9600
+  (both 18", 1800 W, 8 Ohm). The split for the 12 cabinets is unconfirmed.
   38-200 Hz, 1800 W continuous per cabinet.
   The full-scale CAD is published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj. It imports cleanly with
   `units: mm` and `rotate_deg: [90, 0, 90]`, and its depth and height match this spec exactly — but it is
