@@ -358,7 +358,9 @@ def cut_handles(plan, body, front_height):
         modifier = body.modifiers.new(name="handle-%s" % side, type="BOOLEAN")
         modifier.operation = "DIFFERENCE"
         modifier.object = cutter
-        modifier.solver = "FAST"
+        # Blender 4.3 calls the floating-point solver FAST, newer builds expose it as FLOAT.
+        solvers = modifier.bl_rna.properties["solver"].enum_items
+        modifier.solver = "FLOAT" if "FLOAT" in solvers else "FAST"
 
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.modifier_apply(modifier=modifier.name)

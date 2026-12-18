@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Scale model export](docs/print.md) for TOOL-25. Select a speaker and a 1:N scale, export its geometry in
+  millimetres and optionally reconstruct a single closed shell. Generated files stay under `build/print/`.
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: TOOL-29 re-measured, still 68 open alerts and both pins unchanged.
@@ -15,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- [Speaker sources](docs/sources.md) distinguish the Flexy side walls, SKRAM rails and estimated Tecnare recess.
+  Correct the old Flexy count in the notes to match the inventory. Placement dimensions stay the same.
+- The handle cutter selects the floating-point Boolean solver under either Blender name, FAST or FLOAT.
 - TODO: SIG-9 names the indoor venues, MARK Salzburg and Gasthof Gut Staudham near Wasserburg.
 - TODO: SIG-9 counts 6 Achenbach 18 at MARK Salzburg and none at Krampustek.
 - TODO: SIG-9 records PSL's Soundcraft stagebox, the CAT core and its DSP amplifiers for Krampustek.
