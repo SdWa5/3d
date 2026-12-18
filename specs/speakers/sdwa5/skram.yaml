@@ -56,13 +56,11 @@ audio:
   mouth_side: low
 
 # Josh Ricci's own CAD, from the SKRAM DIY Package (STEP Files/SKRAM 3D.step), converted with
-# `ddev mesh-convert`. Native orientation is already ours except for a 180 deg turn: the Fusion files
-# are named "CAM", so the assembly is laid out for machining, and the vents ended up facing away.
-# Turned round, the front shows the vent array with the 21" cone visible through it.
+# `ddev mesh-convert`. C Front Panel faces +Y in the STEP file. Rotating about Z turns the
+# vents towards -Y and leaves the feet underneath. The CAD includes the driver cut-out only.
 #
-# The CAD measures 619.6 x 812.8 x 924.4 mm, so it is ~10 mm over the published 24" width and 36"
-# height. The published figures are kept here and the tolerance admits the CAD; measuring the built
-# cabinet will settle which is right.
+# The bare cabinet measures 609.6 x 914.4 x 812.8 mm (W x H x D). Side rails add 10 mm of
+# width and feet add 10 mm of height. See docs/sources.md for the two bounding boxes.
 mesh_override:
   path: meshes/skram.stl
   units: mm

@@ -72,6 +72,9 @@ ddev exec bin/console build:all           # all of the above, in order
 ddev exec bin/console list                # all commands
 ```
 
+For a **scale model**, [export a speaker as STL](docs/print.md) by id and scale. The export can read
+a published GLB or the result of `models:build`. A separate `--solid` pass makes a one-piece miniature.
+
 `scene:fly-through` renders an MP4 between the outer stacks' far focus points. Use
 `--camera-aim=perpendicular --lens=42` for a fixed view normal to the systems with a narrower field of view.
 See [fly-through videos](docs/scenes.md#fly-through-videos) for duration, frame rate and quality options.

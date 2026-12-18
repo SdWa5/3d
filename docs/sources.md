@@ -13,18 +13,19 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 
 | Device | Clones | Reference | Source | What came from it |
 |--------|--------|-----------|--------|-------------------|
-| `flexy-folded-horn-hybrid` | MrFlexySMP Folded Horn Hybrid ([video](https://www.youtube.com/watch?v=tzwWSL8TyKI)) | `cad` | [`published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj`](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj), formerly `MrFlexySMPs Folded Horn Hybrid/3d models/subwoofer v28.obj` in Drive | Height and depth off the mesh bounding box: 0.763 × 0.964 m. Its width reads 0.573 m and is **wrong** — see `deviations` |
+| `flexy-folded-horn-hybrid` | MrFlexySMP Folded Horn Hybrid ([video](https://www.youtube.com/watch?v=tzwWSL8TyKI)) | `cad` | [`published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj`](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj), formerly `MrFlexySMPs Folded Horn Hybrid/3d models/subwoofer v28.obj` in Drive | Height and depth 763 × 964 mm. The export includes one side wall and measures 573 mm across. |
+| | | `plans` | Mr Flexy SMPS front/top and side views, cross-checked against the [Flexy cut list](../published/flexy-folded-horn-hybrid/flexy-cutlist.csv) | 591 × 763 × 964 mm (W × H × D). Top and bottom (05, 06) span 555 mm between two 18 mm sides (21). The three upper openings and two dividers also add up to 555 mm (176 + 18 + 167 + 18 + 176). |
 | | | | `PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx`, confirmed by the owner | Width 0.59 m; weight 85 kg (70 empty + 15 driver) |
-| | | | `Hardware/Hardware Overview.xlsx` | Quantity 14, 38–200 Hz, 1800 W, driver models |
+| | | | `Hardware/Hardware Overview.xlsx` | 38–200 Hz, 1800 W, driver models. The sheet listed 14 cabinets. Release 0.26.0 corrected the count to 12. |
 | | | | `145dB Frequency Response_ 38Hz ~ 200Hz.docx`, a one-line note in the Drive's Flexy folder, removed on 17.10.2026 after this transcription | The claim "145dB Frequency Response: 38Hz ~ 200Hz". Unmeasured, recorded as a claim only |
 | | | | Owner, 2026-12-17 | MrFlexySMP gives 38–200 Hz as the most the design does; he simulated and designed it but never built one, so the band is a simulation |
 | `skram` | Josh Ricci SKRAM | `plans` | `Josh Ricci (SKRAM, OTHORN, GHORN, SKHORN)/Skram Panel List.csv` | Cut list: largest panel 914 × 813 mm at 18 mm, and 813 × 574 giving 574 + 2×18 = 610 mm width |
-| | | | Josh Ricci's published SKRAM design (24″ × 32″ × 36″) | Independent confirmation of the same 0.610 × 0.813 × 0.914 m |
+| | | | Josh Ricci's published SKRAM design (24″ wide, 32″ deep, 36″ high) | 609.6 × 914.4 × 812.8 mm (W × H × D) before [the rails](#skram-cabinet-and-rails). |
 | | | | `PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx` | Weight 90 kg (56 empty + 34 driver), 1800 W |
 | | | | `Josh Ricci (…)/SKRAM Driver.xlsx` | 21″ driver shortlist ranked by efficiency per euro |
 | | | | [JW Sound: Ricci's SKRAM plans](https://www.jwsound.live/designs/riccis-skram-subwoofer), hosted with Josh Ricci's permission, read 2026-12-17 | Vent tuning: all vents open 29.5 Hz, three 25.5 Hz, two 20.5 Hz, one 14.5 Hz; 52 kg unloaded; driver list includes the 18Sound 21NLW9601. No high-pass or EQ recommendation published there |
 | `tecnare-m2122` | — (factory cabinet) | `datasheet` | [Tecnare L2122LT datasheet](https://www.tecnare.co/wp-content/uploads/2020/01/l2122lt.pdf) | 96 × 50 front / 34.5 rear × 52 cm, 68 kg, 60° × 40°, 150 Hz–20 kHz, crossover, impedance. Same cabinet geometry as the M2122 |
-| | | | The owner, 2026-10-15 | The re-fitted driver complement: 2× 18Sound 12NMB1000, 1× PRV D4400Ti-Nd, 2× PRV D280Ti-B. `Hardware/Hardware Overview.xlsx` listed an older one (Celestion 12″, RCF ND650, B&C DE25), and its quantity of 2 counts only the factory pair |
+| | | | The owner, 2026-10-15 | Target complement of 2× 18Sound 12NMB1000, 1× PRV D4400Ti-Nd and 2× PRV D280Ti-B. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) records the remaining HF work per cabinet. `Hardware/Hardware Overview.xlsx` listed an older complement (Celestion 12″, RCF ND650, B&C DE25), and its quantity of 2 counts only the factory pair. |
 | | | | [PRV D4400Ti-Nd datasheet](https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf) | 2″ exit, 200 W nominal |
 | `tecnare-m2122-clone` | Tecnare M2122 | `datasheet` | Same L2122LT datasheet, via its own originals | Geometry, assumed copied exactly. Weight is the factory figure used as a placeholder — a self-built cabinet rarely matches it |
 | | | | The owner | That three M2122-shaped tops exist: two factory, one self-built |
@@ -601,7 +602,7 @@ tape-measure job. Two figures agree exactly and are worth stating for that reaso
 |--------|----------------|----------------|--------|
 | `achenbach-18` driver | B&C 18TBW100, from `Hardware/Hardware Overview.xlsx` | RCF L18P300 | **Unresolved.** Two different 18″ drivers in the same cabinet. One of the two records is stale, and only opening the box settles it |
 | `achenbach-18` passband | 35–1000 Hz, from `Hardware/Hardware Overview.xlsx` | 35–1500 Hz | **Unresolved**, and it matters: the upper bound decides what the cabinet is asked to reproduce |
-| `tecnare-m2122` drivers | Celestion 12″, RCF ND650, B&C DE25 — the re-fitted complement | 2× 12NMB1000 LF, plus 2× D280Ti-B and 1× D4400Ti-Nd HF | **Resolved 2026-10-15 for the sheet.** The owner confirmed its drivers, and the spec notes now record the passive MF/HF split at 6.5 kHz |
+| `tecnare-m2122` drivers | Earlier Hardware Overview entry (Celestion 12″, RCF ND650, B&C DE25) | 2× 12NMB1000 LF, 1× D4400Ti-Nd MF and 2× D280Ti-B HF | **Resolved 2026-10-15 for the sheet.** The owner confirmed the target drivers. The spec notes record the passive MF/HF split at 6.5 kHz. |
 | `tip10000q` and `mm14k` gain | not recorded here | The sheet's live `Amp_GainSelector` has all four amps at 32 or 34 dB. `Amp_GainSelector.csv`, in the same Drive folder, recommends **41 dB** for the TIP10000q and **44 dB** for the MM14K, and says in its own notes that a lower setting "cannot reach BR RMS limit" | **The sheet disagrees with the CSV beside it** about the one thing the CSV exists to decide. A gain setting is a DIP switch, so this is readable off the amplifier |
 
 **What the sheet adds rather than contradicts** is the electrical half that no spec here carries. RMS
@@ -653,12 +654,12 @@ everything, and what it is good for.
 
 | Device | Detailed geometry? | Source |
 |--------|--------------------|--------|
-| `flexy-folded-horn-hybrid` | **yes** — four folded-horn mouths | [`published/flexy-folded-horn-hybrid/cad/flexy-1to10.stl`](../published/flexy-folded-horn-hybrid/cad/flexy-1to10.stl), formerly `Merch/CAD/3D Print Smoking paper rolls case - 3381901/files/flexy.stl`: 1:10, watertight, 2817 faces. `units: cm`, `rotate_deg: [90, 0, 90]`, 3 mm narrower than the spec |
+| `flexy-folded-horn-hybrid` | **yes** — three upper openings and a lower horn mouth | [`flexy-1to10.stl`](../published/flexy-folded-horn-hybrid/cad/flexy-1to10.stl), formerly `Merch/CAD/3D Print Smoking paper rolls case - 3381901/files/flexy.stl`. The 1:10 STL stores 2824 triangles. With `units: cm` and `rotate_deg: [90, 0, 90]` it spans 588 × 763 × 964 mm (W × H × D). The [two-wall OBJ](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28-both-side-walls.obj) has the same bounds. Both are 3 mm narrower than the plan. |
 | | (rejected alternative) | [`published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj`](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj): has the horn but is a non-watertight shell and 18 mm narrow |
 | `achenbach-18` | **yes** — driver cut-out and corner braces | [`published/achenbach-18/cad/achenbach-18.stl`](../published/achenbach-18/cad/achenbach-18.stl), converted from `achenbach-18.FCStd` with `ddev mesh-convert`. Its 600 × 700 × 600 mm matches the spec exactly — a third confirmation after the panel geometry and lsv-achenbach.de's published panel sizes |
 | `eighteensound-2way-15` | **yes** — octagonal horn cut-out, Ø353 driver hole, 2× Ø100 ports | [`published/eighteensound-2way-15/cad/eighteensound-2way-15.stl`](../published/eighteensound-2way-15/cad/eighteensound-2way-15.stl), converted from `eighteensound-2way-15.FCStd` with `ddev mesh-convert`. **Its outer box is the authority, not the drawings** — see below |
-| `skram` | **yes** — Josh Ricci's own CAD | The [SKRAM DIY Package](https://www.jwsound.live/designs/riccis-skram-subwoofer) contains `STEP Files/SKRAM 3D.step` (full assembly, 52 solids) plus individual panel STEPs, 29 DXFs, Fusion `.f3d`, SolidWorks parts and a cut sheet. Converted with `ddev mesh-convert`; measures 619.6 × 812.8 × 924.4 mm — height exactly 32″, width and depth each 10 mm over the published 24″/36″ |
-| `tecnare-m2122` | **no source anywhere** | Two photos and the L2122LT datasheet's line drawings. Nothing modellable — its baffle is generated from estimates, see below |
+| `skram` | **yes** — Josh Ricci's own CAD | The [SKRAM DIY Package](https://www.jwsound.live/designs/riccis-skram-subwoofer) contains `STEP Files/SKRAM 3D.step` (full assembly) plus individual panel STEPs, 29 DXFs, Fusion `.f3d`, SolidWorks parts and a cut sheet. Use `ddev mesh-convert` on the assembly. See [cabinet and rail dimensions](#skram-cabinet-and-rails). |
+| `tecnare-m2122` | **estimated baffle** | L2122LT datasheet drawings and cabinet photographs. The [baffle layout](#baffle-layouts-per-device) records which details the photographs establish. |
 
 Not owned, but present in Drive if ever needed: `Selenium PAS1MA1 full.obj`, twelve DWG + twelve DXF
 sheets for `KIT S21HL` (also on Stefan's disk at `~/PhpstormProjects/Extension_Jonas/`), dimensioned
@@ -667,6 +668,26 @@ Inlow Sound PDFs, a 149-part `PAS4MA1 e HB1505D1.dae` driver-and-horn assembly, 
 
 FreeCAD is installed neither on Stefan's machine nor in the ddev container, so the two `.FCStd`
 devices need one manual export each — see [`../meshes/README.md`](../meshes/README.md).
+
+### SKRAM cabinet and rails
+
+The STEP assembly puts `C Front Panel` at +Y and `D Back Panel` at −Y. A 180° rotation about Z turns the
+vents towards −Y and keeps the feet on the floor. The [spec](../specs/speakers/sdwa5/skram.yaml) uses that
+rotation and rounds the bare cabinet to the nearest millimetre.
+
+| Bounds in mm | Width | Height | Depth |
+|---|---:|---:|---:|
+| Cabinet without rails | 609.6 | 914.4 | 812.8 |
+| Cabinet with four feet and four side rails | 619.6 | 924.4 | 812.8 |
+| Spec used for placement | 610 | 914 | 813 |
+
+To reproduce the check, compare the bounds of all placed solids with the bounds after excluding the
+`Feet Rail` and `Side Rail` parts. The feet project 10 mm below the base. The side rails project 10 mm
+on one side. The largest difference from the rounded spec is 10.4 mm, within the 11 mm mesh tolerance.
+Which rails the two built cabinets carry is still open under [SPEC-5](../TODO.md#spec-5--the-measurement-queue-highest-value-first).
+
+The check used 45 placed solids from Open CASCADE's `TopExp_Explorer` with `TopAbs_SOLID` on `SKRAM 3D.step`
+(SHA-256 `9c0b175058bda60342e1912785044efecbeb9f25a4d4c33418ae6e8fccee94fd`).
 
 ### The 18sound's baffle sits 56 mm inside the cabinet
 
@@ -693,14 +714,19 @@ repository to invent, so each layout carries its own `provenance` separate from 
 |--------|-------------------|------------------------------|
 | `eighteensound-2way-15` | `plans` | The kit drawings' front view dimensions both openings and their spacing: octagonal horn cut-out 362 × 285 mm centred 142.5 mm below the baffle top, Ø353 mm driver hole 502.5 mm below it. The 800 mm baffle is centred in the 836 mm outer box, so baffle-frame z maps straight onto the cabinet's frame. The **horn itself is elliptical** even though the cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7) — owner, against the cabinet. Its **flare law is in no source** — `exponential` was chosen because an XT1464 is a flared horn |
 | `achenbach-18` | `plans` | Measured out of the FreeCAD mesh: the baffle carrying the cut-out is the cabinet's **front-most panel**, and the cut-out is Ø416 mm centred on the 600 × 600 baffle. 416 mm is the driver's cut-out, not its nominal 18″ (457 mm) frame — the frame sits behind the panel and only the cone shows through. The **square grille** across the whole front between the walls is the owner's (2026-10-01) and not in the CAD, so a `mesh_override.remove` recesses the baffle 4 mm for it. Recess and grille thickness are estimates |
-| `tecnare-m2122` | `estimated` | **Nothing here is measured.** The arrangement is as the owner describes it — mid horn on top, two 12″ LF horns stacked below, a 1″ horn inside each as a phase plug — but every mouth size, centre height, throat size, depth and flare law is derived from the outer dimensions and the driver sizes. The **shapes are not estimates**: all five horns are straight-edged at the mouth and round at the throat, confirmed by the owner against the cabinet — the LF pair at their 12″ drivers, the mid and the two 1″ HF plugs at their compression drivers. The **two LF horns are connected**, also owner: they share one mouth, so the wall between them stops behind the baffle. How far back is an estimate like the rest — 0.190 m of the 0.200 m they are deep, i.e. as connected as the geometry allows while a wall still exists, leaving a 10 mm lip at the drivers. A tape measure on one horn mouth would promote the sizes to `measured` too |
+| `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 130 mm of their 200 mm depth and leaves the last 70 mm divided. Mouth and throat sizes, centre heights, depths and flare laws are estimates. |
 | `concert-audio-esx`, `concert-audio-ef6` | `estimated` | Read off PSL's photo `meshes/psl/photo-2026-10-01.jpeg` (2026-10-01, twelve ESX lying under four EF 6) at about 655 px/m, and corrected by the owner the same day: the ESX cones on 45° walls sloping back to the slot, round grilles over them, the green cross at the back of the slot, and both cabinets black with a white front |
 | `wsx-18`, `sbh-18`, `kicker-15`, `tms2`, `tms4` | `estimated` | Read off Innschleife's photo `meshes/innschleife/photo-2026-09-19.jpeg` at 640 to 715 px/m, and corrected by the owner on 2026-10-01: black folded-horn subs without ports whose angled boards stand at the front, with horn walls at 18° (WSX) and 30° (SBH), the WSX's boards a dark blue and the SBH's black. The tops' bottom section is a port horn fed by the drivers' backs, with the HF section inside it, the TMS-2's phase plug and the TMS-4's waveguide. The TMS-4 takes the black middle top's front, scaled to the datasheet size, and is black all over. The TMS-2 (#0a1228) and the kicker 15 (#090d18) are darker than the photo reads, as the owner stated. The other colours are white-balanced against the SBH's boards, which are white in the photo and the only white in it |
 | `tecnare-m2122` (bracket arms) | `estimated` | The HF bracket arms are read off `meshes/sdwa5/photo-full-rig.png` (2026-10-01). Their section is an assumption, because the photo is sepia-graded and taken from below |
 | `flexy-folded-horn-hybrid` | `estimated` | Only the VVV steel brace in its mouth and its four castors, both as the owner described them on 2026-10-01. Its drivers sit deep inside the folded horn path and are not visible from outside |
 
-The SKRAM has no layout. Its drivers sit deep inside a folded horn path and are not visible from outside, so
-there is nothing to model.
+Two side views of the Tecnare from 2026-10-11 show the front edge stepping back between the top and bottom
+of the cabinet. A 1:10 print model used a 5.2 mm recess based on those views. Its 52 mm full-size equivalent
+is a modelling choice. Measure the recess and the horn mouth plane separately before revising the spec's
+18 mm `inset_m`.
+
+The SKRAM uses the STEP assembly for its vent array and internal panels. The assembly includes the driver
+baffle and cut-out. The cone itself has no geometry in this file.
 
 The photographs are kept in the SdWa5 Shared Drive and fetched into the gitignored `meshes/` as
 [`meshes/README.md`](../meshes/README.md#fetching-from-the-sdwa5-shared-drive) describes.

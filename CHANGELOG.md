@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: TOOL-29 re-measured, still 68 open alerts and both pins unchanged.
@@ -23,13 +24,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
 
-## [0.158.6] - 2026-12-17
+## [0.159.1] - 2026-12-18
 
 ### Changed
 
 - `skram`: plans URL, vent tuning from the JW Sound plans page, driven from 20 Hz with all vents open (owner)
 - `flexy-folded-horn-hybrid`: 38–200 Hz is MrFlexySMP's simulation of a design he never built (owner)
 - `docs/sources.md`: both sources
+
+## [0.159.0] - 2026-12-18
+
+### Added
+
+- [Scale model export](docs/print.md) for TOOL-25. Select a speaker and a 1:N scale, export its geometry in
+  millimetres and optionally reconstruct a single closed shell. Generated files stay under `build/print/`.
+
+### Changed
+
+- [Speaker sources](docs/sources.md) distinguish the Flexy side walls, SKRAM rails and estimated Tecnare recess.
+  Correct the old Flexy count in the notes to match the inventory. Placement dimensions stay the same.
+- The handle cutter selects the floating-point Boolean solver under either Blender name, FAST or FLOAT.
 
 ## [0.158.5] - 2026-11-05
 
