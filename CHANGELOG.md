@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- TODO: SPEC-5 item 3 records the self-built Tecnare's crossover design and HF drivers, and the limiter rows it needs.
+- TODO: SPEC-2 gives the selectable port tuning to the SKRAM, not the Flexy, with the hall measurement of 2026-12-18.
 - TODO: SIG-9 names the indoor venues, MARK Salzburg and Gasthof Gut Staudham near Wasserburg.
 - TODO: SIG-9 counts 6 Achenbach 18 at MARK Salzburg and none at Krampustek.
 - TODO: SIG-9 records PSL's Soundcraft stagebox, the CAT core and its DSP amplifiers for Krampustek.

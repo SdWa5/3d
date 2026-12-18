@@ -307,7 +307,17 @@ Reference photo: `/home/stefanr/.config/JetBrains/PhpStorm2026.2/scratches/GMSS.
    measurement left in the repo.
 2. **The two estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg) and `achenbach-18` (50 kg). Neither
    exists in any source, and Eighteen Sound publishes no finished weight for a DIY kit.
-3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg.
+3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg. The
+   self-build is modelled on the M2122 and is no 1:1 copy: it has the same Eighteen Sound 12NMB1000 woofers as the
+   two factory boxes, but a crossover of
+   its own, two PRV D280Ti-B HF drivers with another impedance than the factory HF drivers and two NL4 sockets
+   and no NL8. Both factory boxes should still have the factory
+   crossover and drivers with the factory impedances (owner, 2026-12-16). The self-build's crossover design
+   turned up on 2026-12-16 as WhatsApp screenshots: a third-order Butterworth at 6500 Hz, the factory's MF/HF
+   split, with L2 0.29 mH, C3 4.08 µF and L3 0.10 mH for the mid driver (8 Ω), and C1 4.08 µF, L1 0.07 mH and
+   C2 12.24 µF for the two D280Ti-B in parallel (4 Ω), which sit in reversed polarity behind an L-pad of −5 dB
+   (1.75 Ω series, 5.14 Ω shunt, 20 W wirewound). Whether the built board matches the design needs one look at
+   its parts.
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.
@@ -319,7 +329,9 @@ Reference photo: `/home/stefanr/.config/JetBrains/PhpStorm2026.2/scratches/GMSS.
 #### SPEC-2 — geometry still missing
 
 - Add the owner's SKRAM port-blocking panel. Each cabinet uses one centred panel spanning two ports. The ports are the outer holes of the mouth.
-- Model the Flexy's selectable tuning. All four ports open gives 30 Hz; one closed gives 25 Hz; two closed gives 20 Hz; three closed gives 15 Hz.
+- Model the SKRAM's selectable tuning. All four ports open gives 30 Hz; one closed gives 25 Hz; two closed gives 20 Hz;
+  three closed gives 15 Hz (the vent values of `skram.yaml`; the Flexy has no port). Measured in the hall on
+  2026-12-18 with two of four closed: +7 to +9 dB at 20 Hz, −4 to −7 dB at 25 Hz and −5 to −6 dB at 31.5 Hz.
 
 1. **2-way top**: find or model the actual horn, or at least close the gap between horn and cabinet. The 18Sound's two
    Ø100 mm ports come from its CAD, nothing sits behind them, and a generated cabinet cannot declare a port at all.
@@ -453,6 +465,28 @@ figures would have to be invented, which the spec rules forbid. **Flying** is th
 records that the 4 m towers cannot clear a combined rig.
 
 ## SIG · signal chain, amplifiers and DSP
+
+- (proposal) Order the 8x8 speaker outputs from low to high, owner's rule of 2026-12-12: SKRAM on OUT3 and Flexy
+  on OUT4, then the tops. Today OUT3 is Flexy and OUT4 SKRAM (with the 2.0 ms delay). Update `docs/signal-chain.md`,
+  the limiter table and the cabling labels together, and swap the cables at the next setup, never during an event
+  (ca. 15 Minuten). Same rule for the DCX2496 (owner, 2026-12-12): straight 1:1 to the TIP10000q, OUT1 left LF →
+  ch1, OUT2 left HF → ch2, OUT3 right LF → ch3, OUT4 right HF → ch4, instead of today's OUT1/OUT3 left and
+  OUT2/OUT4 right; move the DCX output settings (source, filters, gain, limiter) with it. At MARK 2026-12-12 the
+  right Tecnare had LF and HF swapped (worked around by swapping TIP inputs ch3/ch4), and DCX OUT2/OUT4 also took
+  input A, so check source and driver per output with one speaker playing alone.
+- (proposal) Give the self-built Tecnare an HF limiter of its own, and the factory boxes the same one once they
+  get its crossover and HF drivers (owner's plan of 2026-12-16, if the self-build measures well). The Tecnare HF
+  threshold of 10.69 dBu in
+  `docs/signal-chain.md` comes from the type plate's 350 W at 8 Ω (52.92 V), and only the two factory boxes carry
+  that plate and the factory HF drivers; the self-build has its own crossover and PRV D280Ti-B HF drivers with
+  another impedance (SPEC-5 item 3): its HF way is the 8 Ω mid driver below 6500 Hz and a nominal 4 Ω above,
+  where 20 W resistors of the L-pad take part of the power. Derive its threshold from the PRV ratings and the impedance of its HF way, and
+  give its DCX ways their own rows in the limiter table before it plays loud. The same page's pinout row says "The
+  cabinets are self-built", which holds for one of the three, since two carry Tecnare type plates (inventur B-86).
+  A photo of a factory panel (SdWa5 Drive, `Hardware/Speaker Enclosures _ Lautsprecher-Gehäuse/Tecnare/`,
+  2024-09-27) shows an NL8 input with 1± Bass A, 2± Bass B, 3± Mid and 4± High beside two NL4 sockets labelled
+  "…ss out A" and "…ss out B", so one NL4 with LF on 1± and HF on 2± needs a rewired socket or an adapter, and
+  the row should say which, also for the self-build's two NL4 (owner, 2026-12-16) (ca. 15 Minuten).
 
 **Nothing in the schema knows what is plugged into what.** Every spec describes a box, and what drives it, at what
 level, through which crossover and on which cable lives in the `Audio Routing.xlsx` workbook, read on 2026-09-08.
