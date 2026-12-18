@@ -49,6 +49,8 @@ rigging:
 audio:
   # Stated by the owner from how the rig is actually driven, not read off a datasheet — hence `estimated`. The design's
   # own one-line sheet in the Drive folder claimed the same band: "145dB Frequency Response: 38Hz ~ 200Hz".
+  # MrFlexySMP gives 38–200 Hz as the most the design does; he simulated and designed it but never built one
+  # (owner, 2026-12-17), so the band is a simulation, not a measurement.
   passband_hz:
     low_hz: 38
     high_hz: 200
