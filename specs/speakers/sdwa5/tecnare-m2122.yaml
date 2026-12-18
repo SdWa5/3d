@@ -16,8 +16,9 @@ deviations: |
   exit (PRV datasheet, Rev. 09/25), which matches the mid horn's 2" throat.
 
   The D4400Ti-Nd replaced the RCF ND 650 in both factory cabinets, which settles the old conflict between
-  a 1.4" RCF and the 2" throat. The two factory cabinets still wait for their D280Ti-B, and the self-built
-  one still lacks its HF horns (sdwa5-inventur B-86, B-88, B-101), so this is the target complement.
+  a 1.4" RCF and the 2" throat, and the self-built one carries it too (owner, 2026-12-18). The two factory
+  cabinets still wait for their D280Ti-B, so this is the target complement; the self-built one's two printed
+  HF horns were measured in the hall on 2026-12-18 (sdwa5-inventur B-86, B-88, B-101).
 
 geometry:
   # Tapered cabinet: 500 mm across the front, 345 mm across the back.

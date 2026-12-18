@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- tecnare-m2122: the self-built Tecnare carries the D4400Ti-Nd too, and its printed HF horns exist.
+- TODO: the self-built Tecnare's treble deficit from the hall takes.
 - TODO: SPEC-5 item 3 records the self-built Tecnare's crossover design and HF drivers, and the limiter rows it needs.
 - TODO: SPEC-2 gives the selectable port tuning to the SKRAM, not the Flexy, with the hall measurement of 2026-12-18.
 - TODO: SIG-9 names the indoor venues, MARK Salzburg and Gasthof Gut Staudham near Wasserburg.

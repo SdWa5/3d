@@ -318,7 +318,8 @@ Reference photo: `/home/stefanr/.config/JetBrains/PhpStorm2026.2/scratches/GMSS.
    split, with L2 0.29 mH, C3 4.08 µF and L3 0.10 mH for the mid driver (8 Ω), and C1 4.08 µF, L1 0.07 mH and
    C2 12.24 µF for the two D280Ti-B in parallel (4 Ω), which sit in reversed polarity behind an L-pad of −5 dB
    (1.75 Ω series, 5.14 Ω shunt, 20 W wirewound). Whether the built board matches the design needs one look at
-   its parts.
+   its parts. The hall takes of 2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to
+   16 kHz, with the same D4400Ti-Nd in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.
