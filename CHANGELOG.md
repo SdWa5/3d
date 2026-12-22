@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
-- TODO: TOOL-29 re-measured, still 68 open alerts and both pins unchanged.
+- TODO: TOOL-29 re-measured.
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
 - `composer.json`: licence field
 
@@ -62,7 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- TOOL-29: update `pypdf` and `symfony/yaml` for the 68 open Dependabot alerts.
+- TODO: TOOL-29 (proposal).
 
 ## [0.158.4] - 2026-11-05
 
