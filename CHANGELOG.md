@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- TODO: SIG-9 records the amplifiers' gain knobs fully up at Krampustek.
 - TODO: GEO-21, both SKRAM of the Krampustek stood mouth down.
 - tecnare-m2122: the self-built Tecnare carries the D4400Ti-Nd too, and its printed HF horns exist.
 - TODO: the self-built Tecnare's treble deficit from the hall takes.
