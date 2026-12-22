@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: TOOL-29 re-measured, still 68 open alerts and both pins unchanged.
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
+- `composer.json`: licence field
 
 ### Changed
 
@@ -30,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9 records PSL's Soundcraft stagebox, the CAT core and its DSP amplifiers for Krampustek.
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
+- `TODO.md`, `docs/`: descriptions shortened
 
 ### Removed
 
