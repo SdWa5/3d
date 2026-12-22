@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
