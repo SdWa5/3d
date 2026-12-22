@@ -51,7 +51,7 @@ who to ask. Two things about this table are worth knowing before planning anythi
 ## Drive access
 
 `rclone` is the org's Drive convention, and the VPS backup uses the same tool. That is written up in
-`docs/backup.md` of the association's [`vps`](https://github.com/SdWa5/vps) repository, which is still private.
+`docs/backup.md` of the association's [`vps`](https://github.com/SdWa5/vps) repository.
 
 A read-only remote named `SdWa5` is configured on Stefan's workstation:
 

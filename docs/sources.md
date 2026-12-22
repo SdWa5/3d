@@ -662,7 +662,7 @@ everything, and what it is good for.
 | `tecnare-m2122` | **estimated baffle** | L2122LT datasheet drawings and cabinet photographs. The [baffle layout](#baffle-layouts-per-device) records which details the photographs establish. |
 
 Not owned, but present in Drive if ever needed: `Selenium PAS1MA1 full.obj`, twelve DWG + twelve DXF
-sheets for `KIT S21HL` (also on Stefan's disk at `~/PhpstormProjects/Extension_Jonas/`), dimensioned
+sheets for `KIT S21HL`, dimensioned
 Inlow Sound PDFs, a 149-part `PAS4MA1 e HB1505D1.dae` driver-and-horn assembly, and `horn.blend` — a
 22-part 2.3 m horn extension.
 
