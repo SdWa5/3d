@@ -31,6 +31,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
 
+### Removed
+
+- TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
 ## [0.159.1] - 2026-12-18
 
 ### Changed
@@ -1189,8 +1193,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   alternatives were a single reusable table edited per event, which holds exactly one rig and loses
   the last one, and a template copied per event, which the Drive has already demonstrated — four
   files named `AmpLimiterCalc.csv` in one folder with three distinct sizes and no way to say which
-  one a rig is set to. `SIG-1`'s remaining effort drops from 12h to 9h, because the arithmetic half
-  of it is now done.
+  one a rig is set to. The arithmetic half of `SIG-1` is now done.
 - **`SIG-3` no longer infers its schema from a spreadsheet alone**, since one real patch is written
   down in prose beside it.
 
@@ -3425,7 +3428,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   seconds to **5 minutes 37 seconds**, and the full suite passed 10 minutes without finishing. A candidate costs a solve
   plus a compile plus an interpenetration sweep, and narrowing the two incidental bare sweeps to `--orientation=upright`
   was nowhere near enough. At 2646 candidates it is four times worse again. SWP-1's step 3 is rewritten from "raise the
-  fuse" to "solve the runtime", at ca. 3h, with three unmeasured options recorded: cache the solve across candidates
+  fuse" to "solve the runtime", with three unmeasured options recorded: cache the solve across candidates
   sharing a rig, have `ShippedScenesTest` compile a sample, or split the exhaustive sweep tests into an excluded slow
   group
 - eight test failures were left unread when the suite ran out of time. Recorded as unread rather than assumed trivial,
@@ -3522,7 +3525,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   whatever the bound permits
 - so this is the **third** instance of one architectural split, after GEO-2 and GEO-4: the fill decides row widths,
   `Gravity` decides where cabinets land, the compiler decides final x, and no stage sees the next one's answer. GEO-5 is
-  re-estimated at ca. 6h, dropped to P3 and now depends on that reconciliation. The count rule stays, with its false
+  dropped to P3 and now depends on that reconciliation. The count rule stays, with its false
   premise and its two legal-but-V rows documented
 
 ## [0.74.4] - 2026-08-14
@@ -3577,7 +3580,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   `throwFirst()`, the `clear_of` fill solves and `spreadApart()`, all in the compiler after gravity has finished. So a
   slide that is safe against nominal tops starves the tops that actually get built
 - that is the same architectural split GEO-2 turned out to be — gravity decides support before the compiler decides
-  final x — so GEO-4 is re-estimated at ca. 6h and now depends on the two-pass compile rather than on anything further
+  final x — so GEO-4 now depends on the two-pass compile rather than on anything further
   inside `Gravity`. The multi-stack slide stays off, and the lookahead is kept as a correct and inert prerequisite:
   11 scenes, no scene file changed, 680 tests green
 
@@ -3594,7 +3597,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   - gap)` is correct as far as it goes and no interpenetration appears with it, but a sub row slides for its own bearing
   and walks out from under the tier it carries, which no bound expressed in stack clearance can see. The bound has to be
   the intersection of room beside the stack *and* staying under what stands on the row, which is a change in
-  `Gravity::slidSeats()` rather than in the line that enables it. GEO-4 is re-estimated at ca. 3h, dropped to P2 and is
+  `Gravity::slidSeats()` rather than in the line that enables it. GEO-4 is dropped to P2 and is
   no longer blocked by anything
 
 ## [0.74.1] - 2026-08-14
@@ -3687,7 +3690,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   `WIDTH_LADDER_M` — 8.676 m at a 2.00 m stage down to 3.840 m at 6.00 m, and that best case is still 840 mm over the
   ceiling. Declining an impossible rig is the whole promise `scene:stack` makes, that a generator emitting a scene the
   compiler rejects is worse than no generator, so those 12 want no geometry and no code
-- GEO-2 is therefore narrowed to the **10 `all-2` and `all-3` refusals**, and re-prioritised to P1 at ca. 2h with the
+- GEO-2 is therefore narrowed to the **10 `all-2` and `all-3` refusals**, and re-prioritised to P1 with the
   starting point written down. All 10 are raised by `SceneStackCommand::floating()` and its helper
   `coveredFraction()` against the *compiled* scene rather than by `StackChecks` against the tiers, which is a code path
   nothing in `TODO.md` had read. Eight of the 10 are one cabinet at one height, so `coveredFraction()` returned exactly
@@ -3786,7 +3789,7 @@ was checked by diffing the output against the serial run, and every one is byte-
   refused by the shipped-scene sweep and 6 interpenetrated, and `SceneStackCommandTest` caught a `tower` scene placing 21
   of 23 cabinets. `pyramid` and `free` regenerated byte-identical throughout, so the branch was inert for the existing
   shapes and the result is the tower's own
-- GEO-9 is re-estimated from ca. 4 hours to ca. 8 hours and marked `measured` rather than `open`. A flush wall needs a
+- GEO-9 is marked `measured` rather than `open`. A flush wall needs a
   width **target** carried into `StackSolver::packTo()` beside its existing budget, so a row keeps taking device types
   until it reaches the target rather than until the next one does not fit. That is the packer's objective changing rather
   than a new enum case
