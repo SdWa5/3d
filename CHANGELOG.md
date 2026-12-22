@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
@@ -18,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- TODO: GEO-21, both SKRAM of the Krampustek stood mouth down.
 - tecnare-m2122: the self-built Tecnare carries the D4400Ti-Nd too, and its printed HF horns exist.
 - TODO: the self-built Tecnare's treble deficit from the hall takes.
 - TODO: SPEC-5 item 3 records the self-built Tecnare's crossover design and HF drivers, and the limiter rows it needs.
