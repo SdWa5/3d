@@ -309,6 +309,9 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    front plane to the divider, and the heights of both LF centres above the base. From the front edge of the
    lid, measure the side recess and the horn mouth setback separately. Label each reading by cabinet and keep
    the unmeasured dimensions and flare laws marked as estimates. See [baffle layouts](docs/sources.md#baffle-layouts-per-device).
+   The two HF horns need no new measuring. Their mouth and depth were read off the original with a folding rule on
+   2026-12-16, and the readings stand in the ERP ticket TS2610-0031. (proposal) Enter them in place of the sizes
+   that were scaled by 1.3 on 2026-10-01.
 2. **The two estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg) and `achenbach-18` (50 kg). Neither
    exists in any source, and Eighteen Sound publishes no finished weight for a DIY kit.
 3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg. The
