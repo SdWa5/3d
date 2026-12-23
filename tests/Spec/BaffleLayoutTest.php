@@ -7,6 +7,7 @@ namespace App\Tests\Spec;
 use App\Spec\BaffleFeature;
 use App\Spec\InvalidSpecException;
 use App\Spec\Provenance;
+use App\Spec\SpecLoader;
 use App\Tests\Support\SpecFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -256,6 +257,26 @@ final class BaffleLayoutTest extends TestCase
             ['id' => 'fin', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.02, 0.4], 'depth_m' => 0.2,
                 'colour' => '#ffffff'],
         ]);
+    }
+
+    /**
+     * The depth of a Tecnare HF horn is measured from the wooden cross it stands on, so a new depth moves its mouth
+     * and never its back. The validator only checks against the LF throat behind both, and passes a horn that runs
+     * through its own bracket arm.
+     */
+    public function testTheTecnaresHfHornsEndRightInFrontOfTheirBracketArms(): void
+    {
+        $specs = dirname(__DIR__, 2).'/specs';
+        $layout = (new SpecLoader($specs))->load($specs.'/speakers/sdwa5/tecnare-m2122.yaml')->layout;
+
+        foreach (['hf-up' => 'arm-up', 'hf-lo' => 'arm-lo'] as $hornId => $armId) {
+            $horn = $layout?->feature($hornId);
+            $arm = $layout?->feature($armId);
+
+            self::assertNotNull($horn);
+            self::assertNotNull($arm);
+            self::assertEqualsWithDelta($arm->setbackM - 0.001, $horn->setbackM + $horn->depthM, 1e-9, $hornId);
+        }
     }
 
     public function testANestedFeatureHasNoPositionOfItsOwn(): void
