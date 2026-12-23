@@ -8,7 +8,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- TODO: SPEC-5 points to the readings of the Tecnare's HF horns (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
@@ -37,6 +36,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.159.2] - 2026-12-23
+
+### Added
+
+- A test that the Tecnare's HF horns end right in front of their bracket arms.
+- TODO: SPEC-5 asks for the HF horns' distance behind the front, and for a bracket drawn as the photos show it
+  (proposal).
+
+### Changed
+
+- `tecnare-m2122`: the HF horns have the size measured on an original, 140 × 70 mm and 75 mm deep, instead of
+  175 × 78 mm and 65 mm. Their mouths stand 110 mm behind the baffle instead of 120 mm.
+- `docs/sources.md`, `README.md`: the HF horns are measured, the rest of the baffle is still estimated.
 
 ## [0.159.1] - 2026-12-18
 
