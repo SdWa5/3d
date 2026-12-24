@@ -106,6 +106,8 @@ final class DeviceSpec
         public readonly ?MouthSide $mouthSide = null,
         /** The box it packs into and whether it may be laid down. Optional. See {@see Transport}. */
         public readonly ?Transport $transport = null,
+        /** The wood that stands ahead of a baffle set back into the cabinet. Optional. See {@see FrontFrame}. */
+        public readonly ?FrontFrame $frontFrame = null,
         /**
          * Whether this copy is the device in its packed form, made by {@see packed()}. Never true for a spec read
          * from disk.
@@ -192,6 +194,7 @@ final class DeviceSpec
             power: Power::fromReader($audio?->optionalSection('power_w')),
             mouthSide: true === $audio?->has('mouth_side') ? $audio->requireEnum('mouth_side', MouthSide::class) : null,
             transport: Transport::fromReader($reader->optionalSection('transport')),
+            frontFrame: FrontFrame::fromReader($geometry->optionalSection('front_frame')),
         );
     }
 
@@ -317,6 +320,7 @@ final class DeviceSpec
             power: $this->power,
             mouthSide: $this->mouthSide,
             transport: $this->transport,
+            frontFrame: $this->frontFrame,
             folded: $folded ?? $this->folded,
         );
     }
@@ -393,18 +397,32 @@ final class DeviceSpec
 
     /**
      * The corners that decide whether two cabinets touch: the shell, plus the grille frame standing
-     * proud of it.
+     * proud of it, or the outline of a bowed {@see FrontFrame}.
      *
      * `appearance.grille.inset_m` builds a **full-width** slab across the very front, so the taper only
-     * runs over `depth − inset`. Ignoring it, a Tecnare's flush arc comes out at 16.95° when the built
-     * meshes actually need 17.35°, and they overlap by 3.5 mm. It is a wider set than
+     * runs over `depth − inset`. Ignoring it, a Tecnare-sized top's flush arc comes out at 16.95° when the
+     * built meshes actually need 17.35°, and they overlap by 3.5 mm. It is a wider set than
      * {@see shellCorners} rather than a different one, which is why contact and footprint can share a
      * definition of the cabinet and disagree only about the frame.
+     *
+     * A front frame moves the same corners back to where its bow ends, and the two in front of them stand at
+     * the ends of its straight middle piece. The footprint keeps the plain taper, which its walls leave by at
+     * most a few millimetres.
      *
      * @return list<array{float, float, float}>
      */
     public function contactCorners(): array
     {
+        if (null !== $this->frontFrame) {
+            $corners = [];
+            foreach ($this->frontFrame->outline($this->dimensions, $this->backWidth) as [$x, $y]) {
+                $corners[] = [$x, $y, 0.0];
+                $corners[] = [$x, $y, $this->dimensions->height];
+            }
+
+            return $corners;
+        }
+
         $halfDepth = $this->dimensions->depth / 2;
         $frontHeight = $this->frontHeight ?? $this->dimensions->height;
         $halfBack = ($this->backWidth ?? $this->dimensions->width) / 2;

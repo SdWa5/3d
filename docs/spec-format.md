@@ -47,6 +47,7 @@ geometry:
     depth: 0.45
   back_width_m: null          # trapezoid only: width at the back
   front_height_m: null        # wedge only: height at the front
+  front_frame: null           # box or trapezoid: the wood ahead of a recessed baffle — see Front frame below
   truss: null                 # truss only: the tubes — see Shapes below
   moving_head: null           # moving-head only: base, yoke and head
   scaffold: null              # scaffold only: posts, bracing and platform
@@ -100,7 +101,8 @@ audio:                        # optional, but worth filling in from the original
 
   layout:                     # optional: the openings on the front baffle, see below
     provenance: plans         # required whenever a layout exists
-    inset_m: 0.056            # how far the baffle sits behind the outer front face
+    inset_m: 0.0              # how far the baffle sits behind the front; above 0 only with a front_frame
+                              # or a mesh_override
     features:
       - { id: horn, kind: horn, at_m: [0.0, 0.26], mouth_m: [0.36, 0.29], throat_in: 1.4,
           depth_m: 0.18, profile: pyramid, sides: 4, throat_profile: elliptical,
@@ -242,7 +244,7 @@ the cabinet's `origin` does.
 | Field | Applies to | Meaning |
 |-------|-----------|---------|
 | `provenance` | the layout | `measured`, `plans`, `datasheet` or `estimated`. Required — the numbers in a layout are the easiest in the whole spec to invent |
-| `inset_m` | the layout | how far the baffle sits behind the outer front face. A CAD cabinet often recesses it well back |
+| `inset_m` | the layout | how far the baffle sits behind the outer front face. A CAD cabinet often recesses it well back. A generated front is flat, so it takes a value above 0 only with a [front frame](#front-frame) |
 | `id` | every feature | referenced by `inside`, and used to name the geometry |
 | `kind` | every feature | `cone` (a driver), `horn` (a flare), `cell` (an open rectangular recess), `fin` (a thin plate behind the baffle), `grille` (a see-through sheet) or `plug` (a dome in front of a horn's throat). See [Cells and fins](#cells-and-fins) and [Grilles and plugs](#grilles-and-plugs) |
 | `at_m` | unnested features, nested horns with `setback_m` | `[x, z]` centre in the baffle frame. A set-back nested horn may use it to stand off its host's centre |
@@ -535,7 +537,33 @@ from a ratio would invent a measurement, which is exactly what `provenance` exis
 | `load-bay` | the [`vehicle`](#vehicle) block's `load_bay_m` | a transporter's **outline with its load bay caged inside it**. A solid van would be the largest object in any picture that included it and would hide the rig it carries. With no bay measured it draws the outline alone, which is the honest picture of a van nobody has been inside |
 
 The front face stays a full `width × height` (or `width × front_height_m`) rectangle in the first three,
-which is why the grille frame works the same way everywhere.
+which is why the grille frame works the same way everywhere. A front frame is the one exception.
+
+### Front frame
+
+`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. Lid and
+floor bow forward, and the side walls step back to the baffle between them.
+
+```yaml
+geometry:
+  shape: trapezoid
+  dimensions_m: { width: 0.500, height: 0.960, depth: 0.520 }
+  back_width_m: 0.345
+  front_frame:
+    lid_m: 0.028              # thickness of the lid and of the floor
+    wall_m: 0.020             # thickness of each side wall
+    bow_m: 0.028              # how far the edge of lid and floor falls back from its middle to its corners
+    flat_m: 0.144             # the straight middle piece of that edge
+    cheek_m: 0.168            # how far from the top and the bottom the side walls stay flush with the corners
+audio:
+  layout:
+    inset_m: 0.057            # how far the baffle sits behind the middle of the bow
+```
+
+All five are required. `depth` runs from the middle of the bow to the back and `width` is the one across the front's
+corners, so the declared box stays the true one. The taper runs from those corners to the back, and that outline is
+what an [arc](scenes.md#arcs--a-group-on-one-placement) closes on. Behind `cheek_m` a side wall steps back at 45°
+until it reaches the baffle.
 
 ### truss
 
@@ -801,6 +829,10 @@ the origin and licence in [sources.md](sources.md).
 * duplicate rigging point ids, and points outside the cabinet
 * a taper field missing for its shape, present on the wrong shape, or larger than the dimension it
   tapers from
+* in `geometry.front_frame`: an unknown key; a value that is not above 0; a shape other than `box` or `trapezoid`;
+  a `mesh_override` or a grille inset beside it; a layout `inset_m` that is not between `bow_m` and the depth; a
+  `flat_m` that is not below the width; side walls that leave no opening; and a `cheek_m` whose step starts inside
+  the lid or runs past the middle of the cabinet
 * in `mast`: a non-positive value; an origin other than `bottom-center`; fewer than two sections, sections that
   do not strictly decrease, or a sleeve wider than the column; a spigot that does not fit the top stage; a
   `min_height_m` not below the full height or not above the transport length; a hub at or below the sleeve's foot,
@@ -811,12 +843,13 @@ the origin and licence in [sources.md](sources.md).
   differs from `dimensions_m` on a shape other than `mast` or `scaffold`; and on a mast, a box height other than
   `mast.transport_length_m`
 * coverage angles outside 0–360; drivers with no size or a count below 1
-* in `audio.layout`: a negative `inset_m`; a duplicate feature id; an unknown `kind`; a horn with no
+* in `audio.layout`: a negative `inset_m`, or one above 0 on a generated cabinet without a front frame; a
+  duplicate feature id; an unknown `kind`; a horn with no
   `throat_in` or a cone with no `diameter_in`; a `depth_m` that is zero or deeper than the cabinet; a
   missing or non-positive mouth; a throat that is not smaller than its mouth; `inside` combined with
   `at_m`, naming an unknown feature, naming one that comes later in the list, or naming something that
   is not a horn; a nested feature wider or deeper than the horn hosting it; a feature whose mouth
-  reaches past the edge of the baffle; an unknown key on a feature
+  reaches past the edge of the baffle or of the front frame's opening; an unknown key on a feature
 * on a cell or fin: `throat_in`, `diameter_in`, `driver_in` or `inside`. On anything but a fin or a cell:
   `angle_deg` or `turn`. A `turn` other than `yaw` or `pitch`, a `mitre` on anything but a turned fin, and a
   tilted cell whose back wall comes out of the front or reaches past the back. `setback_m` on anything but a

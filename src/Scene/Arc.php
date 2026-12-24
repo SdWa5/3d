@@ -263,7 +263,7 @@ final class Arc implements Group
      * Full-face contact means the shared face lies in a plane through the centre of curvature, so the
      * question is which of the outline's flanks, extended, passes through that centre — and the splay is
      * then twice that flank's angle off the radial line. Reading it off the outline rather than off
-     * `width − back_width` is what makes it survive a roll: it gives the same 16.95° for an upright
+     * `width − back_width` is what makes it survive a roll: it gives the same 17.90° for an upright
      * Tecnare and for one turned over, and **0°** for one on its side, where the taper has rotated into
      * the vertical and the tightest convex arrangement is a straight row.
      *

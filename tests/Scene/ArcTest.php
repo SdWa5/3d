@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ArcTest extends TestCase
 {
-    /** Splay of a flush convex Tecnare with no grille frame: 2·atan(((0.5 − 0.345)/2) / 0.52). */
+    /** Splay of flush convex tops of the Tecnare's size with a flat front: 2·atan(((0.5 − 0.345)/2) / 0.52). */
     private const FLUSH_DEG = 16.953756448932;
 
     protected function setUp(): void
@@ -87,6 +87,22 @@ final class ArcTest extends TestCase
             $arc->splayDegFor($this->tecnare(grilleInset: null), 0.0),
             $arc->splayDegFor($this->tecnare(), 0.0),
         );
+    }
+
+    public function testABowedFrontTouchesAlongItsSideWalls(): void
+    {
+        // The taper starts at the corners, 28 mm behind the middle of the bow: 2·atan(0.0775 / 0.492). The bow's own
+        // edges face sideways too, and must not be taken for the flank the cabinets meet on.
+        $device = self::device(grilleInset: null, frontFrame: [
+            'lid_m' => 0.028, 'wall_m' => 0.02, 'bow_m' => 0.028, 'flat_m' => 0.144, 'cheek_m' => 0.168,
+        ]);
+        $arc = new Arc(ArcMode::Convex, 3);
+
+        self::assertEqualsWithDelta(17.903390, $arc->splayDegFor($device, 0.0), 1e-6);
+        foreach ([0.0, 0.960] as $z) {
+            self::assertEqualsWithDelta(0.0, $this->gapAt($device, $arc->seats($device, 0.0), 'front', 0.0, $z), 1e-9);
+            self::assertEqualsWithDelta(0.0, $this->gapAt($device, $arc->seats($device, 0.0), 'back', 0.0, $z), 1e-9);
+        }
     }
 
     public function testAWiderConvexArcKeepsTheBackEdgesTouching(): void
@@ -618,7 +634,8 @@ final class ArcTest extends TestCase
         $depth = $device->dimensions->depth;
         $halfFront = $device->dimensions->width / 2;
         $halfBack = ($device->backWidth ?? $device->dimensions->width) / 2;
-        $inset = $device->grilleInset ?? 0.0;
+        // Where the taper starts: behind the grille frame, or at the corners of a bowed front.
+        $inset = $device->frontFrame->bowM ?? $device->grilleInset ?? 0.0;
 
         $orientation = new Orientation($pitchDeg, 0.0, $seat->rotation->yawDeg ?? 0.0);
         $corners = [];
@@ -642,7 +659,10 @@ final class ArcTest extends TestCase
         return self::device($backWidth, $grilleInset);
     }
 
-    private static function device(?float $backWidth = 0.345, ?float $grilleInset = 0.012): DeviceSpec
+    /**
+     * @param array<string, float>|null $frontFrame
+     */
+    private static function device(?float $backWidth = 0.345, ?float $grilleInset = 0.012, ?array $frontFrame = null): DeviceSpec
     {
         return SpecFactory::spec([
             'id' => 'arc-top',
@@ -650,6 +670,7 @@ final class ArcTest extends TestCase
                 'shape' => null === $backWidth ? 'box' : 'trapezoid',
                 'dimensions_m' => ['width' => 0.5, 'height' => 0.96, 'depth' => 0.52],
                 'back_width_m' => $backWidth,
+                'front_frame' => $frontFrame,
             ],
             'appearance' => [
                 'color' => '#111111',

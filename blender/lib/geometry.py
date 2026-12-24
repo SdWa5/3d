@@ -60,6 +60,14 @@ def origin_offset(plan):
     raise ValueError("unknown origin %r" % mode)
 
 
+def _loft_faces(count):
+    """The faces of a solid between two rings of `count` vertices each, the first ring's vertices listed first."""
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))]
+    faces += [(k, (k + 1) % count, count + (k + 1) % count, count + k) for k in range(count)]
+
+    return faces
+
+
 def _mesh_object(name, verts, faces, material):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -158,7 +166,8 @@ def _body_geometry(plan, front_y):
 
     Box, trapezoid and wedge are the same hexahedron with different corners: a trapezoid narrows
     towards the back, a wedge is lower at the front. Both tapers come from explicit spec fields,
-    never from a guessed ratio.
+    never from a guessed ratio. A cabinet with a `front_frame` has six corners seen from above, because
+    its lid and floor bow forward.
     """
     geometry = plan["geometry"]
     dims = geometry["dimensions_m"]
@@ -168,6 +177,12 @@ def _body_geometry(plan, front_y):
 
     back_width = geometry.get("back_width_m") or width
     front_height = geometry.get("front_height_m") or height
+
+    frame = geometry.get("front_frame")
+    if frame:
+        outline = frame["outline_m"]
+        verts = [(x, y, z) for z in (0.0, height) for x, y in outline]
+        return verts, _loft_faces(len(outline)), height
 
     half_front = width / 2.0
     half_back = back_width / 2.0
@@ -297,7 +312,8 @@ def _side_handle_depth(plan, z):
     for feature in layout.get("features", []):
         if feature.get("inside") or feature["kind"] in ("fin", "grille", "plug"):
             continue
-        reach = feature["depth_m"]
+        # Counted from the front like `cup_front`, and a front frame has set the baffle back from it.
+        reach = layout["inset_m"] + feature["depth_m"]
         if feature["kind"] == "horn" and feature.get("cone_diameter_m"):
             # The driver's chamber behind the throat, as `drivers.build_features()` bores it.
             reach += 0.13
@@ -314,12 +330,47 @@ def _side_handle_depth(plan, z):
     return depth if depth >= _HANDLE_MIN_DEPTH else 0.0
 
 
-def cut_handles(plan, body, front_height):
-    """Cut handle recesses into the shell for every side listed in the spec.
+def _subtract(body, cutter, name):
+    """Cut `cutter` out of the shell.
 
-    Booleans are applied immediately and the cutter deleted, so nothing invisible is left behind
-    to leak into the export, and the cabinet's outer dimensions stay exactly as declared.
+    Applied immediately and the cutter deleted, so nothing invisible is left behind to leak into the
+    export, and the cabinet's outer dimensions stay exactly as declared.
     """
+    bpy.context.collection.objects.link(cutter)
+
+    modifier = body.modifiers.new(name=name, type="BOOLEAN")
+    modifier.operation = "DIFFERENCE"
+    modifier.object = cutter
+    # Blender 4.3 calls the floating-point solver FAST, newer builds expose it as FLOAT.
+    solvers = modifier.bl_rna.properties["solver"].enum_items
+    modifier.solver = "FLOAT" if "FLOAT" in solvers else "FAST"
+
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def cut_front_recess(plan, body, front_y):
+    """Cut the space in front of a recessed baffle out of the shell. Returns the y the baffle stands at.
+
+    What stays is the frame `geometry.front_frame` describes: lid, floor and the side walls that step back to the
+    baffle. The plan carries the recess as two rings of corners, and this only spans them. Without a frame nothing is
+    cut and the baffle is the front.
+    """
+    frame = plan["geometry"].get("front_frame")
+    if not frame:
+        return front_y
+
+    front, baffle = frame["recess_m"]
+    cutter = _mesh_object("%s-front-recess" % plan["id"], [*front, *baffle], _loft_faces(len(front)), None)
+    _subtract(body, cutter, "front-recess")
+
+    return baffle[0][1]
+
+
+def cut_handles(plan, body, front_height):
+    """Cut handle recesses into the shell for every side listed in the spec."""
     handles = plan["physical"]["handles"]
     if not handles:
         return
@@ -353,19 +404,7 @@ def cut_handles(plan, body, front_height):
             return
 
         cutter = _box("%s-handle-cut-%s" % (plan["id"], side), center, size, None)
-        bpy.context.collection.objects.link(cutter)
-
-        modifier = body.modifiers.new(name="handle-%s" % side, type="BOOLEAN")
-        modifier.operation = "DIFFERENCE"
-        modifier.object = cutter
-        # Blender 4.3 calls the floating-point solver FAST, newer builds expose it as FLOAT.
-        solvers = modifier.bl_rna.properties["solver"].enum_items
-        modifier.solver = "FLOAT" if "FLOAT" in solvers else "FAST"
-
-        bpy.context.view_layer.objects.active = body
-        bpy.ops.object.modifier_apply(modifier=modifier.name)
-
-        bpy.data.objects.remove(cutter, do_unlink=True)
+        _subtract(body, cutter, "handle-%s" % side)
 
 
 def _cylinder(name, center, radius, length, axis, material, segments=24):
@@ -380,10 +419,8 @@ def _cylinder(name, center, radius, length, axis, material, segments=24):
             point[others[0]] += radius * math.cos(angle)
             point[others[1]] += radius * math.sin(angle)
             verts.append(tuple(point))
-    faces = [tuple(range(segments)), tuple(range(segments, 2 * segments))]
-    faces += [(k, (k + 1) % segments, segments + (k + 1) % segments, segments + k) for k in range(segments)]
 
-    return _mesh_object(name, verts, faces, material)
+    return _mesh_object(name, verts, _loft_faces(segments), material)
 
 
 def build_castors(plan, material_set):

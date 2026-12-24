@@ -62,13 +62,14 @@ final class BuildPlanTest extends TestCase
     {
         $plan = BuildPlan::forSpec(SpecFactory::spec(), '/build/glb/top-a.glb', '/build/blend/top-a.blend');
 
-        self::assertSame(9, $plan['plan_version']);
+        self::assertSame(10, $plan['plan_version']);
         self::assertNull($plan['geometry']['transport_m'], 'a device that packs as it stands builds no packed collection');
         self::assertSame('top-a', $plan['id']);
         self::assertSame('box', $plan['geometry']['shape']);
         self::assertSame(['width' => 0.8, 'height' => 0.6, 'depth' => 0.45], $plan['geometry']['dimensions_m']);
         self::assertNull($plan['geometry']['back_width_m']);
         self::assertNull($plan['geometry']['front_height_m']);
+        self::assertNull($plan['geometry']['front_frame'], 'its baffle is its front');
         self::assertNull($plan['geometry']['truss'], 'a cabinet has no tubes');
         self::assertNull($plan['geometry']['moving_head']);
         self::assertNull($plan['geometry']['scaffold']);

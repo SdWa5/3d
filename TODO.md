@@ -305,10 +305,10 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 
 #### SPEC-5 — the measurement queue, highest value first
 
-1. **The Tecnare baffle.** Start with the shared LF mouth. Record its width and height, the distances from its
-   front plane to the divider and to the mouth of an HF horn, and the heights of both LF centres above the base.
-   From the front edge of the lid, measure the side recess and the horn mouth setback separately. Label each
-   reading by cabinet and keep the unmeasured dimensions and flare laws marked as estimates. See [baffle layouts](docs/sources.md#baffle-layouts-per-device).
+1. **The Tecnare baffle.** Check the [readings off the photographs](docs/sources.md#the-tecnares-front-read-off-two-side-views)
+   with a tape, first the 57 mm from the frontmost wood back to the flat horn insert. Then measure what no photograph
+   shows: from the shared LF mouth to the divider, the heights of both LF centres above the base, and the throats and
+   depths of the mid and LF horns. Label each reading by cabinet and keep the rest marked as estimates.
    (proposal) Draw the HF bracket as the photos of 2026-12-16 show it, with arms about 20 mm wide and a round
    plate of about 115 mm behind the horn, both scaled by the 1" throat. The model has bars of 13 and 15 mm and
    no plate.
@@ -345,7 +345,10 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 1. **2-way top**: find or model the actual horn, or at least close the gap between horn and cabinet. The 18Sound's two
    Ø100 mm ports come from its CAD, nothing sits behind them, and a generated cabinet cannot declare a port at all.
 2. **Handle recesses** are a plain rectangular cut. A rounded dish would read better, which wants a general handle
-   model.
+   model. (proposal) Cut them from the side wall where a cabinet tapers. `cut_handles` in `blender/lib/geometry.py`
+   sets the cutter at half the front width and 20 mm deep, which ends short of the wall on `tecnare-m2122`,
+   `concert-audio-ef6` and `concert-audio-esf`, so all three show none (probed on the built models, 2026-12-24). The
+   Tecnare has two handles on each side, at the top and the bottom towards the back, and the spec can only name a side.
 3. **Castors on the PSL subs.** `physical.castors` draws the Flexy's since 0.135.0. The ESX and the TP118 both have four
    100 mm castors, but on which face of the upright frame they sit depends on how PSL stands them, and the photo shows
    them lying on a side. One question to the owner settles it.

@@ -37,6 +37,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.160.0] - 2026-12-24
+
+### Added
+
+- `geometry.front_frame` for `box` and `trapezoid` cabinets: lid and floor bow forward past a baffle that sits
+  `audio.layout.inset_m` behind the front, and the side walls step back to it. See
+  [Front frame](docs/spec-format.md#front-frame). Build plan version 10.
+- `docs/sources.md`: how the Tecnare's front was read off two side views, with every reading.
+
+### Changed
+
+- `tecnare-m2122`: the wooden box bows forward around a flat horn insert, which sits 57 mm behind the frontmost wood.
+  The HF horns' mouths stand 150 mm behind that wood, measured by the owner, instead of 110 mm. The mid mouth is
+  370 × 130 mm instead of 450 × 200 mm and the shared LF mouth 420 × 640 mm instead of 450 × 572 mm.
+- An arc of Tecnares closes on the corners of the bowed front, at 17.90° instead of 16.95°.
+- TODO: SPEC-5 asks for a tape check of the Tecnare readings and for what no photograph shows, and SPEC-2 has a
+  proposal for the handle recesses that tapered cabinets lack.
+
+### Fixed
+
+- `tecnare-m2122`: the arms of the HF bracket end inside the cabinet. They stood out of the side walls by up to 5 mm.
+- `specs:validate` refuses an `audio.layout.inset_m` above 0 on a generated cabinet without a front frame. The builder
+  cut the openings into the flat front and ignored it.
+- `docs/scenes.md`: the resolved positions of `full-rig-arc`, which were older than its Achenbach row.
+
 ## [0.159.2] - 2026-12-23
 
 ### Added

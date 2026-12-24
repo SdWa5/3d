@@ -41,8 +41,9 @@ final class BuildPlan
             // stand whose stages are separate objects so a scene can slide them; 7 added the `cell` and `fin` baffle
             // features, a `color` on every feature and a dome and a rim on a round grille, which the bpy side carves,
             // draws and paints; 8 added `front_image.cutout`, which cuts the whole panel along the image's alpha; 9 added
-            // `transport_m`, for which the bpy side builds a second collection `<id>@packed` that a pack instances.
-            'plan_version' => 9,
+            // `transport_m`, for which the bpy side builds a second collection `<id>@packed` that a pack instances;
+            // 10 added `front_frame`, which bows the shell's front and sets the baffle back behind it.
+            'plan_version' => 10,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,
@@ -53,6 +54,13 @@ final class BuildPlan
                 // Taper dimensions: null for a plain box, which is what the builder falls back to.
                 'back_width_m' => $spec->backWidth,
                 'front_height_m' => $spec->frontHeight,
+                // The outline and the recess of a cabinet whose baffle sits behind its front, every corner worked
+                // out. Null for a cabinet whose baffle is its front.
+                'front_frame' => $spec->frontFrame?->planArray(
+                    $spec->dimensions,
+                    $spec->backWidth,
+                    $spec->layout->insetM ?? 0.0,
+                ),
                 // Null for every cabinet; the parts to build for the shapes that have no shell at all.
                 'truss' => $spec->truss?->toArray(),
                 'moving_head' => $spec->movingHead?->toArray(),

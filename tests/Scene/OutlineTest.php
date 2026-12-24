@@ -47,6 +47,29 @@ final class OutlineTest extends TestCase
         ], $outline->points);
     }
 
+    public function testABowedFrontKeepsItsStraightMiddleAndItsCornersOnTheOutline(): void
+    {
+        // The corners stand 28 mm behind the middle of the bow, which is where the taper starts.
+        $outline = Outline::plan(SpecFactory::spec([
+            'geometry' => [
+                'shape' => 'trapezoid',
+                'dimensions_m' => ['width' => 0.5, 'height' => 0.96, 'depth' => 0.52],
+                'back_width_m' => 0.345,
+                'front_frame' => ['lid_m' => 0.028, 'wall_m' => 0.02, 'bow_m' => 0.028, 'flat_m' => 0.144, 'cheek_m' => 0.168],
+            ],
+            'appearance' => ['grille' => null],
+        ]), 0.0);
+
+        self::assertSame([
+            [-0.25, -0.232],
+            [-0.072, -0.26],
+            [0.072, -0.26],
+            [0.25, -0.232],
+            [0.1725, 0.26],
+            [-0.1725, 0.26],
+        ], $outline->points);
+    }
+
     /**
      * The reason an arc can be rolled at all. On its side the taper runs vertically, where the plan view
      * cannot see it, and what is left is a plain rectangle as wide as the cabinet is tall.

@@ -659,7 +659,7 @@ everything, and what it is good for.
 | `achenbach-18` | **yes** — driver cut-out and corner braces | [`published/achenbach-18/cad/achenbach-18.stl`](../published/achenbach-18/cad/achenbach-18.stl), converted from `achenbach-18.FCStd` with `ddev mesh-convert`. Its 600 × 700 × 600 mm matches the spec exactly — a third confirmation after the panel geometry and lsv-achenbach.de's published panel sizes |
 | `eighteensound-2way-15` | **yes** — octagonal horn cut-out, Ø353 driver hole, 2× Ø100 ports | [`published/eighteensound-2way-15/cad/eighteensound-2way-15.stl`](../published/eighteensound-2way-15/cad/eighteensound-2way-15.stl), converted from `eighteensound-2way-15.FCStd` with `ddev mesh-convert`. **Its outer box is the authority, not the drawings** — see below |
 | `skram` | **yes** — Josh Ricci's own CAD | The [SKRAM DIY Package](https://www.jwsound.live/designs/riccis-skram-subwoofer) contains `STEP Files/SKRAM 3D.step` (full assembly) plus individual panel STEPs, 29 DXFs, Fusion `.f3d`, SolidWorks parts and a cut sheet. Use `ddev mesh-convert` on the assembly. See [cabinet and rail dimensions](#skram-cabinet-and-rails). |
-| `tecnare-m2122` | **estimated baffle** | L2122LT datasheet drawings and cabinet photographs. The [baffle layout](#baffle-layouts-per-device) records which details the photographs establish. |
+| `tecnare-m2122` | **front read off photographs, horn interiors estimated** | Cabinet photographs. The [baffle layout](#baffle-layouts-per-device) records which details they establish. |
 
 Not owned, but present in Drive if ever needed: `Selenium PAS1MA1 full.obj`, twelve DWG + twelve DXF
 sheets for `KIT S21HL`, dimensioned
@@ -714,22 +714,39 @@ repository to invent, so each layout carries its own `provenance` separate from 
 |--------|-------------------|------------------------------|
 | `eighteensound-2way-15` | `plans` | The kit drawings' front view dimensions both openings and their spacing: octagonal horn cut-out 362 × 285 mm centred 142.5 mm below the baffle top, Ø353 mm driver hole 502.5 mm below it. The 800 mm baffle is centred in the 836 mm outer box, so baffle-frame z maps straight onto the cabinet's frame. The **horn itself is elliptical** even though the cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7) — owner, against the cabinet. Its **flare law is in no source** — `exponential` was chosen because an XT1464 is a flared horn |
 | `achenbach-18` | `plans` | Measured out of the FreeCAD mesh: the baffle carrying the cut-out is the cabinet's **front-most panel**, and the cut-out is Ø416 mm centred on the 600 × 600 baffle. 416 mm is the driver's cut-out, not its nominal 18″ (457 mm) frame — the frame sits behind the panel and only the cone shows through. The **square grille** across the whole front between the walls is the owner's (2026-10-01) and not in the CAD, so a `mesh_override.remove` recesses the baffle 4 mm for it. Recess and grille thickness are estimates |
-| `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 130 mm of their 200 mm depth and leaves the last 70 mm divided. The HF horns' mouth of 140 × 70 mm over its outer edges and their depth of 75 mm were measured on an original horn with a folding rule on 2026-12-16 (ERP ticket TS2610-0031). The other mouth sizes and depths, the throat sizes, centre heights and flare laws are estimates. |
+| `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 130 mm of their 200 mm depth and leaves the last 70 mm divided. The HF horns' mouth of 140 × 70 mm over its outer edges and their depth of 75 mm were measured on an original horn with a folding rule on 2026-12-16 (ERP ticket TS2610-0031), and the 150 mm from the frontmost wood to that mouth on 2026-12-24. The front frame, the inset and the other mouths are [read off two side views](#the-tecnares-front-read-off-two-side-views). The other depths, the throat sizes, the heights of the LF centres and the flare laws are estimates. |
 | `concert-audio-esx`, `concert-audio-ef6` | `estimated` | Read off PSL's photo `meshes/psl/photo-2026-10-01.jpeg` (2026-10-01, twelve ESX lying under four EF 6) at about 655 px/m, and corrected by the owner the same day: the ESX cones on 45° walls sloping back to the slot, round grilles over them, the green cross at the back of the slot, and both cabinets black with a white front |
 | `wsx-18`, `sbh-18`, `kicker-15`, `tms2`, `tms4` | `estimated` | Read off Innschleife's photo `meshes/innschleife/photo-2026-09-19.jpeg` at 640 to 715 px/m, and corrected by the owner on 2026-10-01: black folded-horn subs without ports whose angled boards stand at the front, with horn walls at 18° (WSX) and 30° (SBH), the WSX's boards a dark blue and the SBH's black. The tops' bottom section is a port horn fed by the drivers' backs, with the HF section inside it, the TMS-2's phase plug and the TMS-4's waveguide. The TMS-4 takes the black middle top's front, scaled to the datasheet size, and is black all over. The TMS-2 (#0a1228) and the kicker 15 (#090d18) are darker than the photo reads, as the owner stated. The other colours are white-balanced against the SBH's boards, which are white in the photo and the only white in it |
 | `tecnare-m2122` (bracket arms) | `estimated` | The HF bracket arms are read off `meshes/sdwa5/photo-full-rig.png` (2026-10-01). Their section is an assumption, because the photo is sepia-graded and taken from below |
 | `flexy-folded-horn-hybrid` | `estimated` | Only the VVV steel brace in its mouth and its four castors, both as the owner described them on 2026-10-01. Its drivers sit deep inside the folded horn path and are not visible from outside |
-
-Two side views of the Tecnare from 2026-10-11 show the front edge stepping back between the top and bottom
-of the cabinet. A 1:10 print model used a 5.2 mm recess based on those views. Its 52 mm full-size equivalent
-is a modelling choice. Measure the recess and the horn mouth plane separately before revising the spec's
-18 mm `inset_m`.
 
 The SKRAM uses the STEP assembly for its vent array and internal panels. The assembly includes the driver
 baffle and cut-out. The cone itself has no geometry in this file.
 
 The photographs are kept in the SdWa5 Shared Drive and fetched into the gitignored `meshes/` as
 [`meshes/README.md`](../meshes/README.md#fetching-from-the-sdwa5-shared-drive) describes.
+
+### The Tecnare's front, read off two side views
+
+The wooden box bows forward and the horn insert in it is flat, as the owner stated on 2026-12-24. The dimensions come
+from two side views of 2026-10-11. One camera per view was fitted through the outer dimensions, both together over 74
+equations with 20 unknowns and 2.6 pixels of error, and the front was read through those cameras.
+
+| Dimension | Reading in mm |
+|---|---|
+| Insert behind the frontmost wood, `inset_m` | 57 (56.2 to 58.1) |
+| Corners of lid and floor behind their middle, `bow_m` | 28 (27.2 to 29.1) |
+| Straight middle piece of that edge, `flat_m` | 144 |
+| Side walls flush with those corners, `cheek_m` | 168 from the top and the bottom, then stepping back at 45° |
+| Lid and floor, side walls | about 28 and 20 thick |
+| Mid mouth | about 370 × 130, from 755 to 885 above the base |
+| Shared LF mouth | about 420 × 640, from 70 to 710 above the base |
+
+The mouths are good to about 10 mm. The views show one cabinet, and all three take its front. The L2122LT datasheet
+draws straight side walls and a bow of 21.6 mm, so its front is another variant's.
+
+The owner's 150 mm to an HF horn's mouth start at the frontmost wood. A photo of 2026-12-16 with a folding rule beside
+such a horn puts its mouth 138 to 168 mm behind that wood, and 150 mm from the insert would be 207.
 
 ## Original datasheets
 

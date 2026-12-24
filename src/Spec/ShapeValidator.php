@@ -44,6 +44,7 @@ final class ShapeValidator
         return [
             ...$messages,
             ...$this->validateShapeBlocks($spec),
+            ...$this->validateFrontFrame($spec),
             ...$this->validateTruss($spec),
             ...$this->validateMovingHead($spec),
             ...$this->validateScaffold($spec),
@@ -76,6 +77,77 @@ final class ShapeValidator
             } elseif ($spec->shape !== $requiredBy && null !== $value) {
                 $messages[] = "geometry.{$key} only applies to shape '{$requiredBy->value}', not '{$spec->shape->value}'";
             }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * A front frame has to stand ahead of a recessed baffle, and its parts have to leave an opening between them.
+     *
+     * It is cut out of the generated shell, so an imported mesh would carry one that nothing draws, and a grille
+     * inset would set the same front back a second time.
+     *
+     * @return list<string>
+     */
+    private function validateFrontFrame(DeviceSpec $spec): array
+    {
+        $frame = $spec->frontFrame;
+        if (null === $frame) {
+            return [];
+        }
+
+        $messages = [];
+        if (!in_array($spec->shape, [Shape::Box, Shape::Trapezoid], true)) {
+            $messages[] = "geometry.front_frame only applies to shape 'box' or 'trapezoid', not '{$spec->shape->value}'";
+        }
+        if (null !== $spec->meshOverride) {
+            $messages[] = 'geometry.front_frame needs a generated shell, not a mesh_override';
+        }
+        if (($spec->grilleInset ?? 0.0) > 0.0) {
+            $messages[] = 'geometry.front_frame and appearance.grille.inset_m both set the front back, so state one';
+        }
+        foreach ($frame->toArray() as $key => $value) {
+            if ($value <= 0.0) {
+                $messages[] = "geometry.front_frame.{$key} must be greater than 0, got {$value}";
+            }
+        }
+        if ([] !== $messages) {
+            return $messages;
+        }
+
+        $inset = $spec->layout->insetM ?? 0.0;
+        if ($inset <= $frame->bowM || $inset >= $spec->dimensions->depth) {
+            return [sprintf(
+                'geometry.front_frame needs audio.layout.inset_m between its bow_m (%s) and the depth (%s), got %s',
+                $frame->bowM,
+                $spec->dimensions->depth,
+                $inset,
+            )];
+        }
+
+        if ($frame->flatM >= $spec->dimensions->width) {
+            $messages[] = sprintf(
+                'geometry.front_frame.flat_m (%s) must stay below the width (%s)',
+                $frame->flatM,
+                $spec->dimensions->width,
+            );
+        }
+        if ($frame->openingM($spec->dimensions, $spec->backWidth, $inset)[0] <= 0.0) {
+            $messages[] = "geometry.front_frame.wall_m ({$frame->wallM}) leaves no opening between the side walls";
+        }
+
+        // The step runs at 45° from ahead of the front to the baffle, and both of its ends have to lie between the
+        // lid and the middle of the cabinet.
+        $lowest = $frame->lidM + $frame->bowM + FrontFrame::OVERLAP_M;
+        $highest = $spec->dimensions->height / 2 - ($inset - $frame->bowM);
+        if ($frame->cheekM <= $lowest || $frame->cheekM >= $highest) {
+            $messages[] = sprintf(
+                'geometry.front_frame.cheek_m (%s) must lie between %s and %s, so that the step back to the baffle fits',
+                $frame->cheekM,
+                round($lowest, 4),
+                round($highest, 4),
+            );
         }
 
         return $messages;

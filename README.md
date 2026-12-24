@@ -249,7 +249,7 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 |--------------------------|-------|-----|---------------------------------------------|------------------|--------------------------|
 | Flexy Folded Horn Hybrid | sdwa5 | 12  | 0.591 × 0.763 × 0.964                       | 85               | CAD — four horn mouths, VVV brace, castors |
 | SKRAM                    | sdwa5 | 2   | 0.610 × 0.914 × 0.813                       | 90               | CAD — vent array         |
-| Tecnare M2122            | sdwa5 | 3   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + 5 horns, bracket arms (est., HF horns measured) |
+| Tecnare M2122            | sdwa5 | 3   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + bowed front, 5 horns, bracket arms (off photos, HF horns measured) |
 | Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 41 (est.)        | CAD + horn and cone      |
 | Achenbach 18             | sepp  | 6   | 0.600 × 0.600 × 0.700                       | 50 (est.)        | CAD + 18″ cone, grille   |
 
@@ -265,8 +265,8 @@ FreeCAD or STEP into something Blender can read.
 Behind those openings there are now **drivers and horns**, from each spec's `audio.layout`: cones with a surround and
 a domed dust cap, and horn flares whose mouth shape, throat shape and flare law come from the spec
 ([docs/spec-format.md](docs/spec-format.md#baffle-layout)). The Tecnare has no CAD anywhere, so its whole baffle is
-generated. Its numbers are estimated, apart from the measured size of the two HF horns, and the flares are carved
-into the shell rather than sitting behind a CAD hole.
+generated: the wooden box bows forward around a flat horn insert, and the flares are carved into that. The front and
+the mouths are read off photographs, the two HF horns are measured, and what lies behind the mouths is estimated.
 Its two 12″ horns are **connected**: the wall between them stops behind the baffle, so the front shows one opening and
 the two throats only part company inside, which any pair of horns can now say with `join`.
 

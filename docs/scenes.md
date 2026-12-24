@@ -234,22 +234,23 @@ not that: it is a fan, each cabinet turned relative to its neighbour. `arc` plac
 `scenes/full-rig-arc.yaml` resolves to:
 
 ```
-  tops-1   x=-0.7167  y=+0.0633   yaw=-17.35°   pitch=+1.19°
-  tops-2   x=-0.3020  y= 0.0000   yaw=  0.00°   pitch=+1.13°
-  tops-3   x=+0.1127  y=+0.0633   yaw=+17.35°   pitch=+1.19°
+  tops-1   x=-0.7185  y=+0.0658   yaw=-17.96°   pitch=+4.65°
+  tops-2   x=-0.3020  y= 0.0000   yaw=  0.00°   pitch=+4.40°
+  tops-3   x=+0.1145  y=+0.0658   yaw=+17.96°   pitch=+4.65°
 ```
 
 **A tapered top's taper is its splay angle.** Nothing in that scene states an angle or a radius. The
-M2122 narrows from 500 mm to 345 mm over its depth, and 17.35° is the one angle at which two of them sit
-side by side with their side faces fully in contact — so it is both the tightest the group can be and the
-default. Twist the fan wider and only the back edges stay together.
+M2122 narrows from 500 mm across the corners of its bowed front to 345 mm at the back, and 17.90° is the one
+angle at which two of them sit side by side with their side faces fully in contact — so it is both the
+tightest the group can be and the default. The 4.40° of tilt in this scene make it 17.96°. Twist the fan
+wider and only the back edges stay together.
 
 Which edges touch is a consequence of the shape, not a setting:
 
 | | centre of curvature | touching | behind |
 |---|---|---|---|
 | `convex` | behind the cabinets | back edges | closed |
-| `concave` | in front | front edges | wide open — 307 mm on an M2122 |
+| `concave` | in front | front edges | wide open — 306 mm on an M2122 at 17.90° |
 
 * **`mode` has no default.** An arc bent the wrong way is a quiet, serious mistake and there is no
   innocent guess.
@@ -360,16 +361,17 @@ array that reaches 1.2 m forward pulls every focus 1.2 m further out with it.
 ### Tilt, and what it does to the seam
 
 Tilting the group breaks full-face contact — the cabinets meet at a corner and the seam opens into a V,
-about 22 mm at the top of an M2122 at 4.4°. That is expected and not corrected.
+about 23 mm at the top of an M2122 at 4.4°. That is expected and not corrected.
 
 What *is* corrected is the arc's size. Tilting swings the front-top edge forward, and a concave arc solved
 flat would then drive its cabinets **20 mm into each other** — a modelling error that looks perfectly
 plausible in a render. So the arc is solved on the outline of the tilted cabinet, and it opens up by a few
 centimetres when a tilt is applied. Three smaller things follow from the same solve:
 
-* The **grille frame** counts. It is a full-width slab across the front, so the taper only runs over
-  `depth − inset` and an M2122's flush angle is 17.35° rather than the 16.95° its bare trapezoid gives.
-  At the bare angle the built meshes overlap by 3.5 mm.
+* The **shape of the front** counts. The corners of an M2122's [bowed front](spec-format.md#front-frame) stand
+  28 mm behind its middle, so the taper only runs over the other 492 mm and the flush angle is 17.90° rather
+  than the 16.95° of a plain trapezoid. At the plain angle the built meshes would overlap by 8 mm. A grille
+  frame does the same, because it is a full-width slab across the front and leaves `depth − inset`.
 * **A tilted arc that is also turned over is a different arc.** Tilt swings the front-top edge forward,
   and rolling the cabinet 180° swings it the other way, so a mirrored tilted group needs 73.7 mm *more*
   radius than a right-way-up one at 4.4°. Solved without the roll it came out that much too tight, with

@@ -146,6 +146,7 @@ def build(plan):
         # taken away.
         geometry.add_chamfer(body, plan["geometry"]["chamfer_m"])
         geometry.cut_handles(plan, body, front_height)
+        front_y = geometry.cut_front_recess(plan, body, front_y)
 
         extras += geometry.build_grille(plan, material_set, front_y, front_height)
 
@@ -164,8 +165,8 @@ def build(plan):
                 backing = materials.front_image_backing(image_material, plan["appearance"]["color"]) if cutout else None
                 geometry.apply_front_image(plan, body, image_material, backing)
 
-        # A generated shell is solid, so its openings have to be cut into it — and they are cut at the
-        # body's own front plane, not at the layout's inset, which only describes a CAD baffle.
+        # A generated shell is solid, so its openings have to be cut into it. They are cut at the body's own
+        # front plane, which a front frame has set back to the baffle by now.
         baffle_y = front_y
         carve_into = body
 

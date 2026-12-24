@@ -26,10 +26,17 @@ final class LayoutValidator
 
         $messages = [];
         $dimensions = $spec->dimensions;
-        $frontHeight = $spec->frontHeight ?? $dimensions->height;
+        // A front frame leaves its opening free and nothing beside it.
+        [$baffleWidth, $baffleHeight] = $spec->frontFrame?->openingM($dimensions, $spec->backWidth, $layout->insetM)
+            ?? [$dimensions->width, $spec->frontHeight ?? $dimensions->height];
 
         if ($layout->insetM < 0) {
             $messages[] = "audio.layout.inset_m must not be negative, got {$layout->insetM}";
+        }
+        // The builder cuts the openings into a flat front whatever the spec says, so the Tecnare's stated 18 mm went
+        // undrawn until 0.160.0.
+        if ($layout->insetM > 0.0 && null === $spec->meshOverride && null === $spec->frontFrame) {
+            $messages[] = "audio.layout.inset_m ({$layout->insetM}) needs a geometry.front_frame or a mesh_override, because a generated front is flat";
         }
 
         $seen = [];
@@ -102,7 +109,7 @@ final class LayoutValidator
                 }
             }
 
-            foreach ($this->validateFeaturePlacement($feature, $layout, $seen, $label, $dimensions->width, $frontHeight, $opening) as $message) {
+            foreach ($this->validateFeaturePlacement($feature, $layout, $seen, $label, $baffleWidth, $baffleHeight, $opening) as $message) {
                 $messages[] = $message;
             }
             foreach ($this->validateFeatureJoin($feature, $layout, $seen, $label, null !== $spec->meshOverride, $opening) as $message) {
