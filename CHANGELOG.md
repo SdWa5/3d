@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
 - `published/`: the pages of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top say what was measured and link the
   curves on docs.sdwa5.org.
-- `docs/print.md`: 13 common model scales with what each goes with, the size of two cabinets and the panel thickness.
+- `docs/print.md`: 13 common model scales with what each goes with, the height of two cabinets and the panel thickness.
 - TODO: TOOL-34, specks stop the `--solid` export of the SdWa5 2×12″ top at four scales (proposal).
 - `composer.json`: licence field
 
