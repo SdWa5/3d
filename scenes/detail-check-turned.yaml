@@ -8,25 +8,29 @@
 #
 # Rolled 90, so each body lands entirely to the RIGHT of its origin rather than centred on it, which is why
 # the positions here are not the ones in `detail-check.yaml`. Spacing is 1.2 m, generous and uniform: the
-# widest of these on its side is the M2122 at 960 mm, and this is a contact sheet rather than a rig.
+# widest of these on its side are the two 960 mm tops, and this is a contact sheet rather than a rig.
 id: detail-check-turned
 name: "Detail check — one of each, on its side"
 
 placements:
   - id: flexy
     device: flexy-folded-horn-hybrid
-    at: [ -3.0, 0.0 ]
+    at: [ -4.2, 0.0 ]
     roll_deg: 90
   - id: skram
     device: skram
-    at: [ -1.8, 0.0 ]
+    at: [ -3.0, 0.0 ]
     roll_deg: 90
   - id: achenbach
     device: achenbach-18
-    at: [ -0.6, 0.0 ]
+    at: [ -1.8, 0.0 ]
     roll_deg: 90
   - id: tecnare
     device: tecnare-m2122
+    at: [ -0.6, 0.0 ]
+    roll_deg: 90
+  - id: self-built-top
+    device: self-built-top-2x12
     at: [ 0.6, 0.0 ]
     roll_deg: 90
   - id: eighteensound

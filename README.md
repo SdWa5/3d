@@ -242,14 +242,15 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 
 ## Current state
 
-**Five systems, 39 devices, 102 units, 6828.3 kg, 44.8 m³.** `bin/console catalog` is the authority and
+**Five systems, 40 devices, 102 units, 6828.3 kg, 36.3 m³.** `bin/console catalog` is the authority and
 [docs/catalog.md](docs/catalog.md) is its written form. What we own ourselves is the first two rows:
 
 | Device                   | Owner | Qty | W × H × D (m)                               | kg each          | Model                    |
 |--------------------------|-------|-----|---------------------------------------------|------------------|--------------------------|
 | Flexy Folded Horn Hybrid | sdwa5 | 12  | 0.591 × 0.763 × 0.964                       | 85               | CAD — four horn mouths, VVV brace, castors |
 | SKRAM                    | sdwa5 | 2   | 0.610 × 0.914 × 0.813                       | 90               | CAD — vent array         |
-| Tecnare M2122            | sdwa5 | 3   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + curved front, 5 horns, HF drivers (off photos, HF horns measured) |
+| Tecnare M2122            | sdwa5 | 2   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + curved front, 5 horns, HF drivers (off photos, HF horns measured) |
+| Self-built 2×12″ top     | sdwa5 | 1   | the M2122's, not taped yet                  | 68 (est.)        | generated + stepped front, 5 horns, HF drivers (off photos) |
 | Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 41 (est.)        | CAD + horn and cone      |
 | Achenbach 18             | sepp  | 6   | 0.600 × 0.600 × 0.700                       | 50 (est.)        | CAD + 18″ cone, grille   |
 
@@ -257,7 +258,7 @@ That is 25 cabinets and 1786 kg, and it is the inventory a bare `scene:stack` bu
 GMSS, PSL and Innschleife and arrives in their own vans — see the four borrowed systems above, and
 [docs/inventory.md](docs/inventory.md) for the system-by-system state.
 
-**Four of the five cabinets we own carry their own CAD** via `mesh_override`, so the models show the openings you actually see on a
+**Four of these six cabinets carry their own CAD** via `mesh_override`, so the models show the openings you actually see on a
 cabinet rather than a black box. The meshes of the Flexy, the Achenbach 18 and the Eighteen Sound 2-way are committed under [`published/`](published/README.md). The SKRAM's is third-party and is not committed —
 [`meshes/README.md`](meshes/README.md) links its public download, and `ddev mesh-convert` turns
 FreeCAD or STEP into something Blender can read.
@@ -281,19 +282,20 @@ packs its near-field fills outward against the long throws ([docs/scenes.md](doc
 pair stands all its tops in one row across both walls** at an equal pitch, and the walls close in only as far as the
 middle tops need ([docs/scenes.md](docs/scenes.md#a-shared-tops-row-on-a-mirrored-pair)).
 
-All three Tecnare tops share one spec at quantity 3. Two are factory cabinets and the third is a self-built copy, but
-the geometry is identical, so modelling it twice was wasted work; the distinction is recorded in the spec's notes.
+**Our three tops are two models.** Two are factory Tecnares, and the third is self-built and modelled on them, with a
+front of its own. A scene still names the Tecnare and a count, and the self-built one
+[stands in for the third](docs/scenes.md#a-cabinet-that-stands-in-for-another).
 
 Most are DIY builds of commercial designs, so their dimensions come from the designs themselves — CAD meshes, cut lists,
 published build plans and one datasheet ([docs/sources.md](docs/sources.md)
 records which, per device). Amps, DSP, racks and truss are documented in Drive but not modelled yet.
 
-**Nothing has been measured yet** — dimensions 0 of 36, weights 1 of 36, and the one is a van on a weighbridge.
-Every number describes a design, a datasheet or a scaled drawing rather than the cabinet in the barn, and fifteen
-figures are outright estimates: three weights of our own and Sepp's, and every Innschleife depth and weight. Dimensions and weights are tracked separately,
-because a hanging scale settles a weight in a minute while taping fourteen subs is an afternoon; `catalog` reports both
-counts on every run, so the gap between "we have models" and "we have accurate models" stays visible — see
-[docs/measuring.md](docs/measuring.md) and [`TODO.md`](TODO.md).
+**Nothing has been measured yet** apart from one weight, a van's on a weighbridge. Every other number describes a
+design, a datasheet or a scaled drawing rather than the cabinet in the barn, or it is an outright estimate, like three
+weights of our own and Sepp's speakers. The [catalog](docs/catalog.md) names the provenance of each. Dimensions and
+weights are tracked separately, because a hanging scale settles a weight in a minute while taping fourteen subs is an
+afternoon; `catalog` reports both counts on every run, so the gap between "we have models" and "we have accurate
+models" stays visible — see [docs/measuring.md](docs/measuring.md) and [`TODO.md`](TODO.md).
 
 ## Documentation
 

@@ -825,9 +825,10 @@ from:
     mix_with: skram                   # share a row with these
 ```
 
-* **`count`** overrides the spec's `quantity`. This is how a stack over-books deliberately — eight Achenbachs
-  against six owned, to see whether the rig would work if two more were borrowed. It needs no new warning:
-  `scene:build` already reports *"uses 8, we own 6"*.
+* **`count`** overrides the spec's `quantity` and that of
+  [what stands in for the device](#a-cabinet-that-stands-in-for-another). This is how a stack over-books
+  deliberately — eight Achenbachs against six owned, to see whether the rig would work if two more were borrowed.
+  It needs no new warning: `scene:build` already reports *"uses 8, we own 6"*.
 * **`align`** is this tier's alignment instead of the whole stack's. It says *which* alignment, not *how many*
   tiers may spread — only a tier nothing stands on can be spread at all, so in a plain tower that is the top
   one.
@@ -1112,6 +1113,7 @@ systems:
 
 Spec quantity records ownership. `systems.<owner>.brings` in an event overrides named counts for that event.
 Unmentioned devices retain their spec quantity; zero means absent. Only selected systems contribute gear.
+A [stand-in](#a-cabinet-that-stands-in-for-another) is counted under the name of the device it stands in for.
 The map changes counts rather than selecting owners or layouts. Recorded commands retain the resolved counts.
 
 ```yaml
@@ -1729,6 +1731,22 @@ coordinates, so its mesh runs from the placement point *upwards*; rolled 180° a
 So for an inverted fixture `height_m` is its **top**, not its bottom. Getting it wrong the first time left the
 fixtures hanging 800 mm below the truss instead of 70 mm — a gap the render showed immediately and no test could.
 
+## A cabinet that stands in for another
+
+Our three tops are two factory Tecnares and a self-built one that is modelled on them and has a front of its own. Its
+spec says [`stands_in_for: tecnare-m2122`](spec-format.md#stands_in_for--a-cabinet-that-takes-another-ones-place), so
+a scene names one device for all three, and the solver, the file names and the counts see three equal cabinets. The
+finished layout then holds the self-built top wherever a scene places more M2122s than the two that exist:
+
+* **The middle one across the stage is replaced**, so a row of three stays symmetric. That is a convention, because no
+  source says which cabinet stands where.
+* **A flown cabinet is replaced only by one that is `flyable`.** The self-built top is not, so a hang of three stays
+  three M2122s and is reported as more than we own.
+* **A stand-in that a scene places under its own name is used up.** Name it to put it somewhere else, as
+  `scenes/detail-check.yaml` does.
+* **`scene:stack` knows both kinds only under the one name.** An event's `brings`, `--quantity` and `--from` count and
+  name the M2122, and refuse the stand-in's own id. A count of 2 leaves the self-built top at home.
+
 ## What it tells you before Blender opens
 
 ```
@@ -1737,7 +1755,8 @@ Total weight:  1224.0 kg
 Tallest stack: 2.486 m
 Footprint:     3.65 × 0.96 m
   flexy-folded-horn-hybrid   12 × =  1020.0 kg
-  tecnare-m2122               3 × =   204.0 kg
+  self-built-top-2x12         1 × =    68.0 kg
+  tecnare-m2122               2 × =   136.0 kg
   owner sdwa5                15 cabinets, 1224.0 kg
 ```
 

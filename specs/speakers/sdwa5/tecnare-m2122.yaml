@@ -1,10 +1,10 @@
-# All three M2122-shaped tops, drawn as the two originals. Dimensions and weight from the Tecnare L2122LT
-# datasheet, which shares this cabinet's geometry. See docs/sources.md.
+# Our two factory tops. Dimensions and weight from the Tecnare L2122LT datasheet, which shares this cabinet's
+# geometry. See docs/sources.md. The third top is self-built and has its own spec, self-built-top-2x12.yaml.
 id: tecnare-m2122
 name: "Tecnare M2122"
 category: speaker
 subtype: top
-quantity: 3
+quantity: 2
 owner: sdwa5
 build: original
 
@@ -15,21 +15,20 @@ deviations: |
   360 W MF+HF against Tecnare's 1000 W + 300 W. The nameplate reads 1200/350 W. The D4400Ti-Nd has a 2"
   exit (PRV datasheet, Rev. 09/25), which matches the mid horn's 2" throat.
 
-  The D4400Ti-Nd replaced the RCF ND 650 in both factory cabinets, which settles the old conflict between
-  a 1.4" RCF and the 2" throat, and the self-built one carries it too (owner, 2026-12-18). The two factory
-  cabinets still wait for their D280Ti-B, so this is the target complement; the self-built one's two printed
-  HF horns were measured in the hall on 2026-12-18 (sdwa5-inventur B-86, B-88, B-101).
+  The D4400Ti-Nd replaced the RCF ND 650 in both cabinets, which settles the old conflict between a 1.4" RCF
+  and the 2" throat (owner, 2026-12-18). Both still wait for their D280Ti-B, so this is the target complement
+  (sdwa5-inventur B-86, B-88, B-101). Until then they should still have Tecnare's crossover and HF drivers
+  (owner, 2026-12-16).
 
 geometry:
   # Tapered cabinet: 500 mm across the front, 345 mm across the back.
   shape: trapezoid
   dimensions_m: { width: 0.500, height: 0.960, depth: 0.520 }
   back_width_m: 0.345
-  # THE WOOD BOWS FORWARD AND THE HORN INSERT IN IT IS FLAT. On the originals the front edge of lid and floor is an
-  # arc and the side walls have no steps, as the owner stated on 2026-12-24. The arc's corners stand 26 mm behind its
-  # middle, read off a photograph from above to about 1 mm. Straight walls that end flush with the insert and boards of
-  # 18 mm are what the L2122LT datasheet draws. The self-built cabinet differs: its edge has three straight pieces
-  # and its walls step back, see docs/sources.md.
+  # THE WOOD BOWS FORWARD AND THE HORN INSERT IN IT IS FLAT. The front edge of lid and floor is an arc and the side
+  # walls have no steps, as the owner stated on 2026-12-24. The arc's corners stand 26 mm behind its middle, read off
+  # a photograph from above to about 1 mm. Straight walls that end flush with the insert and boards of 18 mm are what
+  # the L2122LT datasheet draws.
   front_frame: { lid_m: 0.018, bow_m: 0.026 }
   origin: bottom-center
   chamfer_m: 0.010
@@ -70,10 +69,10 @@ audio:
   # Front-baffle openings. Positions are in the baffle frame: origin at the centre of the 0.500 x 0.960
   # front face, +X right, +Z up.
   layout:
-    # THE INSERT SITS 35 mm BEHIND THE FRONTMOST WOOD on the originals. A photo of 2026-12-16 with a folding rule in one
-    # of them reads 31 to 37 mm, and the L2122LT datasheet has the front edges of its side walls at 35.
+    # THE INSERT SITS 35 mm BEHIND THE FRONTMOST WOOD. A photo of 2026-12-16 with a folding rule in one cabinet reads
+    # 31 to 37 mm, and the L2122LT datasheet has the front edges of its side walls at 35.
     #
-    # THE MOUTHS ARE READ OFF PHOTOS OF THE SELF-BUILT CABINET, to about 10 mm, because no original has been measured
+    # THE MOUTHS ARE READ OFF PHOTOS OF THE SELF-BUILT TOP, to about 10 mm, because no original has been measured
     # there. The two side views of 2026-10-11 give a mid mouth of 370 x 130 mm, an LF mouth of 420 x 640 mm and 45 mm
     # between the two. The arrangement is as the owner describes it: mid horn on top, the two 12" LF horns stacked
     # below, a 1" horn inside each as a phase plug.
@@ -151,9 +150,5 @@ notes: |
   channels: LF 185 Hz - 2.5 kHz and MF+HF above 2.5 kHz. 150 Hz - 20 kHz +/-4 dB.
   Impedance: mid 4 Ohm, high 8 Ohm. The model name comes from the nameplates (M2122, Serial 816 and 915).
 
-  Three of these exist: two genuine Tecnare cabinets and one self-built copy. They were separate specs
-  (tecnare-m2122 and tecnare-m2122-clone) until 0.14.0, when they were merged at quantity 3. The cost of
-  merging is that one spec can only describe one of the two cases: `build`, `provenance` and the front are
-  the originals', and docs/sources.md records in prose how the self-built one differs. SPEC-5 proposes to
-  split the spec again.
-  Hardware Overview.xlsx lists "2", which counted only the factory pair.
+  A scene that places three of them gets the self-built top as the third, see `stands_in_for` in
+  self-built-top-2x12.yaml.

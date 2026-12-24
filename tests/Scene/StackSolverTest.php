@@ -16,6 +16,7 @@ use App\Scene\StackEntry;
 use App\Scene\StackMetrics;
 use App\Scene\StackShape;
 use App\Scene\StackSolver;
+use App\Scene\StandIns;
 use App\Scene\Tier;
 use App\Spec\DeviceSpec;
 use App\Spec\SpecLoader;
@@ -43,10 +44,13 @@ final class StackSolverTest extends TestCase
 
     protected function setUp(): void
     {
+        $devices = [];
         foreach ((new SpecLoader(dirname(__DIR__, 2).'/specs'))->loadAll()['specs'] as $spec) {
             /** @var DeviceSpec $spec */
-            $this->devices[$spec->id] = $spec;
+            $devices[$spec->id] = $spec;
         }
+        // The table the command deals from, where the self-built top counts as a third M2122.
+        $this->devices = StandIns::pooled($devices);
     }
 
     /**

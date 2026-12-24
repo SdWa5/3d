@@ -306,27 +306,17 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 #### SPEC-5 — the measurement queue, highest value first
 
 1. **The Tecnare baffle.** Tape an original, because the mouths of its mid and LF horns in the spec are
-   [the self-built cabinet's](docs/sources.md#the-tecnares-front). Measure both mouths and their heights above the
+   [the self-built top's](docs/sources.md#the-tecnares-front). Measure both mouths and their heights above the
    base first, then the 35 mm from the frontmost wood back to the flat horn insert, the HF driver's diameter and
    depth, the way from the shared LF mouth to the divider, and the throats and depths of the mid and LF horns. Label
    each reading by cabinet and keep the rest marked as estimates.
-2. **The two estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg) and `achenbach-18` (50 kg). Neither
-   exists in any source, and Eighteen Sound publishes no finished weight for a DIY kit.
-3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg. The
-   self-build is modelled on the M2122 and is no 1:1 copy: it has the same Eighteen Sound 12NMB1000 woofers as the
-   two factory boxes, but a crossover of
-   its own, two PRV D280Ti-B HF drivers with another impedance than the factory HF drivers and two NL4 sockets
-   and no NL8. Both factory boxes should still have the factory
-   crossover and drivers with the factory impedances (owner, 2026-12-16). The self-build's crossover design
-   turned up on 2026-12-16 as WhatsApp screenshots: a third-order Butterworth at 6500 Hz, the factory's MF/HF
-   split, with L2 0.29 mH, C3 4.08 µF and L3 0.10 mH for the mid driver (8 Ω), and C1 4.08 µF, L1 0.07 mH and
-   C2 12.24 µF for the two D280Ti-B in parallel (4 Ω), which sit in reversed polarity behind an L-pad of −5 dB
-   (1.75 Ω series, 5.14 Ω shunt, 20 W wirewound). Whether the built board matches the design needs one look at
-   its parts. The hall takes of 2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to
-   16 kHz, with the same D4400Ti-Nd in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
-   (proposal) Give the self-build a spec of its own again, `tecnare-m2122-clone`, at quantity 1 beside the
-   originals' 2, because [its front differs](docs/sources.md#the-tecnares-front). Commit `b7a079fe` draws its
-   three-piece edge and its stepped side walls. 35 hand-written and 3314 generated scenes name the shared id.
+2. **The three estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg), `achenbach-18` (50 kg) and
+   `self-built-top-2x12` (68 kg, the Tecnare M2122's). None exists in any source, and Eighteen Sound publishes no
+   finished weight for a DIY kit.
+3. **The self-built top.** Its [spec](specs/speakers/sdwa5/self-built-top-2x12.yaml) takes the outer dimensions of the
+   M2122, so tape it. Compare the parts on its crossover board with the design in that spec. The hall takes of
+   2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to 16 kHz, with the same D4400Ti-Nd
+   in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.
@@ -491,16 +481,16 @@ records that the 4 m towers cannot clear a combined rig.
   OUT2/OUT4 right; move the DCX output settings (source, filters, gain, limiter) with it. At MARK 2026-12-12 the
   right Tecnare had LF and HF swapped (worked around by swapping TIP inputs ch3/ch4), and DCX OUT2/OUT4 also took
   input A, so check source and driver per output with one speaker playing alone.
-- (proposal) Give the self-built Tecnare an HF limiter of its own, and the factory boxes the same one once they
+- (proposal) Give the self-built top an HF limiter of its own, and the factory boxes the same one once they
   get its crossover and HF drivers (owner's plan of 2026-12-16, if the self-build measures well). The Tecnare HF
   threshold of 10.69 dBu in
   `docs/signal-chain.md` comes from the type plate's 350 W at 8 Ω (52.92 V), and only the two factory boxes carry
   that plate and the factory HF drivers; the self-build has its own crossover and PRV D280Ti-B HF drivers with
-  another impedance (SPEC-5 item 3): its HF way is the 8 Ω mid driver below 6500 Hz and a nominal 4 Ω above,
-  where 20 W resistors of the L-pad take part of the power. Derive its threshold from the PRV ratings and the impedance of its HF way, and
-  give its DCX ways their own rows in the limiter table before it plays loud. The same page's pinout row says "The
-  cabinets are self-built", which holds for one of the three, since two carry Tecnare type plates (inventur B-86).
-  A photo of a factory panel (SdWa5 Drive, `Hardware/Speaker Enclosures _ Lautsprecher-Gehäuse/Tecnare/`,
+  another impedance, both in [its spec](specs/speakers/sdwa5/self-built-top-2x12.yaml): its HF way is the 8 Ω mid
+  driver below 6500 Hz and a nominal 4 Ω above, where 20 W resistors of the L-pad take part of the power. Derive its
+  threshold from the PRV ratings and the impedance of its HF way, and give its DCX ways their own rows in the limiter
+  table before it plays loud. The same page's pinout row names one NL4 per cabinet. A photo of a factory panel
+  (SdWa5 Drive, `Hardware/Speaker Enclosures _ Lautsprecher-Gehäuse/Tecnare/`,
   2024-09-27) shows an NL8 input with 1± Bass A, 2± Bass B, 3± Mid and 4± High beside two NL4 sockets labelled
   "…ss out A" and "…ss out B", so one NL4 with LF on 1± and HF on 2± needs a rewired socket or an adapter, and
   the row should say which, also for the self-build's two NL4 (owner, 2026-12-16).
@@ -581,7 +571,7 @@ a load-bearing tier.
 | SCN-9  | **Several scenes in one image, as an overview.** An option on `scene:render` that lays out more than one scene in a single picture, so a set can be compared at a glance. An axis is only legible side by side, and today the only way to see what `pyramid` does against `free` is to flick between two windows                                                                                                                                                                                                                                                                                                                                                                                                               | P3   | thousands of generated scenes that nobody can currently take in | —              | open     |
 | SCN-12 | **PSL's deco print renders mid-grey where the file is black**, and the plain `#3a3a40` panel did the same before it. The cause is not measured. The lighting and the view transform are the two candidates, and one studio render of a plain black test panel next to a white one would tell them apart                                                                                                                                                                                                                                                                                                                                                                                                                        | P3   | renders whose dark surfaces read as dark                        | —              | proposal |
 | SCN-13 | **The ESX's slot renders as bright as its front**, where PSL's photo shows its white walls in shade and clearly greyer than the face. Measured on 2026-10-01 on a studio close-up: with diffuse and glossy bounces off, the slot's back wall stays bright, so the main cause is direct light from the three 9.6 m studio area lights reaching straight into the 0.45 m deep, 0.27 m wide duct, and bouncing only adds to it. **Lining the slot in the body black was tried and rejected by the owner**, because full black is not what the cabinet looks like. The walls stay white. The candidates are a smaller or higher studio key light, which changes every render, or a darker shade on the deep faces of a cavity only | P3   | a port that reads as a hole without turning black               | —              | measured |
-| SCN-3  | `detail-check-turned-three-quarter.png`: add missing stuff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | P3   | —                                                               | —              | open     |
+| SCN-3  | `detail-check-three-quarter.png` and `detail-check-turned-three-quarter.png`: add the missing devices. The upright sheet lacks PSL's and Innschleife's gear, the generator and the vehicles. The turned one holds only our own and Sepp's speakers                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | P3   | —                                                               | —              | open     |
 | SCN-7  | End-fire setup: add the other sub and the tops                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | P3   | —                                                               | —              | open     |
 | SCN-4  | Daylight renders: the insides of speakers come out a little too dark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | P3   | —                                                               | —              | open     |
 | SCN-5  | Finish the scene work, see [docs/scenes.md](docs/scenes.md). `scene:build` itself is done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | P3   | —                                                               | —              | partial  |

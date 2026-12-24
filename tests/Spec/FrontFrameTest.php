@@ -13,12 +13,16 @@ use PHPUnit\Framework\TestCase;
 /**
  * The `geometry.front_frame` block: the wood that stands ahead of a baffle set back into the cabinet.
  *
- * The fixture has the Tecnare's proportions, and the expected figures are worked out from them by hand: 0.5 m across
- * the corners, 0.345 m at the back, 0.52 m deep, an edge that falls back 26 mm, and the baffle 35 mm behind its middle.
+ * The fixtures are our two kinds of top, both 0.5 m across the corners, 0.345 m at the back and 0.52 m deep, and the
+ * expected figures are worked out from them by hand. The Tecnare's edge is an arc that falls back 26 mm, with the baffle
+ * 35 mm behind its middle. The self-built one's is three straight pieces that fall back 28 mm, with side walls that
+ * reach past a baffle 57 mm behind.
  */
 final class FrontFrameTest extends TestCase
 {
-    private const FRAME = ['lid_m' => 0.018, 'bow_m' => 0.026];
+    private const ARC = ['lid_m' => 0.018, 'bow_m' => 0.026];
+
+    private const STEPPED = ['lid_m' => 0.028, 'bow_m' => 0.028, 'flat_m' => 0.144, 'wall_m' => 0.020, 'cheek_m' => 0.168];
 
     public function testACabinetWithoutOneHasItsBaffleOnItsFront(): void
     {
@@ -28,15 +32,15 @@ final class FrontFrameTest extends TestCase
     public function testAnUnknownKeyIsRefused(): void
     {
         $this->expectException(InvalidSpecException::class);
-        $this->expectExceptionMessage("geometry.front_frame: unknown key 'wall_m' (allowed: lid_m, bow_m)");
+        $this->expectExceptionMessage("geometry.front_frame: unknown key 'depth_m' (allowed: lid_m, bow_m, flat_m, wall_m, cheek_m)");
 
-        self::spec(['wall_m' => 0.02]);
+        self::arched(['depth_m' => 0.03]);
     }
 
     /** The arc's circle has a radius of (0.25² + 0.026²) / (2 · 0.026) = 1.214923 m, and every drawn corner lies on it. */
     public function testTheDrawnFrontEdgeIsAnArcBetweenTheCorners(): void
     {
-        $outline = self::geometry()['front_frame']['outline_m'];
+        $outline = self::plan(self::arched())['outline_m'];
 
         self::assertCount(19, $outline, 'sixteen pieces, and the two corners at the back');
         self::assertEqualsWithDelta([-0.25, -0.234], $outline[0], 1e-9);
@@ -50,21 +54,38 @@ final class FrontFrameTest extends TestCase
         }
     }
 
+    public function testAFlatMiddlePieceMakesItThreeStraightPieces(): void
+    {
+        self::assertEqualsWithDelta([
+            [-0.25, -0.232],
+            [-0.072, -0.26],
+            [0.072, -0.26],
+            [0.25, -0.232],
+            [0.1725, 0.26],
+            [-0.1725, 0.26],
+        ], self::plan(self::stepped())['outline_m'], 1e-9);
+    }
+
     /** No neighbour reaches the arc between its corners and its middle, so the solve reads only those. */
     public function testTheContactSolveReadsTheCornersAndTheMiddleOfTheArc(): void
     {
-        $expected = [];
-        foreach ([[-0.25, -0.234], [0.0, -0.26], [0.25, -0.234], [0.1725, 0.26], [-0.1725, 0.26]] as [$x, $y]) {
-            $expected[] = [$x, $y, 0.0];
-            $expected[] = [$x, $y, 0.96];
-        }
-
-        self::assertEqualsWithDelta($expected, self::spec()->contactCorners(), 1e-9);
+        self::assertEqualsWithDelta(
+            self::atFloorAndLid([[-0.25, -0.234], [0.0, -0.26], [0.25, -0.234], [0.1725, 0.26], [-0.1725, 0.26]]),
+            self::arched()->contactCorners(),
+            1e-9,
+        );
     }
 
-    public function testTheOpeningIsWhatLidAndFloorLeaveFreeAcrossTheWholeWidth(): void
+    public function testTheContactSolveReadsEveryCornerOfStraightPieces(): void
     {
-        $spec = self::spec();
+        $spec = self::stepped();
+
+        self::assertSame(self::atFloorAndLid(self::plan($spec)['outline_m']), $spec->contactCorners());
+    }
+
+    public function testWallsThatEndAtTheBaffleLeaveItTheWholeWidth(): void
+    {
+        $spec = self::arched();
 
         // 9 mm behind the corners each side has come in by 9 · 0.0775 / 0.494 = 1.41 mm.
         self::assertEqualsWithDelta(
@@ -74,20 +95,72 @@ final class FrontFrameTest extends TestCase
         );
     }
 
-    /** The side walls end where the baffle stands, so the cutter is a plain box across the whole width. */
-    public function testTheRecessEndsOnTheBaffleBetweenLidAndFloor(): void
+    public function testWallsThatReachPastTheBaffleNarrowIt(): void
     {
+        $spec = self::stepped();
+
+        // 29 mm behind the corners each side has come in by 29 · 0.0775 / 0.492 = 4.57 mm, and a 20 mm wall standing
+        // at that taper takes 20.25 mm of the width.
         self::assertEqualsWithDelta(
-            [[-0.26, -0.27, 0.018], [0.26, -0.225, 0.942]],
-            self::geometry()['front_frame']['recess_m'],
-            1e-9,
+            [0.450371, 0.904],
+            $spec->frontFrame?->openingM($spec->dimensions, $spec->backWidth, 0.057),
+            1e-6,
         );
+    }
+
+    /** The cutter starts 10 mm ahead of the front and reaches past both sides, because no wall stands in its way. */
+    public function testTheRecessIsAPlainBoxBetweenWallsThatEndAtTheBaffle(): void
+    {
+        $ring = static fn (float $y): array => [
+            [-0.26, $y, 0.018],
+            [0.26, $y, 0.018],
+            [0.26, $y, 0.942],
+            [-0.26, $y, 0.942],
+        ];
+
+        self::assertEqualsWithDelta([$ring(-0.27), $ring(-0.225)], self::plan(self::arched())['recess_m'], 1e-9);
+    }
+
+    public function testWallsThatReachPastTheBaffleStepBackToItAtFortyFiveDegrees(): void
+    {
+        [$ahead, $onBaffle] = self::plan(self::stepped())['recess_m'];
+
+        self::assertEqualsWithDelta(-0.27, $ahead[0][1], 1e-9, 'the cutter starts ahead of the front');
+        self::assertEqualsWithDelta(-0.203, $onBaffle[0][1], 1e-9, 'and ends on the baffle, 57 mm behind it');
+
+        // Flush with the corners for 168 mm, and the corners stand 28 mm behind the front.
+        self::assertEqualsWithDelta(0.130, $ahead[2][2], 1e-9);
+        self::assertEqualsWithDelta(0.197, $onBaffle[2][2], 1e-9);
+        self::assertEqualsWithDelta($onBaffle[2][1] - $ahead[2][1], $onBaffle[2][2] - $ahead[2][2], 1e-9);
+    }
+
+    /** The builder joins the two rings with one face per side, which a bent one would fold unpredictably. */
+    public function testEveryFaceBetweenTheTwoRingsIsFlat(): void
+    {
+        [$ahead, $onBaffle] = self::plan(self::stepped())['recess_m'];
+
+        self::assertCount(12, $ahead);
+        self::assertCount(12, $onBaffle);
+
+        foreach (array_keys($ahead) as $index) {
+            $next = ($index + 1) % 12;
+            $along = self::between($ahead[$index], $ahead[$next]);
+            $back = self::between($ahead[$index], $onBaffle[$index]);
+            $across = self::between($ahead[$index], $onBaffle[$next]);
+
+            // The volume the four corners span, which is nothing once they share a plane.
+            $volume = $along[0] * ($back[1] * $across[2] - $back[2] * $across[1])
+                - $along[1] * ($back[0] * $across[2] - $back[2] * $across[0])
+                + $along[2] * ($back[0] * $across[1] - $back[1] * $across[0]);
+
+            self::assertEqualsWithDelta(0.0, $volume, 1e-12, "face {$index}");
+        }
     }
 
     /** A spec holds what its file says until the validator has spoken, and a scene may be laid out before that. */
     public function testABowOfNothingIsAStraightEdge(): void
     {
-        $spec = self::spec(['bow_m' => 0.0]);
+        $spec = self::arched(['bow_m' => 0.0]);
 
         self::assertEqualsWithDelta(
             [[-0.25, -0.26], [0.0, -0.26], [0.25, -0.26], [0.1725, 0.26], [-0.1725, 0.26]],
@@ -96,9 +169,16 @@ final class FrontFrameTest extends TestCase
         );
     }
 
+    /** The validator reads the frame from here, so a key nobody wrote must not reach it as a value of nothing. */
+    public function testAFrameReportsOnlyTheKeysItsSpecStates(): void
+    {
+        self::assertSame(self::ARC, self::arched()->frontFrame?->toArray());
+        self::assertSame(self::STEPPED, self::stepped()->frontFrame?->toArray());
+    }
+
     public function testACopyOfTheSpecKeepsItsFrame(): void
     {
-        $spec = self::spec();
+        $spec = self::arched();
 
         self::assertNotNull($spec->frontFrame);
         self::assertSame($spec->frontFrame, $spec->withQuantity(7)->frontFrame);
@@ -107,27 +187,69 @@ final class FrontFrameTest extends TestCase
     /**
      * @param array<string, float> $frame merged over the Tecnare's own
      */
-    private static function spec(array $frame = []): DeviceSpec
+    private static function arched(array $frame = []): DeviceSpec
+    {
+        return self::spec([...self::ARC, ...$frame], 0.035);
+    }
+
+    private static function stepped(): DeviceSpec
+    {
+        return self::spec(self::STEPPED, 0.057);
+    }
+
+    /**
+     * @param array<string, float> $frame
+     */
+    private static function spec(array $frame, float $insetM): DeviceSpec
     {
         return SpecFactory::spec([
             'geometry' => [
                 'shape' => 'trapezoid',
                 'dimensions_m' => ['width' => 0.5, 'height' => 0.96, 'depth' => 0.52],
                 'back_width_m' => 0.345,
-                'front_frame' => [...self::FRAME, ...$frame],
+                'front_frame' => $frame,
             ],
             'appearance' => ['grille' => null],
-            'audio' => ['layout' => ['provenance' => 'estimated', 'inset_m' => 0.035, 'features' => [
+            'audio' => ['layout' => ['provenance' => 'estimated', 'inset_m' => $insetM, 'features' => [
                 ['id' => 'lf', 'kind' => 'horn', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.42, 0.64], 'throat_in' => 10.0, 'depth_m' => 0.2],
             ]]],
         ]);
     }
 
     /**
+     * What the bpy side gets to draw the frame from.
+     *
      * @return array<string, mixed>
      */
-    private static function geometry(): array
+    private static function plan(DeviceSpec $spec): array
     {
-        return BuildPlan::forSpec(self::spec(), '/g.glb', '/b.blend')['geometry'];
+        return BuildPlan::forSpec($spec, '/g.glb', '/b.blend')['geometry']['front_frame'];
+    }
+
+    /**
+     * @param list<array{float, float}> $corners
+     *
+     * @return list<array{float, float, float}>
+     */
+    private static function atFloorAndLid(array $corners): array
+    {
+        $points = [];
+        foreach ($corners as [$x, $y]) {
+            $points[] = [$x, $y, 0.0];
+            $points[] = [$x, $y, 0.96];
+        }
+
+        return $points;
+    }
+
+    /**
+     * @param array{float, float, float} $from
+     * @param array{float, float, float} $to
+     *
+     * @return array{float, float, float}
+     */
+    private static function between(array $from, array $to): array
+    {
+        return [$to[0] - $from[0], $to[1] - $from[1], $to[2] - $from[2]];
     }
 }

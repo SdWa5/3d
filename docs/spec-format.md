@@ -22,6 +22,7 @@ quantity: 2                   # how many of these exist — see events/ for how 
 owner: sdwa5                  # default sdwa5; lowercase-dashes. Borrowed gear names its owner
 build: self-built             # self-built | own-design | original
 carried_on: null              # optional: the id of the ONE transporter this may ride on. See below
+stands_in_for: null           # optional: the id of the speaker whose place this one can take. See below
 
 clone_of:                     # required for build: self-built, forbidden otherwise
   manufacturer: Acme          # `unknown` until somebody writes it down
@@ -479,6 +480,25 @@ trailer is not cargo. That check is cross-spec and matters more than it sounds: 
 behind** when it cannot find its bin, so a typo would quietly turn "this rides on the trailer" into "this does not
 travel" while the load plan looked complete.
 
+### stands_in_for — a cabinet that takes another one's place
+
+A rig asks for a cabinet by one name and a count, and the solver deals that many equal boxes. Our third top is
+modelled on the Tecnare M2122 and fills the same box, but it has a front of its own. So it has a spec and a model of
+its own as well, and names the device whose place it can take:
+
+```yaml
+stands_in_for: tecnare-m2122
+```
+
+Scenes go on naming the M2122 for all three, and
+[the finished layout](scenes.md#a-cabinet-that-stands-in-for-another) holds the stand-in where a third M2122 does not
+exist. `quantity` counts each kind on its own, so the catalog and the load plan list two devices.
+
+Refused on anything but a speaker, and if it names a device that is not in this library or one that is a stand-in
+itself. `owner`, `category`, `subtype`, `geometry.shape`, `geometry.dimensions_m`, `geometry.back_width_m` and
+`geometry.front_height_m` have to be the same on both. The solver sees only the named device, so another box would end
+up floating or inside its neighbour.
+
 ### vehicle
 
 **The only category that is a container rather than something to be placed**, and the only one that is measured
@@ -549,8 +569,8 @@ which is why the grille frame works the same way everywhere. A front frame is th
 
 ### Front frame
 
-`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. The side walls
-end flush with that baffle, and lid and floor reach past it with a curved front edge.
+`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. Lid and floor
+reach past that baffle, with a front edge that falls back from its middle to its corners.
 
 ```yaml
 geometry:
@@ -560,14 +580,26 @@ geometry:
   front_frame:
     lid_m: 0.018              # thickness of the lid and of the floor
     bow_m: 0.026              # how far their front edge falls back from its middle to its corners
+    flat_m: null              # optional: the width of a straight middle piece, on an edge of three straight pieces
+    wall_m: null              # optional, with cheek_m: the thickness of side walls that reach past the baffle
+    cheek_m: null             # optional, with wall_m: how far from the top and the bottom they stay flush
 audio:
   layout:
     inset_m: 0.035            # how far the baffle sits behind the middle of that edge
 ```
 
-Both are required. The edge is an arc through its middle and its two corners. `depth` runs from that middle to the back
-and `width` is the one across the corners, so the declared box stays the true one. The taper runs from the corners to
-the back, and that outline is what an [arc of cabinets](scenes.md#arcs--a-group-on-one-placement) closes on.
+`lid_m` and `bow_m` are required. `depth` runs from the middle of the edge to the back and `width` is the one across its
+corners, so the declared box stays the true one. The taper runs from the corners to the back, and that outline is what
+an [arc of cabinets](scenes.md#arcs--a-group-on-one-placement) closes on.
+
+The other three keys choose between two kinds of front:
+
+| | Without the key | With it |
+|---|---|---|
+| `flat_m` | The edge is an arc through its middle and its two corners, as on the Tecnare M2122 | The edge is three straight pieces, the middle one this wide |
+| `wall_m`, `cheek_m` | The side walls end flush with the baffle | The side walls stand flush with the corners of lid and floor for `cheek_m` from the top and the bottom, and step back to the baffle at 45° between those |
+
+Our self-built top uses all five, see [its spec](../specs/speakers/sdwa5/self-built-top-2x12.yaml).
 
 ### truss
 
@@ -835,7 +867,11 @@ the origin and licence in [sources.md](sources.md).
   tapers from
 * in `geometry.front_frame`: an unknown key; a value that is not above 0; a shape other than `box` or `trapezoid`;
   a `mesh_override` or a grille inset beside it; a layout `inset_m` that is not between `bow_m` and the depth; a
-  `bow_m` that is not below half the width; and a `lid_m` that is not below half the height
+  `bow_m` that is not below half the width, on an arc; a `flat_m` that is not below the width; a `lid_m` that is not
+  below half the height; `wall_m` or `cheek_m` without the other; a `wall_m` that leaves no opening; and a `cheek_m`
+  that leaves no room for the step back to the baffle
+* in `stands_in_for`: anything but a speaker, an unknown device, a device that is a stand-in itself, or one that
+  differs in owner, category, subtype or outer shape
 * in `mast`: a non-positive value; an origin other than `bottom-center`; fewer than two sections, sections that
   do not strictly decrease, or a sleeve wider than the column; a spigot that does not fit the top stage; a
   `min_height_m` not below the full height or not above the transport length; a hub at or below the sleeve's foot,

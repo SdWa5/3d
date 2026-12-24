@@ -6,6 +6,7 @@ namespace App\Tests\Command;
 
 use App\Scene\SceneCompiler;
 use App\Scene\SceneLoader;
+use App\Scene\StandIns;
 use App\Scene\SweepAxes;
 use App\Spec\DeviceSpec;
 use App\Spec\SpecLoader;
@@ -432,7 +433,7 @@ final class SceneStackCommandTest extends SceneStackTestCase
             // generator that quietly dropped cabinets would pass every other check in this file.
             preg_match_all('/^#\s+\*\s+([a-z0-9-]+): LEFT OUT/m', (string) file_get_contents($file), $omitted);
             $missing = array_sum(array_map(
-                static fn (string $id): int => $devices[$id]->quantity,
+                static fn (string $id): int => StandIns::units($devices[$id], $devices),
                 array_unique($omitted[1]),
             ));
 

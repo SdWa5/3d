@@ -43,8 +43,9 @@ final class BuildPlan
             // draws and paints; 8 added `front_image.cutout`, which cuts the whole panel along the image's alpha; 9 added
             // `transport_m`, for which the bpy side builds a second collection `<id>@packed` that a pack instances;
             // 10 added `front_frame`, which bows the shell's front and sets the baffle back behind it, and the round
-            // `fin`, which is drawn as a disc.
-            'plan_version' => 10,
+            // `fin`, which is drawn as a disc; 11 made the recess of a `front_frame` two rings of corners instead of a
+            // box, because side walls that reach past the baffle step back between them.
+            'plan_version' => 11,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,

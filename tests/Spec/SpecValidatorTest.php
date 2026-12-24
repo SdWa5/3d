@@ -14,6 +14,9 @@ use PHPUnit\Framework\TestCase;
 
 final class SpecValidatorTest extends TestCase
 {
+    /** What {@see framed()} adds for an edge of straight pieces and side walls that reach past the baffle. */
+    private const SIDE_WALLS = ['flat_m' => 0.2, 'wall_m' => 0.02, 'cheek_m' => 0.12];
+
     private SpecValidator $validator;
 
     protected function setUp(): void
@@ -66,6 +69,7 @@ final class SpecValidatorTest extends TestCase
     public function testABaffleSetBackBehindAFrontFrameIsValid(): void
     {
         self::assertSame([], $this->validate(SpecFactory::spec(self::framed())));
+        self::assertSame([], $this->validate(SpecFactory::spec(self::framed(self::SIDE_WALLS))));
     }
 
     /**
@@ -112,6 +116,30 @@ final class SpecValidatorTest extends TestCase
         yield 'front frame whose lid meets its floor' => [
             self::framed(['lid_m' => 0.3]),
             'geometry.front_frame.lid_m (0.3) leaves nothing open between lid and floor of a cabinet 0.6 high',
+        ];
+        yield 'front frame straight across the whole width' => [
+            self::framed(['flat_m' => 0.8]),
+            'geometry.front_frame.flat_m (0.8) must stay below the width (0.8)',
+        ];
+        yield 'front frame whose side walls end nowhere' => [
+            self::framed(['wall_m' => 0.02]),
+            'geometry.front_frame needs wall_m and cheek_m together',
+        ];
+        yield 'front frame whose side walls meet' => [
+            self::framed([...self::SIDE_WALLS, 'wall_m' => 0.4]),
+            'geometry.front_frame.wall_m (0.4) leaves no opening between the side walls',
+        ];
+        yield 'front frame that steps back inside its own lid' => [
+            self::framed([...self::SIDE_WALLS, 'cheek_m' => 0.05]),
+            'geometry.front_frame.cheek_m (0.05) must lie between 0.05 and 0.27',
+        ];
+        yield 'front frame whose steps meet in the middle' => [
+            self::framed([...self::SIDE_WALLS, 'cheek_m' => 0.27]),
+            'geometry.front_frame.cheek_m (0.27) must lie between 0.05 and 0.27',
+        ];
+        yield 'mouth wider than the side walls of a front frame leave open' => [
+            array_replace_recursive(self::framed(self::SIDE_WALLS), ['audio' => ['layout' => ['features' => [['mouth_m' => [0.77, 0.3]]]]]]),
+            "'lf': reaches past the baffle on x",
         ];
         yield 'mouth wider than a front frame leaves open' => [
             array_replace_recursive(self::framed(), ['geometry' => ['shape' => 'trapezoid', 'back_width_m' => 0.6],
@@ -1039,6 +1067,43 @@ final class SpecValidatorTest extends TestCase
         self::assertStringContainsString('specs/speakers/top-a.yaml', $messages[1]);
     }
 
+    public function testAStandInThatFillsTheSameBoxIsAccepted(): void
+    {
+        self::assertSame([], $this->validateStandIn(['geometry' => ['chamfer_m' => 0.02], 'physical' => ['weight_kg' => 40.0]]));
+    }
+
+    /**
+     * @param array<string, mixed> $overrides on the spec that stands in
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('standInCases')]
+    public function testAStandInHasToFitTheRigItIsDealtInto(array $overrides, string $expectedMessage): void
+    {
+        self::assertSame([$expectedMessage], $this->validateStandIn($overrides));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function standInCases(): iterable
+    {
+        yield 'a device nobody has' => [
+            ['stands_in_for' => 'nope'],
+            "stands_in_for 'nope' is not a device in this library",
+        ];
+        yield 'itself' => [
+            ['stands_in_for' => 'top-b'],
+            "stands_in_for 'top-b' stands in for another device itself, so name the one a rig asks for",
+        ];
+        yield 'something a rig does not deal by the unit' => [
+            ['category' => 'rack', 'subtype' => 'amp', 'audio' => null],
+            "stands_in_for 'top-a' only applies to a speaker, which a rig deals by the unit",
+        ];
+        yield 'another box from another owner' => [
+            ['owner' => 'sepp', 'geometry' => ['dimensions_m' => ['width' => 0.8, 'height' => 0.6, 'depth' => 0.5]]],
+            "stands_in_for 'top-a' needs the same owner, geometry.dimensions_m, because a rig is solved with that device alone",
+        ];
+    }
+
     public function testAnExistingMeshOverrideIsAccepted(): void
     {
         $dir = SpecFactory::tempDir();
@@ -1116,6 +1181,24 @@ final class SpecValidatorTest extends TestCase
         } finally {
             SpecFactory::removeDir($dir);
         }
+    }
+
+    /**
+     * A `top-b` that stands in for the factory's `top-a`, with both in the library.
+     *
+     * @param array<string, mixed> $overrides on `top-b`
+     *
+     * @return list<string>
+     */
+    private function validateStandIn(array $overrides): array
+    {
+        return array_map(
+            static fn (Violation $violation): string => $violation->message,
+            $this->validator->validate([
+                SpecFactory::spec(),
+                SpecFactory::spec(['id' => 'top-b', 'stands_in_for' => 'top-a', ...$overrides]),
+            ]),
+        );
     }
 
     /**

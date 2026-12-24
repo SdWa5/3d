@@ -15,7 +15,7 @@ the specs in [`specs/`](../specs) — this page records where it came from and w
 
 ## What is in the specs
 
-**Five systems, 38 devices, 101 units, 6804.0 kg.** `bin/console catalog` is the authority and
+**Five systems, 40 devices, 102 units, 6828.3 kg.** `bin/console catalog` is the authority and
 [catalog.md](catalog.md) is its written form; this table is the shape of the library rather than its contents.
 
 | System | Owner | Cabinets | kg | Provenance | Where the numbers came from |
@@ -37,11 +37,10 @@ who to ask. Two things about this table are worth knowing before planning anythi
 
 ## What is still missing
 
-1. **Every weight and dimension is still un-measured** — 0 of 36 dimensions and 1 of 36 weights, and the one is a
-   van on a weighbridge. Every spec describes a design, a datasheet or a drawing rather than the object we have. See
-   [measuring.md](measuring.md).
+1. **Every weight and dimension is still un-measured** apart from one weight, a van's on a weighbridge. Every spec
+   describes a design, a datasheet or a drawing rather than the object we have. See [measuring.md](measuring.md).
 2. **Three estimated weights of our own and Sepp's** — `eighteensound-2way-15` (41 kg), `achenbach-18` (50 kg) and
-   the self-built Tecnare (68 kg, the factory figure as a placeholder). Not in Drive, not published anywhere: all
+   `self-built-top-2x12` (68 kg, the Tecnare M2122's figure as a placeholder). Not in Drive, not published anywhere: all
    1166 files in the Shared Drive were searched. **A hanging scale is the only source.**
 3. **Twelve figures across the two new systems** — every Innschleife depth and weight, and every PSL quantity.
    Listed device by device in [requests.md](requests.md), which exists for exactly this.

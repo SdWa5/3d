@@ -55,8 +55,9 @@ placements:
       splay_deg: [2, 4, 7]
 
 notes: |
-  Eight M2122s and only three exist — `scene:build` says so. The arrangement is what matters here; cut both
-  hangs to `count: 1` for something buildable, or borrow.
+  Eight M2122s and only two exist — `scene:build` says so. The third top a ground rig places is self-built and has
+  no fly points, so it takes no place in a hang. The arrangement is what matters here; cut both hangs to
+  `count: 1` for something buildable, or borrow.
 
   The tops in every other scene are ground-stacked on the sub wall. This is the same cabinet doing the other
   job, from the same spec — which is the argument for a scene-side `fly` rather than an `origin` committed

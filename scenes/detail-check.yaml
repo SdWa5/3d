@@ -9,15 +9,19 @@ name: "Detail check — one of each"
 placements:
   - id: flexy
     device: flexy-folded-horn-hybrid
-    at: [ -2.6, 0.0 ]
+    at: [ -3.4, 0.0 ]
   - id: skram
     device: skram
-    at: [ -1.6, 0.0 ]
+    at: [ -2.4, 0.0 ]
   - id: achenbach
     device: achenbach-18
-    at: [ -0.6, 0.0 ]
+    at: [ -1.4, 0.0 ]
   - id: tecnare
     device: tecnare-m2122
+    at: [ -0.4, 0.0 ]
+  # Beside the factory cabinet it is modelled on, because the wood ahead of the horns is where the two differ.
+  - id: self-built-top
+    device: self-built-top-2x12
     at: [ 0.4, 0.0 ]
   - id: eighteensound
     device: eighteensound-2way-15
@@ -96,8 +100,9 @@ notes: |
   expected here, and that it leans on un-measured cabinets, which is the five GMSS boxes.
 
   One of every device in the repository, which is the whole point of the file: if a device exists and is not on
-  this sheet, the sheet is broken. Seventeen of the eighteen are here — five speakers of ours, five of GMSS's, a
-  truss segment, two towers, a moving head, a scaffold and the two rack types.
+  this sheet, the sheet is broken. Here are six speakers of ours and Sepp's, five of GMSS's, a truss segment, two
+  towers, a moving head, a scaffold and the two rack types. PSL's and Innschleife's gear, the generator and the
+  vehicles came later and are still missing, see SCN-3 in TODO.md.
 
   GMSS went from four cabinets to five when the builder gave real figures: what had been modelled as one eight-strong
   "turbo sub" is two different boxes, six IQ subs and two nukes, and the mid bass turned out to be a single 1.200 m
@@ -106,5 +111,4 @@ notes: |
 
   THE ONE DELIBERATE OMISSION is `truss-9m`. It is the same geometry as `truss-f33-2m` at four and a half
   times the length, so it shows nothing new, and including it would stretch this sheet past 20 m and leave every
-  cabinet on it too small to inspect — which is the one thing the sheet exists to allow. Any other device missing
-  from here is a bug.
+  cabinet on it too small to inspect — which is the one thing the sheet exists to allow.
