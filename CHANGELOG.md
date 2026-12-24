@@ -38,6 +38,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.162.1] - 2026-12-24
+
+### Changed
+
+- `docs/sources.md`: a second source for the handle recesses of the `tecnare-m2122`.
+- TODO: SPEC-5 adds the place of the M2122's handle recesses.
+
+### Fixed
+
+- `tecnare-m2122`: the pale plate of the HF drivers is 117 mm across instead of 124, and their magnet is dark grey
+  instead of black.
+- `self-built-top-2x12`: the HF drivers have the zinc plate, the grey magnet and the black cover of the PRV D280Ti-B
+  instead of one black disc.
+
 ## [0.162.0] - 2026-12-24
 
 ### Added
