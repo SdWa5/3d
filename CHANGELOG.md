@@ -41,6 +41,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.162.2] - 2026-12-24
+
+### Changed
+
+- `tecnare-m2122`: the handle recesses sit two thirds of the depth behind the front, which is the owner's estimate until
+  they are taped, instead of 98 mm ahead of the rear edge.
+
 ## [0.162.1] - 2026-12-24
 
 ### Changed

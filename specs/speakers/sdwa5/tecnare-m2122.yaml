@@ -40,11 +40,12 @@ appearance:
 
 physical:
   weight_kg: 68.0
-  # TWO UPRIGHT OVALS IN EACH SIDE, one low and one high towards the back, read off the side view in the L2122LT
-  # datasheet to about 3 mm. No photo shows the side of one of ours, so their place still needs a tape. Their depth
-  # is on no drawing, so 15 mm is an estimate.
+  # TWO UPRIGHT OVALS IN EACH SIDE, one low and one high. Their shape and heights are read off the side view in the
+  # L2122LT datasheet to about 3 mm. They sit two thirds of the depth behind the front, as the owner estimated on
+  # 2026-12-24, while that datasheet has them farther back, 98 mm ahead of the rear edge. No photo shows the side of
+  # one of ours, so their place still needs a tape. Their depth is on no drawing, so 15 mm is an estimate.
   handles:
-    - { faces: [ left, right ], at_m: [ [ 0.162, 0.219 ], [ 0.162, 0.744 ] ], size_m: [ 0.046, 0.111 ], radius_m: 0.023, depth_m: 0.015 }
+    - { faces: [ left, right ], at_m: [ [ 0.087, 0.219 ], [ 0.087, 0.744 ] ], size_m: [ 0.046, 0.111 ], radius_m: 0.023, depth_m: 0.015 }
 
 rigging:
   flyable: true
