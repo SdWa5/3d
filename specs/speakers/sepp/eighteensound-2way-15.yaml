@@ -39,6 +39,7 @@ physical:
   # internal baffles and braces, plus drivers (15W700 8.6 kg + ND1460 1.0 kg + XT1464 horn ~1.5 kg),
   # plus ~2 kg hardware. Recomputed for the CAD's larger box and 18 mm panels. Eighteen Sound
   # publishes no finished-cabinet weight — it is a DIY kit. Not weighed; see docs/measuring.md.
+  # The ND1460's own sheet states 2.9 kg instead of the 1.0 kg above, so this is ca. 2 kg too low.
   weight_kg: 41.0
   handles: [ left, right ]
 
@@ -52,13 +53,13 @@ audio:
     - { size_in: 1.4, type: compression-driver, count: 1 }
 
   layout:
-    # MEASURED OUT OF THE MESH, not read off the drawings. The two openings are cut in the FreeCAD model,
+    # PLACES ARE MEASURED OUT OF THE MESH, not read off the drawings. The openings are cut in the FreeCAD model,
     # so the mesh is the only thing that can agree with what gets rendered:
     #
     #   octagonal horn cut-out  362 wide (100.7 + 160.6 + 100.7) x 285 high (84.5 + 116 + 84.5),
     #                           centre at cabinet z 653.0  ->  baffle-frame z = +0.235
     #   driver cut-out          DIA 353.0 mm, centre at cabinet z 293.0  ->  baffle-frame z = -0.125
-    #   2x port                 DIA 100.0 mm at x +/-0.140, baffle-frame z = -0.340 (not modelled yet)
+    #   2x port                 DIA 100.0 mm at x +/-0.140, centre at cabinet z 78.0  ->  baffle-frame z = -0.340
     #
     # The baffle panel spans cabinet z 18..818, centred in the 836 mm box, so baffle-frame z is cabinet z
     # minus 418.
@@ -70,37 +71,46 @@ audio:
     # the hole's inner wall showed, which reads as a horn sitting too high and a cone too small for its
     # hole. Reported from a front render.
     #
-    # The cone is drawn at the 353 mm cut-out rather than the driver's nominal 15" (381 mm): the frame
-    # sits behind the panel and only the cone shows through, so the cut-out is what is visible.
+    # THE HORN is the maker's XT1464 as its sheet draws it: a moulded flange of 380 x 304 mm lying on the baffle, its
+    # corners rounded by ca. 69 mm, with eight screws; an elliptical mouth of 356 x 280 mm; a round throat of 36 mm;
+    # 257 mm deep in all, 243 of it behind the baffle. Its outline and its screws match a photo of the front
+    # (2026-09-24) to within 2 mm. `exponential` follows the wall drawn on the sheet within 5 mm. Its driver stands
+    # inside the closed box and is not drawn. The fine wire mesh in the throat is a plain grey disc, because a
+    # grille's holes are 5 mm apart here and would turn a 36 mm mesh into a sieve.
     #
-    # The horn itself is ELLIPTICAL — confirmed by the owner against the cabinet — even though the baffle
-    # cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7). So the mouth_m
-    # below is the cut-out's flat-to-flat size and the flare inscribed in it is round. The flare law is
-    # not in the drawing either: an XT1464 is a flared horn, not a straight-walled one, so `exponential`
-    # is the closer of the two available laws.
+    # THE WOOFER is screwed on from the front, so its frame shows: 387 mm wide with eight screws on a 370 mm circle, by
+    # its sheet, that circle turned by 22.5 degrees on the photo. How far the frame stands in front of the baffle
+    # (13 mm to its screws) and how deep the dust cap's edge sits (50 mm) are measured on the photo through a camera
+    # fitted to the sixteen screws. The sheet's 19 mm for flange and gasket together are more than the photo shows.
+    #
+    # THE PORTS are plastic elbows that bend by 45 degrees towards the middle of the cabinet, as the published kit draws
+    # them. On the photo the bend starts 71 mm behind the baffle's front and the tube's edge is ca. 3.5 mm wide. The
+    # tube itself reads as 101 to 106 mm there, so it is drawn at the 100 mm of its hole, less a hair of clearance.
+    # The green lies halfway between two photos of the tubes, #37822f in daylight and #74b743 under a flash.
     provenance: plans
-    # Measured out of the mesh: the baffle carrying both cut-outs is 55.8 mm behind the front-most point
+    # Measured out of the mesh: the baffle carrying the openings is 55.8 mm behind the front-most point
     # of the cabinet, because the top and bottom panels project forward past it with a curved front edge.
-    # That lip is why this cabinet's openings sit visibly deeper than any other's — the features are flush
-    # with the baffle, the baffle itself is deep. See docs/sources.md.
+    # That lip is why this cabinet's openings sit visibly deeper than any other's. See docs/sources.md.
     inset_m: 0.0558
     features:
-      - { id: horn,   kind: horn, at_m: [ 0.0,  0.235 ], mouth_m: [ 0.362, 0.285 ], throat_in: 1.4, depth_m: 0.18,
-          profile: elliptical, flare: exponential }
-      - { id: woofer, kind: cone, at_m: [ 0.0, -0.125 ], diameter_in: 13.9, depth_m: 0.10 }
+      - { id: horn, kind: horn, at_m: [ 0.0, 0.235 ], mouth_m: [ 0.356, 0.280 ], throat_in: 1.4, depth_m: 0.243,
+          profile: elliptical, flare: exponential,
+          flange: { size_m: [ 0.380, 0.304 ], radius_m: 0.069, proud_m: 0.014,
+                    screws_m: [ [ 0.100, 0.140 ], [ 0.178, 0.075 ] ] } }
+      - { id: throat-mesh, kind: fin, at_m: [ 0.0, 0.235 ], diameter_in: 1.4, setback_m: 0.240, depth_m: 0.002,
+          color: "#4a4a4a" }
+      - { id: woofer, kind: cone, at_m: [ 0.0, -0.125 ], diameter_in: 13.9, depth_m: 0.050,
+          flange: { size_m: [ 0.387, 0.387 ], radius_m: 0.1935, proud_m: 0.013,
+                    screws_m: [ [ 0.171, 0.071 ], [ 0.071, 0.171 ] ] } }
+      - { id: port-left, kind: tube, at_m: [ -0.140, -0.340 ], diameter_in: 3.9, wall_m: 0.0035, depth_m: 0.071,
+          angle_deg: 45, color: "#509b38" }
+      - { id: port-right, kind: tube, at_m: [ 0.140, -0.340 ], diameter_in: 3.9, wall_m: 0.0035, depth_m: 0.071,
+          angle_deg: -45, color: "#509b38" }
 
 mesh_override:
   path: published/eighteensound-2way-15/cad/eighteensound-2way-15.stl
   units: mm
   rotate_deg: [ 0, 0, 0 ]
-  # The two ports are lined green on the cabinet, as meshes/sdwa5/photo-sepp-tops-subs.png shows (2026-10-01).
-  # In the CAD a port is only its 100 mm hole through the 18 mm baffle, so the hole's wall is what gets
-  # painted. The holes were ray-cast out of the mesh on 2026-10-01 and run x 0.092 to 0.192 and z 0.030 to
-  # 0.126 from the floor. The box starts 0.5 mm behind the baffle's front face, so the face itself stays black.
-  # The colour is sampled off that photo at three points of the two port rings.
-  paint:
-    - { id: port-left,  at_m: [ -0.142, -0.340 ], size_m: [ 0.104, 0.100 ], setback_m: 0.0563, depth_m: 0.019, color: "#37822f" }
-    - { id: port-right, at_m: [  0.142, -0.340 ], size_m: [ 0.104, 0.100 ], setback_m: 0.0563, depth_m: 0.019, color: "#37822f" }
 
 notes: |
   15W700 woofer plus ND1460 compression driver on an XT1464 horn, crossover around 1.5 kHz.

@@ -1,11 +1,12 @@
-"""Driver cones, horn flares, open cells and fins on the front baffle.
+"""Driver cones, horn flares, open cells, fins and port tubes on the front baffle.
 
 Until this existed, a cabinet's CAD cut the holes and left nothing behind them — so any view that saw
 into a cabinet saw an empty box. These are the parts you actually look at.
 
 Everything is built recessed **behind** the baffle plane, which keeps a model's bounding box equal to
 its declared dimensions. That is the guarantee the whole library rests on, and adding scenery to the
-front of a cabinet is the easiest way to break it by accident.
+front of a cabinet is the easiest way to break it by accident. The flange of a bought horn or driver is the
+one part that stands in front of the baffle, and the validator keeps it within the layout's inset.
 
 Geometry conventions follow the rest of the builder: metres, +Z up, front towards −Y. A feature's
 `at_m` is `[x, z]` in the baffle frame — origin at the centre of the front face.
@@ -92,6 +93,23 @@ _GRILLE_STANDOFF_M = 0.012
 _GRILLE_RIM_DEPTH_M = 0.008
 _GRILLE_DOME_RINGS = 8
 
+# Rings along a tube's bend.
+_BEND_STEPS = 8
+
+# Vertices round a flange and the opening in it. A flange is seen from close up, and at an ellipse's usual number its
+# corners show as three flats each.
+_FLANGE_SEGMENTS = 120
+
+# How a flange rises from its outline on the baffle to the opening it surrounds, as (way in, share of `proud_m`)
+# pairs. A moulded horn's is a cushion rolled in a quarter ellipse. A driver's is its flat frame with a raised edge
+# beside the cone. The screw heads end level with the flange's front, so they stand proud of both.
+_FLANGE_PROFILES = {
+    "horn": tuple((1.0 - math.cos(math.radians(angle)), math.sin(math.radians(angle))) for angle in range(0, 90, 15)),
+    "cone": ((0.0, 0.0), (0.0, 0.85), (0.9, 0.85), (0.9, 1.0)),
+}
+
+_SCREW_HEAD_M = 0.012
+
 # How far a join's cutter stops short of its two horns' side walls. Reaching them exactly is what a
 # shared mouth wants and what the solver handles worst: over the strip where the cutter reaches into
 # each horn, the two side walls would be one coplanar, oppositely wound pair. A tenth of a millimetre
@@ -154,15 +172,15 @@ def _ring(centre, half_w, half_h, y, sides, roundness=1.0, count=None):
     return ring
 
 
-def _morph_count(sides):
+def _morph_count(sides, segments=_ELLIPSE_SEGMENTS):
     """Vertices per ring for a flare that changes shape along its length.
 
     A multiple of `2 * sides`, so both the polygon's corners and the middles of its walls land on sample
-    points; near `_ELLIPSE_SEGMENTS`, so the round end is as smooth as any other ellipse here.
+    points; near `segments`, so the round end is as smooth as any other ellipse here.
     """
     period = 2 * int(sides)
 
-    return period * max(1, round(_ELLIPSE_SEGMENTS / period))
+    return period * max(1, round(segments / period))
 
 
 def _shell_geometry(rings):
@@ -216,6 +234,25 @@ def _shell(name, rings, material):
     return _mesh_object(name, verts, faces, material)
 
 
+def _merged_object(name, geometries, material):
+    """Several (verts, faces) pairs as one object."""
+    verts, faces = [], []
+    for part_verts, part_faces in geometries:
+        offset = len(verts)
+        verts.extend(part_verts)
+        faces.extend(tuple(index + offset for index in face) for face in part_faces)
+
+    return _mesh_object(name, verts, faces, material)
+
+
+def _smooth(obj):
+    """Shade a moulded part as the curves it is made of. Its rims, which turn by more than 60 degrees, stay sharp."""
+    obj.data.shade_smooth()
+    obj.data.set_sharp_from_angle(angle=math.radians(60.0))
+
+    return obj
+
+
 def _flare_half(mouth, throat, flare, t):
     """Half-width and half-height of a flare `t` of the way from its mouth to its throat.
 
@@ -253,7 +290,7 @@ def _blend(t, blend_from):
 def _flare_rings(
     mouth, throat, front_y, depth, centre,
     profile=PYRAMID, throat_profile=None, sides=4, flare=LINEAR,
-    cap_throat=True, cap_mouth=False, bore_depth=0.0, blend_from=0.0,
+    cap_throat=True, cap_mouth=False, bore_depth=0.0, blend_from=0.0, segments=None,
 ):
     """Rings of a horn: `mouth` at the baffle, narrowing to `throat` at `depth`.
 
@@ -272,18 +309,22 @@ def _flare_rings(
     cutter: two interpenetrating closed volumes in one cutter mesh are self-intersecting geometry, and the
     boolean solver discards that outright unless told otherwise. That is what silently left a wall across
     the throat of every driver-loaded horn.
+
+    `segments` asks for that many vertices a ring instead of the fewest the shape needs.
     """
     throat_profile = throat_profile or profile
     mouth_round = 1.0 if profile == ELLIPTICAL else 0.0
     throat_round = 1.0 if throat_profile == ELLIPTICAL else 0.0
 
     if profile == ELLIPTICAL and throat_profile == ELLIPTICAL:
-        ring_sides, count = None, None
+        ring_sides, count = None, segments
     else:
         ring_sides = sides or 4
         # Extra vertices only where a shape actually changes; a flare with one cross-section throughout
         # stays at the minimum the shape needs.
-        count = _morph_count(ring_sides) if mouth_round != throat_round else None
+        count = None
+        if segments or mouth_round != throat_round:
+            count = _morph_count(ring_sides, segments or _ELLIPSE_SEGMENTS)
 
     steps = 1 if flare == LINEAR else _FLARE_STEPS
 
@@ -320,10 +361,11 @@ def _flare(name, material, *args, **kwargs):
     return _shell(name, _flare_rings(*args, **kwargs), material)
 
 
-def _driver_cone(name, diameter, front_y, depth, material, centre, tilt=None):
+def _driver_cone(name, diameter, front_y, depth, material, centre, tilt=None, segments=None):
     """A driver's moving assembly: surround roll, cone, and a dust cap doming forward at its centre.
 
-    `tilt` turns the whole assembly about the centre of its front, for a driver on a tilted cell wall.
+    `tilt` turns the whole assembly about the centre of its front, for a driver on a tilted cell wall, and `segments`
+    is the number of vertices a ring takes.
     """
     radius = diameter / 2.0
     cap_radius = max(radius * _DUST_CAP_RATIO, 0.004)
@@ -331,17 +373,17 @@ def _driver_cone(name, diameter, front_y, depth, material, centre, tilt=None):
     rise = min(diameter * _DUST_CAP_RISE, depth * 0.5)
 
     rings = [
-        _ring(centre, radius * r, radius * r, front_y + depth * d, None)
+        _ring(centre, radius * r, radius * r, front_y + depth * d, None, count=segments)
         for r, d in _SURROUND_PROFILE
     ]
     # The cone proper: straight from the surround down to the neck the cap sits on.
-    rings.append(_ring(centre, cap_radius, cap_radius, front_y + depth, None))
+    rings.append(_ring(centre, cap_radius, cap_radius, front_y + depth, None, count=segments))
 
     base_y = front_y + depth
     for index in range(1, _DOME_RINGS + 1):
         angle = (math.pi / 2.0) * index / _DOME_RINGS
         dome_radius = cap_radius * math.cos(angle)
-        rings.append(_ring(centre, dome_radius, dome_radius, base_y - rise * math.sin(angle), None))
+        rings.append(_ring(centre, dome_radius, dome_radius, base_y - rise * math.sin(angle), None, count=segments))
     if tilt:
         rings = _tilt_rings(rings, (centre[0], front_y, centre[1]), tilt)
 
@@ -663,13 +705,7 @@ def _carve(body, name, openings):
     if not openings:
         return
 
-    verts, faces = [], []
-    for opening in openings:
-        offset = len(verts)
-        verts.extend(opening[0])
-        faces.extend(tuple(index + offset for index in face) for face in opening[1])
-
-    cutter = _mesh_object(name, verts, faces, None)
+    cutter = _merged_object(name, openings, None)
     bpy.context.collection.objects.link(cutter)
 
     modifier = body.modifiers.new(name="baffle-openings", type="BOOLEAN")
@@ -786,7 +822,7 @@ def _bowed_cell_rings(centre, half_w, half_h, front_y, depth, tilt):
 
 
 def _cell_tilt(feature):
-    """A cell's back-wall tilt as (turn, angle in radians), or None when the wall is square to the baffle."""
+    """A cell's back-wall tilt or a tube's bend as (turn, angle in radians), or None when it has none."""
     angle = feature.get("angle_deg") or 0.0
     if not angle:
         return None
@@ -909,6 +945,83 @@ def _plug(name, diameter, base_y, depth, centre, material):
     return _shell(name, rings, material)
 
 
+def _tube_rings(diameter, wall, front_y, depth, centre, bend):
+    """A port's open pipe as it is seen from the front: its rim at the baffle, its straight bore and the bend.
+
+    One sheet like a horn's flare, because the outside of the pipe faces the inside of the cabinet. The bend turns
+    about the inside of the corner, `depth` behind the baffle, so the open end stays within the pipe's own width.
+    """
+    radius = diameter / 2.0
+    bore = radius - wall
+    rings = [
+        _ring(centre, radius, radius, front_y, None),
+        _ring(centre, bore, bore, front_y, None),
+        _ring(centre, bore, bore, front_y + depth, None),
+    ]
+    if bend:
+        turn, angle = bend
+        side = math.copysign(radius, angle)
+        # A yaw reads only the pivot's x and a pitch only its z.
+        pivot = (centre[0] + side, front_y + depth, centre[1] + side)
+        straight_end = rings[-1:]
+        for step in range(1, _BEND_STEPS + 1):
+            rings += _tilt_rings(straight_end, pivot, (turn, -angle * step / _BEND_STEPS))
+
+    return rings
+
+
+def _flange_rings(flange, profile, opening, centre, baffle_y):
+    """The rings of a flange from its outline on the baffle in to the ring of the `opening` it surrounds.
+
+    Each vertex stands on the line from the middle through its own vertex of the opening, so the flange and what is
+    behind the opening are one continuous shell.
+    """
+    half_w, half_h = flange["size_m"][0] / 2.0, flange["size_m"][1] / 2.0
+    corner_w, corner_h = half_w - flange["radius_m"], half_h - flange["radius_m"]
+
+    # How many times further out than its vertex of the opening each point of the outline lies.
+    reaches = []
+    for x, _, z in opening:
+        across, up = abs(x - centre[0]), abs(z - centre[1])
+        reach = min(half_w / max(across, 1e-9), half_h / max(up, 1e-9))
+        if across * reach > corner_w and up * reach > corner_h:
+            # The line leaves through a corner, so it ends at the corner's arc instead of the side.
+            length = across * across + up * up
+            towards = across * corner_w + up * corner_h
+            beyond = corner_w * corner_w + corner_h * corner_h - flange["radius_m"] ** 2
+            reach = (towards + math.sqrt(towards * towards - length * beyond)) / length
+        reaches.append(max(reach, 1.0))
+
+    rings = []
+    for inward, rise in profile:
+        ring = []
+        for (x, _, z), reach in zip(opening, reaches, strict=True):
+            scale = reach + (1.0 - reach) * inward
+            ring.append((
+                centre[0] + (x - centre[0]) * scale,
+                baffle_y - flange["proud_m"] * rise,
+                centre[1] + (z - centre[1]) * scale,
+            ))
+        rings.append(ring)
+
+    return rings
+
+
+def _flanged(name, feature, rings, centre, baffle_y, material, screw_material):
+    """A bought part from its flange inwards: `rings` behind the flange's opening as one shell, and the screws."""
+    flange = feature["flange"]
+    outline = _flange_rings(flange, _FLANGE_PROFILES[feature["kind"]], rings[0], centre, baffle_y)
+    objects = [_smooth(_shell(name, outline + rings, material))]
+    if flange["screws_m"]:
+        front = baffle_y - flange["proud_m"]
+        objects.append(_merged_object(name + "-screws", [
+            _shell_geometry(_disc_rings(_SCREW_HEAD_M, front, flange["proud_m"], (centre[0] + x, centre[1] + z)))
+            for x, z in flange["screws_m"]
+        ], screw_material))
+
+    return objects
+
+
 def _feature_material(feature, role, default, roughness):
     """The feature's own `color` as a material, or the shared one when it states none."""
     color = feature.get("color")
@@ -1001,7 +1114,8 @@ def _paint_front(body, layout, baffle_y, baffle_z0, material, bores=()):
 
     A driver's bore is left out. `bores` holds each cut cone as (front centre, axis, radius, depth), and its wall stays
     the cabinet's colour, which reads as the driver's basket. Painted, it showed as a white ring round every ESX
-    cone where the bore stands in front of the surround on the tilted wall.
+    cone where the bore stands in front of the surround on the tilted wall. A tube's bore shows only through the
+    tube's open end, as the inside of the cabinet, and stays unpainted too.
 
     Returns the number of faces painted.
     """
@@ -1009,7 +1123,7 @@ def _paint_front(body, layout, baffle_y, baffle_z0, material, bores=()):
     outlines = []
     deepest = 0.0
     for feature in layout["features"]:
-        if feature.get("inside") or feature["kind"] in ("fin", "grille"):
+        if feature.get("inside") or feature["kind"] in ("fin", "grille", "tube"):
             continue
         at_x, at_z = feature["at_m"]
         half_w, half_h = feature["mouth_m"][0] / 2, feature["mouth_m"][1] / 2
@@ -1107,6 +1221,13 @@ def build_features(plan, material_set, baffle_y, carve_into=None):
         tilt = placed[feature["inside"]].get("tilt") if on_wall else None
         if on_wall:
             front = parent["front_y"] + parent["depth"]
+        flange = feature.get("flange")
+        segments = None
+        if flange:
+            # A bought part lies on the baffle with its flange, so its opening starts at the flange's front.
+            front -= flange["proud_m"]
+            depth += flange["proud_m"]
+            segments = _FLANGE_SEGMENTS
         cut = carve_into is not None and (not nested or on_wall)
         state = {"centre": centre, "front_y": front, "depth": depth, "cut": cut}
 
@@ -1152,6 +1273,19 @@ def build_features(plan, material_set, baffle_y, carve_into=None):
             ))
             continue
 
+        if feature["kind"] == "tube":
+            bend = _cell_tilt(feature)
+            if cut:
+                # A straight bore as deep as the bent end gets, because sideways that end stays within it.
+                openings.append(_shell_geometry(
+                    _disc_rings(mouth[0], front - _CUTTER_OVERLAP, feature["reach_m"] + _CUTTER_OVERLAP, centre),
+                ))
+            objects.append(_smooth(_shell(
+                name, _tube_rings(mouth[0], feature["wall_m"], front, depth, centre, bend),
+                _feature_material(feature, "tube", cabinet_material, 0.4),
+            )))
+            continue
+
         if feature["kind"] == "cell":
             half_w, half_h = mouth[0] / 2.0, mouth[1] / 2.0
             cell_tilt = _cell_tilt(feature)
@@ -1195,7 +1329,15 @@ def build_features(plan, material_set, baffle_y, carve_into=None):
                 bores.append((start, direction, mouth[0] / 2, bore_depth - _CUTTER_OVERLAP))
             objects += _driver_cone(name, mouth[0], front, depth, _feature_material(
                 feature, "cone", cone_material, 0.88,
-            ), centre, tilt)
+            ), centre, tilt, segments)
+            if flange:
+                # The frame's inner edge runs back to the lip the surround starts at.
+                radius = mouth[0] / 2.0
+                lip = front + depth * _SURROUND_PROFILE[0][1]
+                edge = [_ring(centre, radius, radius, y, None, count=segments) for y in (front, lip)]
+                objects += _flanged(
+                    name + "-frame", feature, edge, centre, baffle_y, horn_material, material_set[materials.RIGGING],
+                )
         else:
             throat = feature["throat_m"] or min(mouth) * 0.2
             driver = feature.get("cone_diameter_m")
@@ -1232,6 +1374,17 @@ def build_features(plan, material_set, baffle_y, carve_into=None):
                     bore_depth=(driver_depth + _CUTTER_OVERLAP) if visible else 0.0,
                     **shape,
                 )))
+            elif flange:
+                rings = _flare_rings(
+                    mouth, (throat, throat), front, depth, centre, cap_throat=not driver, segments=segments, **shape,
+                )
+                # Polished plastic, so it reflects like plastic (0.5) instead of like the library's matte paint.
+                moulded = materials.feature(
+                    "moulded", plan["appearance"].get("front_color") or plan["appearance"]["color"], 0.2, specular=0.5,
+                )
+                objects += _flanged(
+                    name, feature, rings, centre, baffle_y, moulded, material_set[materials.RIGGING],
+                )
             else:
                 objects.append(_flare(
                     name, horn_material, mouth, (throat, throat), front, depth, centre,

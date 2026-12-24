@@ -137,7 +137,7 @@ def build_set(appearance):
     }
 
 
-def feature(role, color, roughness):
+def feature(role, color, roughness, specular=SPECULAR):
     """A material of a baffle feature's own colour — a cone's paper, a horn's driver, a cell's back wall, a fin.
 
     A feature that states no colour takes the cabinet's, as every feature did before this existed, so the caller
@@ -146,7 +146,7 @@ def feature(role, color, roughness):
     """
     name = "sdwa5-%s-%s" % (role, color.lstrip("#").lower())
 
-    return _principled(name, hex_to_linear_rgba(color), roughness=roughness)
+    return _principled(name, hex_to_linear_rgba(color), roughness=roughness, specular=specular)
 
 
 # **A grille is mostly holes.** Perforated steel and plastic-coated mesh both pass about half the light, which

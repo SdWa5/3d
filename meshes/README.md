@@ -34,7 +34,7 @@ E="SdWa5:Hardware/Speaker Enclosures _ Lautsprecher-Gehäuse"
 rclone copy "$E/MrFlexySMPs Folded Horn Hybrid/photo-flexy-wall.png" meshes/sdwa5/
 rclone copy "$E/MrFlexySMPs Folded Horn Hybrid/photo-full-rig.png" meshes/sdwa5/
 
-# Sepp's tops and subs, which the Eighteen Sound 2-way spec cites for its green port lining
+# Sepp's tops and subs, which docs/sources.md cites for the green of the Eighteen Sound 2-way's port tubes
 rclone copy "$E/18sound/photo-sepp-tops-subs.png" meshes/sdwa5/
 
 # PSL's photo of its ESX and EF 6, which both specs cite

@@ -8,8 +8,8 @@ overhanging top and bottom panels.
 
 ## Files
 
-- [`eighteensound-2way-15.glb`](eighteensound-2way-15.glb) is the SdWa5 build of the cabinet, with the horn, the woofer
-  and the two ports. See it in the
+- [`eighteensound-2way-15.glb`](eighteensound-2way-15.glb) is the SdWa5 build of the cabinet, with the XT1464 horn, the
+  woofer in its frame and the two bent port tubes. See it in the
   [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/eighteensound-2way-15/eighteensound-2way-15.glb).
 
 ## CAD

@@ -217,12 +217,12 @@ final class SpecValidatorTest extends TestCase
             ])]],
             'angle_deg must be between -90 and 90',
         ];
-        yield 'turn on something that is neither a fin nor a cell' => [
+        yield 'an angle on something that neither turns, tilts nor bends' => [
             ['audio' => ['layout' => self::layout([
                 ['id' => 'woofer', 'kind' => 'cone', 'at_m' => [0.0, 0.0], 'diameter_in' => 10, 'depth_m' => 0.1,
                     'angle_deg' => 10.0],
             ])]],
-            "'woofer': angle_deg only applies to a fin or a cell",
+            "'woofer': angle_deg only applies to a fin, a cell or a tube",
         ];
         yield 'front image on a spec with a layout' => [
             ['front_image' => 'meshes/x.png', 'audio' => ['layout' => self::layout([

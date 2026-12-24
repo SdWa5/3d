@@ -74,13 +74,11 @@ and exports local. The publication and sales questions in [SPEC-19](../TODO.md) 
 1. **Direct STL.** This preserves the drawing, including thin surfaces such as the Tecnare cones.
    The exporter reads back the STL, checks the bed and each extent to 0.001 mm and reports how many
    edges have other than two incident triangles. A warning means the drawing needs work before printing.
-2. **Solid STL.** The optional pass gives open accessories a 1.2 mm wall, joins the parts, reconstructs
-   the surface on a voxel grid and reduces the triangle count to about a tenth. The voxel size is
-   0.2 mm or the longest extent divided by 512, whichever is larger. This rounds edges and can close
-   small gaps. The pass rejects disconnected shells, non-manifold vertices, non-positive volume,
-   a size change over two voxels or a failed STL edge check. It still refuses the Achenbach 18 below 1:18 (TOOL-30)
-   and the 2×12″ top at 1:6, 1:18, 1:43 and 1:64 (TOOL-34 in the [TODO](../TODO.md)). The direct STL works at every
-   scale of the table.
+2. **Solid STL.** The optional pass gives open accessories a 1.2 mm wall that stays inside the model's own box,
+   joins the parts, reconstructs the surface on a voxel grid and reduces the triangle count to about a tenth.
+   The voxel size is 0.2 mm or the longest extent divided by 512, whichever is larger. This rounds edges and
+   can close small gaps. The pass drops loose specks of less than eight voxels. It rejects larger disconnected
+   shells, non-manifold vertices, non-positive volume, a size change over two voxels or a failed STL edge check.
 3. **Slicer and test print.** Inspect the horn mouths, braces, wheels, wall thickness and support access.
    Check for lost details and intersections. Print a sample before quoting a series. A one-piece shell
    does not preserve the clearances of a separate snap-in front or the hollowing of a material-saving print.

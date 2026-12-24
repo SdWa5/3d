@@ -6,7 +6,7 @@ namespace App\Spec;
 
 /**
  * One thing on the front baffle: a driver cone, a horn flare, a horn nested inside another one as a
- * phase plug, an open cell, a fin, a grille, or a plug.
+ * phase plug, an open cell, a fin, a grille, a plug, or a tube.
  *
  * A **cell** is a straight-walled rectangular recess, which is what the open mouths of a folded horn
  * and the slots between drivers look like from the front. A **fin** is a thin plate standing behind
@@ -18,6 +18,11 @@ namespace App\Spec;
  * `setback_m` behind the baffle or, with `inside` a cell, just in front of that cell's back wall and tilted
  * with it. A round one may bulge forward by `dome_m` and carry a solid ring `rim_m` wide round its edge. A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the
  * throat of the horn it sits `inside`, which is what a phase plug in front of a cone driver is.
+ *
+ * A **tube** is the open pipe of a reflex port, `diameter_in` across its outside with a wall `wall_m` thick. It
+ * runs `depth_m` straight back from the baffle and may then bend by `angle_deg`.
+ *
+ * A horn or a cone that is a bought part may carry a `flange`, see {@see BaffleFlange}.
  *
  * These are the parts you actually see when you look into a cabinet, and until now the models had
  * none of them — the CAD meshes cut the holes and left nothing behind them.
@@ -40,7 +45,9 @@ final class BaffleFeature
 
     public const PLUG = 'plug';
 
-    public const KINDS = [self::CONE, self::HORN, self::CELL, self::FIN, self::GRILLE, self::PLUG];
+    public const TUBE = 'tube';
+
+    public const KINDS = [self::CONE, self::HORN, self::CELL, self::FIN, self::GRILLE, self::PLUG, self::TUBE];
 
     /**
      * Every key a feature may carry. A feature is read strictly because each of these changes the
@@ -49,7 +56,7 @@ final class BaffleFeature
     public const KEYS = [
         'id', 'kind', 'at_m', 'mouth_m', 'depth_m', 'throat_in', 'diameter_in', 'driver_in', 'inside', 'profile',
         'throat_profile', 'sides', 'flare', 'join', 'angle_deg', 'turn', 'mitre', 'setback_m', 'color', 'throat_blend_m',
-        'dome_m', 'rim_m', 'rim_color',
+        'dome_m', 'rim_m', 'rim_color', 'wall_m', 'flange',
     ];
 
     /**
@@ -72,7 +79,7 @@ final class BaffleFeature
 
     /**
      * What a fin turns about. A yaw turns it about a vertical line through its front edge, swinging its back
-     * towards +x, and a pitch about a horizontal one, swinging it towards +z.
+     * towards +x, and a pitch about a horizontal one, swinging it towards +z. A tube bends the same two ways.
      */
     public const YAW = 'yaw';
 
@@ -105,7 +112,7 @@ final class BaffleFeature
 
     public const DEFAULT_SIDES = 4;
 
-    private const INCH_M = 0.0254;
+    public const INCH_M = 0.0254;
 
     /**
      * @param array{float, float}|null $at centre in the baffle frame; nested horns with setback may also state it
@@ -138,6 +145,9 @@ final class BaffleFeature
         public readonly ?float $rimM = null,
         /** The ring's colour, or null for the grille's own. */
         public readonly ?string $rimColor = null,
+        /** How thick a tube's wall is, which is the rim it shows at the baffle. */
+        public readonly ?float $wallM = null,
+        public readonly ?BaffleFlange $flange = null,
     ) {
     }
 
@@ -182,6 +192,8 @@ final class BaffleFeature
             domeM: $reader->optionalFloat('dome_m'),
             rimM: $reader->optionalFloat('rim_m'),
             rimColor: $reader->optionalString('rim_color'),
+            wallM: $reader->optionalFloat('wall_m'),
+            flange: BaffleFlange::fromReader($reader->optionalSection('flange')),
         );
     }
 
@@ -236,6 +248,19 @@ final class BaffleFeature
         return self::PLUG === $this->kind;
     }
 
+    public function isTube(): bool
+    {
+        return self::TUBE === $this->kind;
+    }
+
+    /**
+     * Whether `angle_deg` and `turn` mean something here. A fin turns, a cell tilts its back wall and a tube bends.
+     */
+    public function takesAngle(): bool
+    {
+        return $this->isFin() || $this->isCell() || $this->isTube();
+    }
+
     /**
      * Whether `setback_m` means something here. A fin and a grille stand that far behind the baffle, and a horn
      * nested in another one has its mouth that far behind its host's, instead of ending at the host's throat.
@@ -246,9 +271,9 @@ final class BaffleFeature
     }
 
     /**
-     * What this fin or this cell's back wall turns about: the stated `turn`, or its longer front edge when none is stated. A plate that is
-     * thin in z and turned in plan, such as one bar of a zigzag lying flat, has its long edge across and so
-     * needs `turn: yaw` stated.
+     * What this fin, this cell's back wall or this tube's bend turns about: the stated `turn`, or its longer front
+     * edge when none is stated, and a yaw for anything round. A plate that is thin in z and turned in plan, such as
+     * one bar of a zigzag lying flat, has its long edge across and so needs `turn: yaw` stated.
      */
     public function effectiveTurn(): string
     {
@@ -346,6 +371,16 @@ final class BaffleFeature
     }
 
     /**
+     * How far behind the baffle a tube ends. Its bend turns about the inside of the corner, so the outside of the
+     * open end swings back by the whole diameter times the sine, and sideways the end stays within the tube's own
+     * width.
+     */
+    public function tubeReachM(): float
+    {
+        return $this->depthM + ($this->openingM()[0] ?? 0.0) * sin(deg2rad(abs($this->angleDeg ?? 0.0)));
+    }
+
+    /**
      * Throat diameter in metres. Inch sizes are how the audio world names throats — a "2 inch" driver
      * — so the spec keeps inches and the geometry gets metres.
      */
@@ -365,8 +400,8 @@ final class BaffleFeature
     }
 
     /**
-     * The opening's width and height, taking the diameter of a cone, a plug, a round grille or a round fin as both
-     * when no mouth is stated.
+     * The opening's width and height, taking the diameter of a cone, a plug, a tube, a round grille or a round fin
+     * as both when no mouth is stated.
      *
      * @return array{float, float}|null
      */
@@ -375,7 +410,7 @@ final class BaffleFeature
         if (null !== $this->mouth) {
             return $this->mouth;
         }
-        if (($this->isCone() || $this->isPlug() || $this->isGrille() || $this->isFin()) && null !== $this->diameterIn) {
+        if (!$this->isHorn() && !$this->isCell() && null !== $this->diameterIn) {
             $diameter = $this->diameterIn * self::INCH_M;
 
             return [$diameter, $diameter];
@@ -407,10 +442,9 @@ final class BaffleFeature
             // How far in front of the throat the mouth's shape starts turning into the throat's. Null blends
             // over the whole depth.
             'throat_blend_m' => $this->isHorn() ? $this->throatBlendM : null,
-            // Only a fin turns and stands back, and only a cell tilts its back wall; everything else is square
-            // to the baffle and starts at it.
-            'angle_deg' => $this->isFin() || $this->isCell() ? $this->angleDeg ?? 0.0 : null,
-            'turn' => $this->isFin() || $this->isCell() ? $this->effectiveTurn() : null,
+            // Everything that takes no angle is square to the baffle.
+            'angle_deg' => $this->takesAngle() ? $this->angleDeg ?? 0.0 : null,
+            'turn' => $this->takesAngle() ? $this->effectiveTurn() : null,
             'mitre' => $this->isFin() ? $this->mitred() : null,
             // A nested horn without one ends at its host's throat, as every nested horn did before it existed.
             'setback_m' => match (true) {
@@ -428,6 +462,9 @@ final class BaffleFeature
             'dome_m' => $this->isGrille() ? $this->domeM : null,
             'rim_m' => $this->isGrille() ? $this->rimM : null,
             'rim_color' => $this->isGrille() ? $this->rimColor : null,
+            'wall_m' => $this->wallM,
+            'reach_m' => $this->isTube() ? $this->tubeReachM() : null,
+            'flange' => $this->flange?->toArray(),
         ];
     }
 }

@@ -32,7 +32,8 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 | | | | The newest print drawing of its HF horns | 140 × 70 mm over the outer edges of the mouth and 75 mm deep |
 | | | | Screenshots of 2026-12-16 | The design of its crossover, in the [spec](../specs/speakers/sdwa5/self-built-top-2x12.yaml). Whether the built board matches it is open |
 | `eighteensound-2way-15` | Eighteen Sound 15″ 2 Ways Kit | `plans` | `18sound/18sound_15 2ways.pdf` — FRONT VIEW (p10) and SIDE VIEW (p12) | Dimensions read off the drawings: 420 × 800 × 335 mm; 15 mm Baltic birch; 96 mm vents |
-| | | | Same PDF, driver pages | 15W700 (8.6 kg) + ND1460 (1 kg) + XT1464 horn, crossover ≈ 1.5 kHz |
+| | | | Same PDF, driver page (p2) | 15W700 (8.6 kg) + ND1460 + XT1464 horn, crossover ≈ 1.5 kHz. **Its table for the XT1464 describes a smaller horn**, with a 25.4 mm throat, 260 × 215 × 126 mm and 1 kg, so the horn is taken from its own sheet |
+| | | | The maker's sheets of the XT1464, the ND1460 and the 15W700, see [below](#original-datasheets) | Horn 380 × 304 × 257 mm with a 35.5 mm throat, 1.4 kg. Compression driver Ø132 × 62 mm, 2.9 kg. Woofer Ø387 mm with a 370 mm bolt circle, 8.5 kg |
 | | | | `Hardware/Hardware Overview.xlsx` | Quantity 2, owner, 60–20000 Hz, 550 W |
 | `achenbach-18` | Achenbach 18 | `cad` | [`published/achenbach-18/cad/achenbach-18.FCStd`](../published/achenbach-18/cad/achenbach-18.FCStd), SdWa5's own model | Panel geometry: 600 × 700 × 18 top/bottom, 18 × 700 × 564 sides → 0.600 × 0.600 × 0.700 m |
 | | | | `Hardware/Hardware Overview.xlsx` | Quantity 4, owner, driver B&C 18TBW100, 35–1000 Hz, 1000 W |
@@ -124,7 +125,7 @@ Three weights are **estimates**, not measurements or published figures:
 
 | Device | kg | Basis |
 |--------|----|-------|
-| `eighteensound-2way-15` | 41 | Calculated: 1.89 m² of 18 mm ply at ~680 kg/m³ + braces + drivers + hardware |
+| `eighteensound-2way-15` | 41 | Calculated: 1.89 m² of 18 mm ply at ~680 kg/m³ + braces + drivers + hardware. It counts the ND1460 with 1.0 kg where its sheet states 2.9, so it is ca. 2 kg too low |
 | `achenbach-18` | 50 | Calculated: 2.4 m² of 18 mm ply + internal horn panels + B&C 18TBW100 + hardware |
 | `self-built-top-2x12` | 68 | Placeholder: the Tecnare M2122's figure, which another cabinet rarely matches |
 
@@ -696,8 +697,8 @@ The check used 45 placed solids from Open CASCADE's `TopExp_Explorer` with `TopA
 Measured out of its mesh, this cabinet's front is stepped: the top and bottom panels project furthest
 forward with a curved front edge, the two side panels stop 30–35 mm behind them, and the baffle carrying
 the horn and driver cut-outs is **55.8 mm behind the front-most point**. So the openings on this cabinet
-sit visibly deeper than on any other in the library — its features are flush with its baffle, but the
-baffle itself is recessed behind a lip.
+sit visibly deeper than on any other in the library, because the baffle is recessed behind a lip. The horn's
+flange and the woofer's frame lie on that baffle and stand 14 and 13 mm in front of it.
 
 **Confirmed against the real cabinet** — the owner reports the lip is there and about 56 mm deep. So the
 deep-set openings are a real feature of this cabinet rather than a modelling artifact, and nothing in the
@@ -714,7 +715,7 @@ repository to invent, so each layout carries its own `provenance` separate from 
 
 | Device | Layout provenance | Where the numbers come from |
 |--------|-------------------|------------------------------|
-| `eighteensound-2way-15` | `plans` | The kit drawings' front view dimensions both openings and their spacing: octagonal horn cut-out 362 × 285 mm centred 142.5 mm below the baffle top, Ø353 mm driver hole 502.5 mm below it. The 800 mm baffle is centred in the 836 mm outer box, so baffle-frame z maps straight onto the cabinet's frame. The **horn itself is elliptical** even though the cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7) — owner, against the cabinet. Its **flare law is in no source** — `exponential` was chosen because an XT1464 is a flared horn |
+| `eighteensound-2way-15` | `plans` | The kit drawings' front view dimensions both openings and their spacing: octagonal horn cut-out 362 × 285 mm centred 142.5 mm below the baffle top, Ø353 mm driver hole 502.5 mm below it. The 800 mm baffle is centred in the 836 mm outer box, so baffle-frame z maps straight onto the cabinet's frame. The **horn itself is elliptical** even though the cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7) — owner, against the cabinet. [The 18sound's horn, woofer and ports](#the-18sounds-horn-woofer-and-ports) names the source of each part |
 | `achenbach-18` | `plans` | Measured out of the FreeCAD mesh: the baffle carrying the cut-out is the cabinet's **front-most panel**, and the cut-out is Ø416 mm centred on the 600 × 600 baffle. 416 mm is the driver's cut-out, not its nominal 18″ (457 mm) frame — the frame sits behind the panel and only the cone shows through. The **square grille** across the whole front between the walls is the owner's (2026-10-01) and not in the CAD, so a `mesh_override.remove` recesses the baffle 4 mm for it. Recess and grille thickness are estimates |
 | `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 184 mm of their 255 mm depth and leaves the last 71 mm divided. The HF horns' mouth of 140 × 70 mm over its outer edges and their depth of 75 mm were measured on an original horn with a folding rule on 2026-12-16 (ERP ticket TS2610-0031). [The Tecnare's front](#the-tecnares-front) names the source of the front frame, the inset, the mouths, the divider's lip, the HF drivers and the LF throats. The mid horn's throat and depth, the heights of the LF centres and the flare laws are estimates. |
 | `self-built-top-2x12` | `estimated` | The arrangement is the M2122's, as the owner describes all three tops. The front frame, the inset and both mouths are read off [two side views](#the-tecnares-front), and the HF horns' size is their newest print drawing's. What stands behind the mouths is taken from the `tecnare-m2122`, because no photograph of this top shows its depth |
@@ -791,6 +792,20 @@ Every top has two in each side, and the self-built one's are concave squares, as
 | `tecnare-m2122` | Two upright ovals in each side | 46 × 111, with their middles 173 ahead of the back, 219 and 744 above the base | Shape and heights are from the L2122LT datasheet's side view, to about 3 mm. The 173 is the owner's estimate of 2026-12-24, two thirds of the depth behind the front. The L2122LT has them farther back, at 98 in the datasheet and at 85 to 92 in [Tecnare's photograph](https://www.tecnare.com/discontinued-products/). No photograph shows the side of an M2122, so its recesses still need a tape. No source gives the depth, so 15 mm is an estimate |
 | `self-built-top-2x12` | Concave squares, two in each side and one in the lid | 112 × 112 over the tips and 15 deep. The tips have a radius of 13, and the sides curve inwards by 13. The middles are 99 ahead of the back, 203 and 760 above the base. The lid's is on the centre line, 102 ahead of the back | A photograph of 2026-09-24, read through a camera fitted to the outer dimensions. Size and depth are good to about 3 mm, the places to about 5. It shows one side, and the other is taken as its mirror image |
 
+### The 18sound's horn, woofer and ports
+
+The parts are drawn from the makers' sheets and checked against a photo of a cabinet's front of 2026-09-24. A camera
+fitted to the sixteen screws of horn and woofer gives that photo its scale.
+
+| Part | From the sheets | From the photo |
+|---|---|---|
+| Horn, XT1464 | Flange 380 × 304 mm with rounded corners and eight screws, elliptical mouth of 356 × 280 mm, round throat of 36 mm, 257 mm deep. The traced wall lies within 5 mm of an exponential flare | Outline and screws agree within 2 mm. The flange lies on the baffle |
+| Woofer, 15W700 | Frame Ø387 mm, eight screws on a 370 mm circle | Screwed on from the front, with the circle turned by 22.5°. The screws stand 13 mm in front of the baffle and the dust cap's edge 50 mm behind it. The sheet's 19 mm for flange and gasket together are more than the photo shows |
+| Ports | The kit draws plastic elbows with a bore of 96 mm in holes of 100 mm, both ending in a 45° bend towards the middle | The bend starts 71 mm behind the baffle, and the tube's edge is ca. 3.5 mm wide. Its outside reads as 101 to 106 mm, so the drawn 99 mm follow the CAD's hole and not the tube |
+| Colour of the tubes | None | #74b743 under a flash, and #37822f in the older daylight photo `photo-sepp-tops-subs.png`. The model takes the middle of both |
+
+The ND1460 stands inside the closed box, so the model leaves it out.
+
 ## Original datasheets
 
 | Original | Datasheet | Retrieved |
@@ -800,3 +815,6 @@ Every top has two in each side, and the self-built one's are concave squares, as
 | PSL's whole speaker inventory | https://pro-sound-light.de/equipment/tontechnik/ | 2026-09-02 |
 | PSL's packages, for the counts | https://pro-sound-light.de/equipment/komplettpakete/ | 2026-09-02 |
 | Eighteen Sound 15″ 2 Ways Kit | `18sound/18sound_15 2ways.pdf` in Drive (© Eighteen Sound 2013) | 2026-07-30 |
+| Eighteen Sound XT1464 | https://www.eighteensound.it/en/products/horn/1-4/0/XT1464.pdf and, with the drawing, https://www.dibirama.it/images/ingrandimenti/eighteen_sound_xt1464/eighteen_sound_xt1464_spec.pdf | 2026-12-24 |
+| Eighteen Sound ND1460 | https://www.eighteensound.it/en/products/hf-driver/1-4/8/ND1460.pdf | 2026-12-24 |
+| Eighteen Sound 15W700 | https://www.eighteensound.it/en/products/lf-driver/15-0/8/15W700.pdf | 2026-12-24 |

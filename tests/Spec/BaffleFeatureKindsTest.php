@@ -14,9 +14,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The feature kinds and keys added for the realistic fronts of 0.135.0: grilles, plugs, a nested horn's
- * setback, a blended throat, turned and mitred fins, tilted cells with a cone on their wall, a front colour
- * and castors. Each is checked for what it carries into the plan and for what the validator refuses.
+ * The feature kinds and keys added for the realistic fronts of 0.135.0 and later: grilles, plugs, a nested horn's
+ * setback, a blended throat, turned and mitred fins, tilted cells with a cone on their wall, port tubes, a front
+ * colour and castors. Each is checked for what it carries into the plan and for what the validator refuses.
  *
  * The factory cabinet is 0.8 x 0.6 x 0.45 m.
  */
@@ -150,6 +150,26 @@ final class BaffleFeatureKindsTest extends TestCase
         self::assertFalse(self::feature($spec, 'zig')->toArray()['round'], 'a plate with a mouth is not');
     }
 
+    public function testATubeCarriesItsWallItsBendAndHowFarBackThatReaches(): void
+    {
+        $spec = self::spec(self::validFeatures());
+        $bent = self::feature($spec, 'port-bent')->toArray();
+
+        self::assertEqualsWithDelta([0.1016, 0.1016], $bent['mouth_m'], 1e-9);
+        self::assertSame(0.004, $bent['wall_m']);
+        self::assertSame(-45.0, $bent['angle_deg']);
+        self::assertSame('yaw', $bent['turn']);
+        // The outside of the open end swings back by the whole diameter.
+        self::assertEqualsWithDelta(0.1 + 0.1016 * sin(M_PI / 4), $bent['reach_m'], 1e-9);
+
+        $straight = self::feature($spec, 'port-straight')->toArray();
+        self::assertSame(0.0, $straight['angle_deg']);
+        self::assertEqualsWithDelta(0.12, $straight['reach_m'], 1e-9);
+
+        self::assertNull(self::feature($spec, 'mid')->toArray()['reach_m']);
+        self::assertNull(self::feature($spec, 'mid')->toArray()['wall_m']);
+    }
+
     public function testCastorsCarryTheirProtrusionIntoThePlanAndTheMetadata(): void
     {
         $spec = self::spec(self::validFeatures(), ['castors' => ['face' => 'back', 'diameter_m' => 0.1, 'color' => '#1f4fa8', 'locking' => 2]]);
@@ -189,6 +209,7 @@ final class BaffleFeatureKindsTest extends TestCase
     {
         $cell = ['id' => 'slot', 'kind' => 'cell', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.2];
         $horn = ['id' => 'mid', 'kind' => 'horn', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.4, 0.3], 'throat_in' => 2.0, 'depth_m' => 0.2];
+        $tube = ['id' => 'port', 'kind' => 'tube', 'at_m' => [0.0, 0.0], 'diameter_in' => 4, 'wall_m' => 0.004, 'depth_m' => 0.1];
 
         yield 'a grille thicker than a sheet' => [
             [['id' => 'g', 'kind' => 'grille', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.02]],
@@ -316,6 +337,34 @@ final class BaffleFeatureKindsTest extends TestCase
             [['id' => 'slot', 'kind' => 'cell', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.2]],
             'diameter_in has no meaning on a cell',
         ];
+        yield 'a tube with no wall' => [
+            [['id' => 'port', 'kind' => 'tube', 'at_m' => [0.0, 0.0], 'diameter_in' => 4, 'depth_m' => 0.1]],
+            "'port': a tube needs diameter_in and wall_m",
+        ];
+        yield 'a tube that is all wall' => [
+            [[...$tube, 'wall_m' => 0.0508]],
+            'wall_m must be above 0 and below the tube\'s radius of 0.051 m, got 0.0508',
+        ];
+        yield 'a wall on a cone' => [
+            [['id' => 'c', 'kind' => 'cone', 'at_m' => [0.0, 0.0], 'diameter_in' => 10, 'depth_m' => 0.08, 'wall_m' => 0.004]],
+            'wall_m only applies to a tube',
+        ];
+        yield 'a tube with a mouth' => [
+            [[...$tube, 'mouth_m' => [0.1, 0.1]]],
+            'mouth_m has no meaning on a tube',
+        ];
+        yield 'a tube inside a cell' => [
+            [$cell, [...$tube, 'inside' => 'slot']],
+            'inside has no meaning on a tube',
+        ];
+        yield 'a tube bent back on itself' => [
+            [[...$tube, 'angle_deg' => 120]],
+            'a tube bends by at most 90 degrees either way, got angle_deg 120',
+        ];
+        yield 'a tube whose bent end leaves the cabinet' => [
+            [[...$tube, 'depth_m' => 0.4, 'angle_deg' => 45]],
+            'with its bend it reaches 0.4718 m behind the baffle, past the cabinet (0.45)',
+        ];
         yield 'an unknown turn' => [
             [[...$cell, 'angle_deg' => 10, 'turn' => 'roll']],
             "turn 'roll' must be one of",
@@ -372,6 +421,9 @@ final class BaffleFeatureKindsTest extends TestCase
             ['id' => 'zig', 'kind' => 'fin', 'at_m' => [0.3, -0.1], 'mouth_m' => [0.01, 0.2], 'depth_m' => 0.1, 'angle_deg' => 45,
                 'mitre' => true],
             ['id' => 'disc', 'kind' => 'fin', 'at_m' => [-0.15, 0.12], 'diameter_in' => 5, 'depth_m' => 0.04, 'setback_m' => 0.12],
+            ['id' => 'port-bent', 'kind' => 'tube', 'at_m' => [0.32, 0.2], 'diameter_in' => 4, 'wall_m' => 0.004, 'depth_m' => 0.1,
+                'angle_deg' => -45, 'color' => '#509b38'],
+            ['id' => 'port-straight', 'kind' => 'tube', 'at_m' => [0.15, 0.2], 'diameter_in' => 3, 'wall_m' => 0.003, 'depth_m' => 0.12],
         ];
     }
 

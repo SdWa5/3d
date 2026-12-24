@@ -13,6 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FACET = struct.Struct("<12fH")
 
+# The walls of two parts can leave a few loose voxels between them. Anything smaller than a cube of two voxels a
+# side, which is 0.4 mm on most scales, is such a speck and no part.
+SPECK_VOXELS = 8
+
 
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -72,8 +76,37 @@ def inspect_stl(path):
     return size, count, sum(n != 2 for n in edges.values())
 
 
-def reconstruct(device, factor, voxel):
-    """Work in print millimetres. Keep the GLB and the direct export untouched."""
+def specks(volumes, voxel):
+    """The shells that are specks, as indexes into `volumes`, the cubic millimetres of every shell.
+
+    A disconnected wheel or driver is larger and needs a design decision, not automatic deletion.
+    """
+    body = max(range(len(volumes)), key=lambda index: abs(volumes[index]))
+    loose = [index for index in range(len(volumes)) if index != body]
+    if any(abs(volumes[index]) >= SPECK_VOXELS * voxel**3 for index in loose):
+        raise ValueError("Reconstruction left separate shells. Check the direct STL in a slicer")
+
+    return loose
+
+
+def volume(shell):
+    """The volume inside a closed shell of triangles, given as its vertices."""
+    origin = shell[0].co
+    total = 0.0
+    for face in {face for vertex in shell for face in vertex.link_faces}:
+        a, b, c = (vertex.co - origin for vertex in face.verts)
+        total += a.dot(b.cross(c)) / 6
+
+    return total
+
+
+def held_in(box, point):
+    """The point of `box`, given as its lowest and its highest corner, that lies nearest to `point`."""
+    return [min(max(value, low), high) for value, low, high in zip(point, *box, strict=True)]
+
+
+def reconstruct(device, factor, voxel, box):
+    """Work in print millimetres, `box` too. Keep the GLB and the direct export untouched."""
     import bmesh
     import bpy
     from mathutils import Matrix
@@ -101,6 +134,9 @@ def reconstruct(device, factor, voxel):
             skin.offset = 0
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.modifier_apply(modifier=skin.name)
+            # Near the outside of the cabinet the wall would stand out of it and change the size of the print.
+            for vertex in obj.data.vertices:
+                vertex.co = held_in(box, vertex.co)
 
     body = parts[0][0]
     bpy.context.view_layer.objects.active = body
@@ -121,18 +157,24 @@ def reconstruct(device, factor, voxel):
         mesh.from_mesh(body.data)
         if not mesh.faces or mesh.calc_volume(signed=True) <= 0 or any(not v.is_manifold for v in mesh.verts):
             raise ValueError("Reconstruction did not yield a closed volume")
-        # Walk the mesh. A disconnected wheel or driver needs a design decision, not automatic deletion.
         unseen = set(mesh.verts)
-        stack = [unseen.pop()]
-        while stack:
-            vertex = stack.pop()
-            for edge in vertex.link_edges:
-                other = edge.other_vert(vertex)
-                if other in unseen:
-                    unseen.remove(other)
-                    stack.append(other)
-        if unseen:
-            raise ValueError("Reconstruction left separate shells. Check the direct STL in a slicer")
+        shells = []
+        while unseen:
+            stack = [unseen.pop()]
+            shell = []
+            while stack:
+                vertex = stack.pop()
+                shell.append(vertex)
+                for edge in vertex.link_edges:
+                    other = edge.other_vert(vertex)
+                    if other in unseen:
+                        unseen.remove(other)
+                        stack.append(other)
+            shells.append(shell)
+        loose = [vertex for index in specks([volume(shell) for shell in shells], voxel) for vertex in shells[index]]
+        if loose:
+            bmesh.ops.delete(mesh, geom=loose, context="VERTS")
+            mesh.to_mesh(body.data)
     finally:
         mesh.free()
     return body
@@ -157,11 +199,12 @@ def export(device, denominator, published=False, solid=False, root=ROOT):
     if not points:
         raise ValueError("No mesh vertices")
     factor = 1000 / denominator
-    expected = [(max(axis) - min(axis)) * factor for axis in zip(*points, strict=True)]
+    box = [[edge(axis) * factor for axis in zip(*points, strict=True)] for edge in (min, max)]
+    expected = [high - low for low, high in zip(*box, strict=True)]
     tolerance = 0.001
     if solid:
         voxel = max(0.2, max(expected) / 512)
-        body = reconstruct(device, factor, voxel)
+        body = reconstruct(device, factor, voxel, box)
         body.location.z -= min((body.matrix_world @ v.co).z for v in body.data.vertices)
         factor, tolerance = 1.0, 2 * voxel
     else:
