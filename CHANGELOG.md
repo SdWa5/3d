@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
