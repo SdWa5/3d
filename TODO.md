@@ -305,13 +305,11 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 
 #### SPEC-5 — the measurement queue, highest value first
 
-1. **The Tecnare baffle.** Check the [readings off the photographs](docs/sources.md#the-tecnares-front-read-off-two-side-views)
-   with a tape, first the 57 mm from the frontmost wood back to the flat horn insert. Then measure what no photograph
-   shows: from the shared LF mouth to the divider, the heights of both LF centres above the base, and the throats and
-   depths of the mid and LF horns. Label each reading by cabinet and keep the rest marked as estimates.
-   (proposal) Draw the HF bracket as the photos of 2026-12-16 show it, with arms about 20 mm wide and a round
-   plate of about 115 mm behind the horn, both scaled by the 1" throat. The model has bars of 13 and 15 mm and
-   no plate.
+1. **The Tecnare baffle.** Tape an original, because the mouths of its mid and LF horns in the spec are
+   [the self-built cabinet's](docs/sources.md#the-tecnares-front). Measure both mouths and their heights above the
+   base first, then the 35 mm from the frontmost wood back to the flat horn insert, the HF driver's diameter and
+   depth, the way from the shared LF mouth to the divider, and the throats and depths of the mid and LF horns. Label
+   each reading by cabinet and keep the rest marked as estimates.
 2. **The two estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg) and `achenbach-18` (50 kg). Neither
    exists in any source, and Eighteen Sound publishes no finished weight for a DIY kit.
 3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg. The
@@ -326,6 +324,9 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    (1.75 Ω series, 5.14 Ω shunt, 20 W wirewound). Whether the built board matches the design needs one look at
    its parts. The hall takes of 2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to
    16 kHz, with the same D4400Ti-Nd in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
+   (proposal) Give the self-build a spec of its own again, `tecnare-m2122-clone`, at quantity 1 beside the
+   originals' 2, because [its front differs](docs/sources.md#the-tecnares-front). Commit `b7a079fe` draws its
+   three-piece edge and its stepped side walls. 35 hand-written and 3314 generated scenes name the shared id.
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.

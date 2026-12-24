@@ -166,8 +166,8 @@ def _body_geometry(plan, front_y):
 
     Box, trapezoid and wedge are the same hexahedron with different corners: a trapezoid narrows
     towards the back, a wedge is lower at the front. Both tapers come from explicit spec fields,
-    never from a guessed ratio. A cabinet with a `front_frame` has six corners seen from above, because
-    its lid and floor bow forward.
+    never from a guessed ratio. A cabinet with a `front_frame` takes its outline from the plan instead,
+    because its lid and floor bow forward.
     """
     geometry = plan["geometry"]
     dims = geometry["dimensions_m"]
@@ -354,19 +354,19 @@ def _subtract(body, cutter, name):
 def cut_front_recess(plan, body, front_y):
     """Cut the space in front of a recessed baffle out of the shell. Returns the y the baffle stands at.
 
-    What stays is the frame `geometry.front_frame` describes: lid, floor and the side walls that step back to the
-    baffle. The plan carries the recess as two rings of corners, and this only spans them. Without a frame nothing is
-    cut and the baffle is the front.
+    What stays ahead of it is the lid and the floor of `geometry.front_frame`. The plan carries the recess as a box,
+    so nothing is worked out here. Without a frame nothing is cut and the baffle is the front.
     """
     frame = plan["geometry"].get("front_frame")
     if not frame:
         return front_y
 
-    front, baffle = frame["recess_m"]
-    cutter = _mesh_object("%s-front-recess" % plan["id"], [*front, *baffle], _loft_faces(len(front)), None)
-    _subtract(body, cutter, "front-recess")
+    low, high = frame["recess_m"]
+    center = tuple((near + far) / 2.0 for near, far in zip(low, high, strict=True))
+    size = tuple(far - near for near, far in zip(low, high, strict=True))
+    _subtract(body, _box("%s-front-recess" % plan["id"], center, size, None), "front-recess")
 
-    return baffle[0][1]
+    return high[1]
 
 
 def cut_handles(plan, body, front_height):

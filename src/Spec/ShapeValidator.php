@@ -83,7 +83,7 @@ final class ShapeValidator
     }
 
     /**
-     * A front frame has to stand ahead of a recessed baffle, and its parts have to leave an opening between them.
+     * A front frame has to stand ahead of a recessed baffle, and its edge has to be an arc between the corners.
      *
      * It is cut out of the generated shell, so an imported mesh would carry one that nothing draws, and a grille
      * inset would set the same front back a second time.
@@ -118,35 +118,25 @@ final class ShapeValidator
 
         $inset = $spec->layout->insetM ?? 0.0;
         if ($inset <= $frame->bowM || $inset >= $spec->dimensions->depth) {
-            return [sprintf(
+            $messages[] = sprintf(
                 'geometry.front_frame needs audio.layout.inset_m between its bow_m (%s) and the depth (%s), got %s',
                 $frame->bowM,
                 $spec->dimensions->depth,
                 $inset,
-            )];
-        }
-
-        if ($frame->flatM >= $spec->dimensions->width) {
-            $messages[] = sprintf(
-                'geometry.front_frame.flat_m (%s) must stay below the width (%s)',
-                $frame->flatM,
-                $spec->dimensions->width,
             );
         }
-        if ($frame->openingM($spec->dimensions, $spec->backWidth, $inset)[0] <= 0.0) {
-            $messages[] = "geometry.front_frame.wall_m ({$frame->wallM}) leaves no opening between the side walls";
-        }
-
-        // The step runs at 45° from ahead of the front to the baffle, and both of its ends have to lie between the
-        // lid and the middle of the cabinet.
-        $lowest = $frame->lidM + $frame->bowM + FrontFrame::OVERLAP_M;
-        $highest = $spec->dimensions->height / 2 - ($inset - $frame->bowM);
-        if ($frame->cheekM <= $lowest || $frame->cheekM >= $highest) {
+        if ($frame->bowM >= $spec->dimensions->width / 2) {
             $messages[] = sprintf(
-                'geometry.front_frame.cheek_m (%s) must lie between %s and %s, so that the step back to the baffle fits',
-                $frame->cheekM,
-                round($lowest, 4),
-                round($highest, 4),
+                'geometry.front_frame.bow_m (%s) must stay below half the width (%s), where its arc is a half circle',
+                $frame->bowM,
+                $spec->dimensions->width / 2,
+            );
+        }
+        if ($frame->lidM >= $spec->dimensions->height / 2) {
+            $messages[] = sprintf(
+                'geometry.front_frame.lid_m (%s) leaves nothing open between lid and floor of a cabinet %s high',
+                $frame->lidM,
+                $spec->dimensions->height,
             );
         }
 

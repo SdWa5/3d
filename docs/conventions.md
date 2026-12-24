@@ -102,7 +102,7 @@ Models are accurate on the outside and empty on the inside:
 * chamfered edges (a bevel, applied at build time — see the bounding-box note below for why it
   cannot be left live)
 * recessed grille panel behind a four-bar frame, when `appearance.grille.inset_m` is set
-* bowed lid and floor and stepped side walls ahead of a recessed baffle, when `geometry.front_frame` is set
+* a lid and a floor with a curved front edge ahead of a recessed baffle, when `geometry.front_frame` is set
 * handle recesses cut into the sides listed in `physical.handles`
 * small markers at the rigging points
 * the openings on the front baffle, when the spec has an `audio.layout`: driver cones with a surround

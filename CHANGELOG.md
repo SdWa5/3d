@@ -41,19 +41,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `geometry.front_frame` for `box` and `trapezoid` cabinets: lid and floor bow forward past a baffle that sits
-  `audio.layout.inset_m` behind the front, and the side walls step back to it. See
+- `geometry.front_frame` for `box` and `trapezoid` cabinets: lid and floor reach past a baffle that sits
+  `audio.layout.inset_m` behind the front, and their front edge is an arc. See
   [Front frame](docs/spec-format.md#front-frame). Build plan version 10.
-- `docs/sources.md`: how the Tecnare's front was read off two side views, with every reading.
+- A `fin` with `diameter_in` is a round plate.
+- `tecnare-m2122`: the HF drivers behind their horns, with the round plates of the bracket.
+- `docs/sources.md`: the source of every reading of the Tecnare's front, for the originals and the self-built cabinet.
 
 ### Changed
 
-- `tecnare-m2122`: the wooden box bows forward around a flat horn insert, which sits 57 mm behind the frontmost wood.
-  The HF horns' mouths stand 150 mm behind that wood, measured by the owner, instead of 110 mm. The mid mouth is
-  370 × 130 mm instead of 450 × 200 mm and the shared LF mouth 420 × 640 mm instead of 450 × 572 mm.
-- An arc of Tecnares closes on the corners of the bowed front, at 17.90° instead of 16.95°.
-- TODO: SPEC-5 asks for a tape check of the Tecnare readings and for what no photograph shows, and SPEC-2 has a
-  proposal for the handle recesses that tapered cabinets lack.
+- `tecnare-m2122` has the originals' front: a curved lid and floor, straight side walls and a flat horn insert 35 mm
+  behind the frontmost wood. The HF horns' mouths stand 150 mm behind that wood, measured by the owner, instead of
+  110 mm. The mid mouth is 370 × 130 mm instead of 450 × 200 mm and the shared LF mouth 420 × 640 mm instead of
+  450 × 572 mm, both read off the self-built cabinet.
+- `tecnare-m2122`: the LF horns are 265 mm deep with a throat of 8.6″ instead of 200 mm and 10″, and the arms of the
+  HF bracket are 20 mm wide, all read off photographs of an original.
+- An arc of Tecnares closes on the corners of the curved front, at 17.83° instead of 16.95°.
+- TODO: SPEC-5 lists what to tape on an original and proposes a spec of its own for the self-built Tecnare, and SPEC-2
+  has a proposal for the handle recesses that tapered cabinets lack.
 
 ### Fixed
 

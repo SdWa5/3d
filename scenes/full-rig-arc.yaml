@@ -3,7 +3,7 @@
 #
 # `arc` with no size is the tightest the cabinets can be grouped: the M2122's own taper *is* its splay
 # angle, because that is the one angle at which two of them sit side by side with their side faces fully
-# in contact. Nothing here states an angle or a radius — 17.96° and 1.61 m fall out of the cabinet and its tilt.
+# in contact. Nothing here states an angle or a radius — 17.88° and 1.62 m fall out of the cabinet and its tilt.
 #
 # The arc owns the yaw, the focus owns the down-tilt. `at` is the middle of the fan and of every tier below
 # it, so the whole rig shares one centre line.

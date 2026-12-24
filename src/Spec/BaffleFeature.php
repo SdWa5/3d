@@ -11,7 +11,8 @@ namespace App\Spec;
  * A **cell** is a straight-walled rectangular recess, which is what the open mouths of a folded horn
  * and the slots between drivers look like from the front. A **fin** is a thin plate standing behind
  * the baffle plane — a divider, a brace, a splitter — and it is drawn as its own part rather than cut,
- * so it needs a cell or a horn around it to be seen at all.
+ * so it needs a cell or a horn around it to be seen at all. It is rectangular with `mouth_m` or round with
+ * `diameter_in`, which draws the driver behind a horn that stands in another one's mouth.
  *
  * A **grille** is a thin see-through sheet, rectangular with `mouth_m` or round with `diameter_in`, standing
  * `setback_m` behind the baffle or, with `inside` a cell, just in front of that cell's back wall and tilted
@@ -302,18 +303,20 @@ final class BaffleFeature
      * axis instead of square to the plate, which makes it a parallelogram in section: the front edge stays on
      * `at_m`, the back edge lands `depth_m · sin(angle)` to the side of it, and two mirrored neighbours share
      * that cut face, so a zigzag of them has one point at every corner and no overlap. The Blender side does the same arithmetic, which is why it lives here
-     * once: the validator checks the very extent the builder draws.
+     * once: the validator checks the very extent the builder draws. A round fin never turns, so its extent is the
+     * square around it.
      *
      * @return array{x: array{float, float}, z: array{float, float}, reach: float}|null null when the fin
      *                                                                                  is not fully stated
      */
     public function finFootprint(): ?array
     {
-        if (!$this->isFin() || null === $this->at || null === $this->mouth) {
+        $opening = $this->openingM();
+        if (!$this->isFin() || null === $this->at || null === $opening) {
             return null;
         }
 
-        [$width, $height] = $this->mouth;
+        [$width, $height] = $opening;
         $vertical = self::YAW === $this->effectiveTurn();
         $thickness = $vertical ? $width : $height;
         $length = $vertical ? $height : $width;
@@ -362,8 +365,8 @@ final class BaffleFeature
     }
 
     /**
-     * The opening's width and height, taking the diameter of a cone, a plug or a round grille as both when no
-     * mouth is stated.
+     * The opening's width and height, taking the diameter of a cone, a plug, a round grille or a round fin as both
+     * when no mouth is stated.
      *
      * @return array{float, float}|null
      */
@@ -372,7 +375,7 @@ final class BaffleFeature
         if (null !== $this->mouth) {
             return $this->mouth;
         }
-        if (($this->isCone() || $this->isPlug() || $this->isGrille()) && null !== $this->diameterIn) {
+        if (($this->isCone() || $this->isPlug() || $this->isGrille() || $this->isFin()) && null !== $this->diameterIn) {
             $diameter = $this->diameterIn * self::INCH_M;
 
             return [$diameter, $diameter];
@@ -415,8 +418,8 @@ final class BaffleFeature
                 $this->takesSetback() => $this->setbackM ?? 0.0,
                 default => null,
             },
-            // A grille is round when it states a diameter rather than a mouth.
-            'round' => $this->isGrille() ? null === $this->mouth : null,
+            // A grille and a fin are round when they state a diameter rather than a mouth.
+            'round' => $this->isGrille() || $this->isFin() ? null === $this->mouth : null,
             // What the feature shows of its own: a cone's paper, a horn's driver, a cell's back wall, a fin's
             // plate, a grille's mesh, a plug's body. Null takes the cabinet's colour, which is what every
             // feature did before this existed, and a grille's own default.

@@ -234,15 +234,15 @@ not that: it is a fan, each cabinet turned relative to its neighbour. `arc` plac
 `scenes/full-rig-arc.yaml` resolves to:
 
 ```
-  tops-1   x=-0.7185  y=+0.0658   yaw=-17.96°   pitch=+4.65°
+  tops-1   x=-0.7183  y=+0.0655   yaw=-17.88°   pitch=+4.65°
   tops-2   x=-0.3020  y= 0.0000   yaw=  0.00°   pitch=+4.40°
-  tops-3   x=+0.1145  y=+0.0658   yaw=+17.96°   pitch=+4.65°
+  tops-3   x=+0.1143  y=+0.0655   yaw=+17.88°   pitch=+4.65°
 ```
 
 **A tapered top's taper is its splay angle.** Nothing in that scene states an angle or a radius. The
-M2122 narrows from 500 mm across the corners of its bowed front to 345 mm at the back, and 17.90° is the one
+M2122 narrows from 500 mm across the corners of its curved front to 345 mm at the back, and 17.83° is the one
 angle at which two of them sit side by side with their side faces fully in contact — so it is both the
-tightest the group can be and the default. The 4.40° of tilt in this scene make it 17.96°. Twist the fan
+tightest the group can be and the default. The 4.40° of tilt in this scene make it 17.88°. Twist the fan
 wider and only the back edges stay together.
 
 Which edges touch is a consequence of the shape, not a setting:
@@ -250,7 +250,7 @@ Which edges touch is a consequence of the shape, not a setting:
 | | centre of curvature | touching | behind |
 |---|---|---|---|
 | `convex` | behind the cabinets | back edges | closed |
-| `concave` | in front | front edges | wide open — 306 mm on an M2122 at 17.90° |
+| `concave` | in front | front edges | wide open — 306 mm on an M2122 at 17.83° |
 
 * **`mode` has no default.** An arc bent the wrong way is a quiet, serious mistake and there is no
   innocent guess.
@@ -368,8 +368,8 @@ flat would then drive its cabinets **20 mm into each other** — a modelling err
 plausible in a render. So the arc is solved on the outline of the tilted cabinet, and it opens up by a few
 centimetres when a tilt is applied. Three smaller things follow from the same solve:
 
-* The **shape of the front** counts. The corners of an M2122's [bowed front](spec-format.md#front-frame) stand
-  28 mm behind its middle, so the taper only runs over the other 492 mm and the flush angle is 17.90° rather
+* The **shape of the front** counts. The corners of an M2122's [curved front](spec-format.md#front-frame) stand
+  26 mm behind its middle, so the taper only runs over the other 494 mm and the flush angle is 17.83° rather
   than the 16.95° of a plain trapezoid. At the plain angle the built meshes would overlap by 8 mm. A grille
   frame does the same, because it is a full-width slab across the front and leaves `depth − inset`.
 * **A tilted arc that is also turned over is a different arc.** Tilt swings the front-top edge forward,

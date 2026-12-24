@@ -91,14 +91,12 @@ final class ArcTest extends TestCase
 
     public function testABowedFrontTouchesAlongItsSideWalls(): void
     {
-        // The taper starts at the corners, 28 mm behind the middle of the bow: 2·atan(0.0775 / 0.492). The bow's own
+        // The taper starts at the corners, 26 mm behind the middle of the bow: 2·atan(0.0775 / 0.494). The bow's own
         // edges face sideways too, and must not be taken for the flank the cabinets meet on.
-        $device = self::device(grilleInset: null, frontFrame: [
-            'lid_m' => 0.028, 'wall_m' => 0.02, 'bow_m' => 0.028, 'flat_m' => 0.144, 'cheek_m' => 0.168,
-        ]);
+        $device = self::device(grilleInset: null, frontFrame: ['lid_m' => 0.018, 'bow_m' => 0.026]);
         $arc = new Arc(ArcMode::Convex, 3);
 
-        self::assertEqualsWithDelta(17.903390, $arc->splayDegFor($device, 0.0), 1e-6);
+        self::assertEqualsWithDelta(17.832073, $arc->splayDegFor($device, 0.0), 1e-6);
         foreach ([0.0, 0.960] as $z) {
             self::assertEqualsWithDelta(0.0, $this->gapAt($device, $arc->seats($device, 0.0), 'front', 0.0, $z), 1e-9);
             self::assertEqualsWithDelta(0.0, $this->gapAt($device, $arc->seats($device, 0.0), 'back', 0.0, $z), 1e-9);

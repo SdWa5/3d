@@ -16,7 +16,7 @@ use App\Spec\DeviceSpec;
  * * the front — a bowed `geometry.front_frame` has its corners behind its middle, and
  *   `appearance.grille.inset_m` is a **full-width** slab across the very front, so the taper only runs over
  *   what is left of the depth. Ignoring it, a Tecnare's flush arc comes out at 16.95° when the built meshes
- *   need 17.90°, and they overlap by 8 mm;
+ *   need 17.83°, and they overlap by 8 mm;
  * * rotation. Down-tilt swings the front-top edge forward into a full-width prow — ignoring *that*, a
  *   concave cluster at 4.4° of tilt interpenetrates by 20.6 mm. And roll rotates the taper out of the
  *   plan view entirely: on its side, a Tecnare's plan outline is a plain 0.960 × 0.520 rectangle.

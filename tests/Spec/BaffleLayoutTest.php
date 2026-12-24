@@ -261,21 +261,39 @@ final class BaffleLayoutTest extends TestCase
 
     /**
      * The depth of a Tecnare HF horn is measured from the wooden cross it stands on, so a new depth moves its mouth
-     * and never its back. The validator only checks against the LF throat behind both, and passes a horn that runs
-     * through its own bracket arm.
+     * and never its back. Behind it follow the cross's round plate, the driver's rim and its magnet, and the LF throat
+     * lies behind them all. A fin knows no host, so the validator passes a horn that runs through its plate and a
+     * driver that stands in the LF cone.
      */
-    public function testTheTecnaresHfHornsEndRightInFrontOfTheirBracketArms(): void
+    public function testTheTecnaresHfDriversFollowTheirHornsInFrontOfTheLfThroats(): void
     {
         $specs = dirname(__DIR__, 2).'/specs';
         $layout = (new SpecLoader($specs))->load($specs.'/speakers/sdwa5/tecnare-m2122.yaml')->layout;
+        self::assertNotNull($layout);
 
-        foreach (['hf-up' => 'arm-up', 'hf-lo' => 'arm-lo'] as $hornId => $armId) {
-            $horn = $layout?->feature($hornId);
-            $arm = $layout?->feature($armId);
+        foreach (['up', 'lo'] as $half) {
+            $front = [];
+            $back = [];
+            $at = [];
+            foreach (['lf', 'hf', 'plate', 'arm', 'rim', 'magnet'] as $part) {
+                $feature = $layout->feature("{$part}-{$half}");
+                self::assertNotNull($feature, "{$part}-{$half}");
+                $front[$part] = $feature->setbackM ?? 0.0;
+                $back[$part] = $front[$part] + $feature->depthM;
+                $at[$part] = $feature->at;
+            }
 
-            self::assertNotNull($horn);
-            self::assertNotNull($arm);
-            self::assertEqualsWithDelta($arm->setbackM - 0.001, $horn->setbackM + $horn->depthM, 1e-9, $hornId);
+            // A millimetre apart, or one inside the other, so that no two faces share a plane.
+            self::assertEqualsWithDelta(0.001, $front['plate'] - $back['hf'], 1e-9, "hf-{$half} ends at its plate");
+            self::assertGreaterThan($front['plate'], $front['arm'], "arm-{$half} stands inside the plate's thickness");
+            self::assertLessThan($back['plate'], $back['arm'], "arm-{$half} stands inside the plate's thickness");
+            self::assertLessThan($back['plate'], $front['rim'], "rim-{$half} starts at its plate");
+            self::assertLessThan($back['rim'], $front['magnet'], "magnet-{$half} starts at its rim");
+            self::assertLessThan($back['lf'], $back['magnet'], "magnet-{$half} ends in front of the LF throat");
+
+            foreach (['plate', 'arm', 'rim', 'magnet'] as $part) {
+                self::assertSame($at['lf'], $at[$part], "{$part}-{$half} stands on its horn's axis");
+            }
         }
     }
 

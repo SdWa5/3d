@@ -838,10 +838,18 @@ def _fin(name, feature, baffle_y, baffle_z0, material):
     front edge is the axis unless `turn` names the other one, `angle_deg` swings the back towards +x on a yaw
     and +z on a pitch, and the turned plate is shifted back until its foremost corner touches the baffle
     plane, so nothing reaches out of the bounding box. `setback_m` moves it further back from there. `mitre`
-    cuts the front and back edges parallel to the depth axis, so mirrored neighbours share one cut face.
+    cuts the front and back edges parallel to the depth axis, so mirrored neighbours share one cut face. A round
+    fin is a disc that never turns.
     """
+    at_x, at_z = feature["at_m"]
+    at_z += baffle_z0
     width, height = feature["mouth_m"]
     depth = feature["depth_m"]
+    if feature.get("round"):
+        front = baffle_y + (feature.get("setback_m") or 0.0)
+
+        return _shell(name, _disc_rings(width, front, depth, (at_x, at_z)), material)
+
     # A yaw turns the plate about a vertical front edge, a pitch about a horizontal one. Unstated, it is the
     # longer edge, which is what the plan carries for every fin since BaffleFeature::toArray() resolves it.
     vertical = (feature.get("turn") or ("yaw" if height >= width else "pitch")) == "yaw"
@@ -860,8 +868,6 @@ def _fin(name, feature, baffle_y, baffle_z0, material):
             section.append((u * math.cos(angle) + y * math.sin(angle), -u * math.sin(angle) + y * math.cos(angle)))
     front = baffle_y + (feature.get("setback_m") or 0.0) - min(y for _, y in section)
 
-    at_x, at_z = feature["at_m"]
-    at_z += baffle_z0
     verts = []
     for along in (-length / 2, length / 2):
         for lateral, y in section:

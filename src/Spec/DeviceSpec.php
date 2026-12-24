@@ -405,9 +405,8 @@ final class DeviceSpec
      * {@see shellCorners} rather than a different one, which is why contact and footprint can share a
      * definition of the cabinet and disagree only about the frame.
      *
-     * A front frame moves the same corners back to where its bow ends, and the two in front of them stand at
-     * the ends of its straight middle piece. The footprint keeps the plain taper, which its walls leave by at
-     * most a few millimetres.
+     * A front frame moves the same corners back to where its arc ends and puts the middle of the arc in front
+     * of them. The footprint keeps the plain taper, which the walls leave by at most a few millimetres.
      *
      * @return list<array{float, float, float}>
      */
@@ -415,7 +414,7 @@ final class DeviceSpec
     {
         if (null !== $this->frontFrame) {
             $corners = [];
-            foreach ($this->frontFrame->outline($this->dimensions, $this->backWidth) as [$x, $y]) {
+            foreach ($this->frontFrame->outline($this->dimensions, $this->backWidth, FrontFrame::CONTACT_PIECES) as [$x, $y]) {
                 $corners[] = [$x, $y, 0.0];
                 $corners[] = [$x, $y, $this->dimensions->height];
             }

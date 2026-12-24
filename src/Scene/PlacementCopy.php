@@ -136,8 +136,8 @@ final class PlacementCopy
      *
      * Turning the offset is not optional. A group is a rigid body, and nesting one places a rigid body
      * rather than scattering its parts: put a touching pair inside a convex arc of Tecnares and the outer
-     * seats sit at ±17.90°, so the pair's 0.52 m step has to run along the *cabinet's* x. Left unturned it
-     * runs along the world's, and the second cabinet of each pair lands 160 mm behind its own seam.
+     * seats sit at ±17.83°, so the pair's 0.52 m step has to run along the *cabinet's* x. Left unturned it
+     * runs along the world's, and the second cabinet of each pair lands 159 mm behind its own seam.
      */
     public function nestedIn(self $outer): self
     {

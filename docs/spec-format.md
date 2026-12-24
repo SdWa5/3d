@@ -249,10 +249,10 @@ the cabinet's `origin` does.
 | `kind` | every feature | `cone` (a driver), `horn` (a flare), `cell` (an open rectangular recess), `fin` (a thin plate behind the baffle), `grille` (a see-through sheet) or `plug` (a dome in front of a horn's throat). See [Cells and fins](#cells-and-fins) and [Grilles and plugs](#grilles-and-plugs) |
 | `at_m` | unnested features, nested horns with `setback_m` | `[x, z]` centre in the baffle frame. A set-back nested horn may use it to stand off its host's centre |
 | `depth_m` | every feature | how deep it reaches into the cabinet |
-| `mouth_m` | horns, cells, fins, square grilles | `[width, height]` of the opening at the baffle, of a fin's front edge or of a grille |
+| `mouth_m` | horns, cells, rectangular fins, square grilles | `[width, height]` of the opening at the baffle, of a fin's front edge or of a grille |
 | `throat_in` | horns | throat size in inches, as the audio world names it |
 | `driver_in` | horns | puts a driver cone at the throat and bores the chamber through to it, which is what a horn-loaded driver looks like |
-| `diameter_in` | cones, plugs, round grilles | the diameter of a plug or a round grille, or the cone's diameter — usually the baffle cut-out rather than the driver's nominal size, since the frame hides behind the panel |
+| `diameter_in` | cones, plugs, round grilles, round fins | the diameter of a plug, a round grille or a round fin, or the cone's diameter — usually the baffle cut-out rather than the driver's nominal size, since the frame hides behind the panel |
 | `inside` | nested features | nests this feature at the named horn's throat, facing forward, or puts a cone or a grille on a cell's back wall. This is how "the HF horn sits inside the LF horn as a phase plug" stays in the data instead of in two hand-matched sets of coordinates |
 | `profile` | horns | the **mouth's** cross-section: `pyramid` (default) or `elliptical` |
 | `throat_profile` | horns | the **throat's** cross-section, defaulting to the mouth's. `profile: pyramid` with `throat_profile: elliptical` is a horn with straight edges outside and a round throat, which is what a compression-driver horn is — the throat is a round bolt flange. The flare morphs between the two |
@@ -261,8 +261,8 @@ the cabinet's `origin` does.
 | `join.with` | horns | an **earlier** horn this one shares its mouth with. Both must sit on the baffle, be apart on one axis and line up on the other — two horns side by side or stacked |
 | `join.depth_m` | horns | how much of the wall between the two is missing, measured from the baffle inwards. Less than either horn's own `depth_m`, so some of the wall survives |
 | `throat_blend_m` | horns | how far in front of the throat the mouth's shape starts turning into the throat's. Unstated, it blends over the whole depth. A short blend keeps a straight-edged horn's walls flat, which is how the Tecnare's joined LF pair reads as one piece |
-| `angle_deg` | fins, cells | turns a fin's plate about its front edge, or tilts a cell's back wall, default 0 |
-| `turn` | fins, cells | `yaw` (about a vertical line) or `pitch` (about a horizontal one). Unstated, it is the longer front edge |
+| `angle_deg` | rectangular fins, cells | turns a fin's plate about its front edge, or tilts a cell's back wall, default 0 |
+| `turn` | rectangular fins, cells | `yaw` (about a vertical line) or `pitch` (about a horizontal one). Unstated, it is the longer front edge |
 | `mitre` | turned fins | cuts the plate's front and back edges parallel to the depth axis, so mirrored neighbours share one cut face |
 | `setback_m` | fins, grilles, nested horns | how far behind the baffle plane a fin starts, default 0. A grille's is measured from the cabinet's front face. A nested horn's puts its mouth that far behind its host's, instead of ending it at the host's throat |
 | `dome_m` | round grilles | how far the sheet's middle bulges forward of its edge, above 0 and at most 0.03 m. Unstated, the sheet is flat |
@@ -322,9 +322,17 @@ With `mitre: true` a turned plate's front and back edges are cut parallel to the
 to the plate. Two mirrored neighbours then share one cut face, and a zigzag of them has a single point at every
 corner. The Flexy's VVV brace is built that way.
 
-Cells and fins have no throat and no driver, so `throat_in`, `diameter_in`, `driver_in` and `inside` are
-refused on them. On a cabinet with a `mesh_override` nothing is cut, so a cell draws nothing there, while
-a fin is added as usual.
+A fin with `diameter_in` instead of `mouth_m` is a round plate, centred on `at_m` and square to the baffle. Several
+of them behind one another draw a driver that stands free in a horn, such as the Tecnare's HF drivers.
+
+```yaml
+- { id: plate,  kind: fin, at_m: [ 0.0, 0.075 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.191, color: "#1c1c1c" }
+- { id: magnet, kind: fin, at_m: [ 0.0, 0.075 ], diameter_in: 5.0,  depth_m: 0.041, setback_m: 0.213, color: "#1c1c1c" }
+```
+
+Cells and fins have no throat and no driver, so `throat_in`, `driver_in` and `inside` are refused on them, and so is
+`diameter_in` on a cell. A round fin never turns and refuses `angle_deg`, `turn` and `mitre`. On a cabinet with a
+`mesh_override` nothing is cut, so a cell draws nothing there, while a fin is added as usual.
 
 ### Grilles and plugs
 
@@ -541,8 +549,8 @@ which is why the grille frame works the same way everywhere. A front frame is th
 
 ### Front frame
 
-`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. Lid and
-floor bow forward, and the side walls step back to the baffle between them.
+`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. The side walls
+end flush with that baffle, and lid and floor reach past it with a curved front edge.
 
 ```yaml
 geometry:
@@ -550,20 +558,16 @@ geometry:
   dimensions_m: { width: 0.500, height: 0.960, depth: 0.520 }
   back_width_m: 0.345
   front_frame:
-    lid_m: 0.028              # thickness of the lid and of the floor
-    wall_m: 0.020             # thickness of each side wall
-    bow_m: 0.028              # how far the edge of lid and floor falls back from its middle to its corners
-    flat_m: 0.144             # the straight middle piece of that edge
-    cheek_m: 0.168            # how far from the top and the bottom the side walls stay flush with the corners
+    lid_m: 0.018              # thickness of the lid and of the floor
+    bow_m: 0.026              # how far their front edge falls back from its middle to its corners
 audio:
   layout:
-    inset_m: 0.057            # how far the baffle sits behind the middle of the bow
+    inset_m: 0.035            # how far the baffle sits behind the middle of that edge
 ```
 
-All five are required. `depth` runs from the middle of the bow to the back and `width` is the one across the front's
-corners, so the declared box stays the true one. The taper runs from those corners to the back, and that outline is
-what an [arc](scenes.md#arcs--a-group-on-one-placement) closes on. Behind `cheek_m` a side wall steps back at 45°
-until it reaches the baffle.
+Both are required. The edge is an arc through its middle and its two corners. `depth` runs from that middle to the back
+and `width` is the one across the corners, so the declared box stays the true one. The taper runs from the corners to
+the back, and that outline is what an [arc of cabinets](scenes.md#arcs--a-group-on-one-placement) closes on.
 
 ### truss
 
@@ -831,8 +835,7 @@ the origin and licence in [sources.md](sources.md).
   tapers from
 * in `geometry.front_frame`: an unknown key; a value that is not above 0; a shape other than `box` or `trapezoid`;
   a `mesh_override` or a grille inset beside it; a layout `inset_m` that is not between `bow_m` and the depth; a
-  `flat_m` that is not below the width; side walls that leave no opening; and a `cheek_m` whose step starts inside
-  the lid or runs past the middle of the cabinet
+  `bow_m` that is not below half the width; and a `lid_m` that is not below half the height
 * in `mast`: a non-positive value; an origin other than `bottom-center`; fewer than two sections, sections that
   do not strictly decrease, or a sleeve wider than the column; a spigot that does not fit the top stage; a
   `min_height_m` not below the full height or not above the transport length; a hub at or below the sleeve's foot,
@@ -850,7 +853,8 @@ the origin and licence in [sources.md](sources.md).
   `at_m`, naming an unknown feature, naming one that comes later in the list, or naming something that
   is not a horn; a nested feature wider or deeper than the horn hosting it; a feature whose mouth
   reaches past the edge of the baffle or of the front frame's opening; an unknown key on a feature
-* on a cell or fin: `throat_in`, `diameter_in`, `driver_in` or `inside`. On anything but a fin or a cell:
+* on a cell or fin: `throat_in`, `driver_in` or `inside`, and `diameter_in` on a cell. A fin with both `mouth_m` and
+  `diameter_in` or with neither. On anything but a rectangular fin or a cell:
   `angle_deg` or `turn`. A `turn` other than `yaw` or `pitch`, a `mitre` on anything but a turned fin, and a
   tilted cell whose back wall comes out of the front or reaches past the back. `setback_m` on anything but a
   fin, a grille on the baffle or a horn nested in another, a negative one, and a nested horn set back so far

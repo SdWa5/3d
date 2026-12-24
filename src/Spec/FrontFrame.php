@@ -5,37 +5,38 @@ declare(strict_types=1);
 namespace App\Spec;
 
 /**
- * The wood that stands ahead of a baffle set back into the cabinet: lid, floor and two side walls.
+ * The wood that stands ahead of a baffle set back into the cabinet: a lid and a floor with a curved front edge.
  *
- * The Tecnare is the case. Its flat horn insert carries every mouth and sits inside a wooden box that reaches past
- * it. Lid and floor bow forward, with a straight middle piece and two straight ends falling back to the corners. The
- * side walls are flush with those corners near the top and the bottom, and step back to the baffle at 45° between
- * them.
+ * The Tecnare is the case. Its flat horn insert carries every mouth and ends flush with two straight side walls. Lid
+ * and floor reach past both, and their front edge is an arc that stands furthest forward in its middle.
  *
- * **The declared width is the one across the two corners**, which stand `bow_m` behind the middle of the edge, so the
+ * **The declared width is the one across the two corners** of that arc, which stand `bow_m` behind its middle, so the
  * taper runs over `depth − bow`. {@see outline} is that plan view, and both the drawing and the contact solve take it
  * from here ({@see DeviceSpec::contactCorners}), so two cabinets touch where their drawn walls do.
  */
 final class FrontFrame
 {
-    public const KEYS = ['lid_m', 'wall_m', 'bow_m', 'flat_m', 'cheek_m'];
+    public const KEYS = ['lid_m', 'bow_m'];
 
     /** How far the recess's cutter starts ahead of the front, so that none of its faces lies in the front's plane. */
     public const OVERLAP_M = 0.01;
 
+    /** How many straight pieces draw the arc. At 16 a Tecnare's edge stays within 0.11 mm of the true one. */
+    public const DRAWN_PIECES = 16;
+
+    /**
+     * How many pieces the contact solve reads, which are the two corners and the middle. No neighbour reaches the
+     * arc between them, because it only bulges forward.
+     */
+    public const CONTACT_PIECES = 2;
+
     /**
      * @param float $lidM thickness of the lid and of the floor
-     * @param float $wallM thickness of each side wall, square to the wall
      * @param float $bowM how far the edge of lid and floor falls back from its middle to its corners
-     * @param float $flatM length of the straight middle piece of that edge
-     * @param float $cheekM how far from the top and the bottom the side walls stay flush with the corners
      */
     public function __construct(
         public readonly float $lidM,
-        public readonly float $wallM,
         public readonly float $bowM,
-        public readonly float $flatM,
-        public readonly float $cheekM,
     ) {
     }
 
@@ -50,48 +51,49 @@ final class FrontFrame
             throw new InvalidSpecException(sprintf("geometry.front_frame: unknown key '%s' (allowed: %s)", $unknown[0], implode(', ', self::KEYS)));
         }
 
-        return new self(
-            $reader->requireFloat('lid_m'),
-            $reader->requireFloat('wall_m'),
-            $reader->requireFloat('bow_m'),
-            $reader->requireFloat('flat_m'),
-            $reader->requireFloat('cheek_m'),
-        );
+        return new self($reader->requireFloat('lid_m'), $reader->requireFloat('bow_m'));
     }
 
     /**
-     * The cabinet seen from above, counter-clockwise from the left end of the straight middle piece.
+     * The cabinet seen from above, counter-clockwise from the left corner of its front.
+     *
+     * An even number of `$pieces` puts a point on the middle of the arc, which is what keeps the cabinet as deep as
+     * its spec declares.
      *
      * @return list<array{float, float}>
      */
-    public function outline(Dimensions $dimensions, ?float $backWidth): array
+    public function outline(Dimensions $dimensions, ?float $backWidth, int $pieces = self::DRAWN_PIECES): array
     {
         $front = -$dimensions->depth / 2;
         $back = $dimensions->depth / 2;
-        $corner = $front + $this->bowM;
-        $halfFlat = $this->flatM / 2;
         $halfFront = $dimensions->width / 2;
         $halfBack = ($backWidth ?? $dimensions->width) / 2;
+        // The circle through both corners and the middle of the edge. A spec is taken at face value until the validator
+        // has spoken, so a bow of 0 is a straight edge here and no division by zero.
+        $radius = ($halfFront ** 2 + $this->bowM ** 2) / (2 * max($this->bowM, 1e-9));
 
-        return [
-            [-$halfFlat, $front],
-            [$halfFlat, $front],
-            [$halfFront, $corner],
-            [$halfBack, $back],
-            [-$halfBack, $back],
-            [-$halfFront, $corner],
-        ];
+        $points = [];
+        for ($index = 0; $index <= $pieces; ++$index) {
+            $x = $halfFront * (2 * $index / $pieces - 1);
+            $points[] = [$x, $front + $radius - sqrt($radius ** 2 - $x ** 2)];
+        }
+
+        return [...$points, [$halfBack, $back], [-$halfBack, $back]];
     }
 
     /**
-     * The clear width and height in front of the baffle, which every opening has to fit into.
+     * The width and height the baffle shows between lid, floor and the outer faces of the side walls.
      *
      * @return array{float, float}
      */
     public function openingM(Dimensions $dimensions, ?float $backWidth, float $insetM): array
     {
+        $narrowing = $dimensions->width - ($backWidth ?? $dimensions->width);
+        // The validator refuses a bow as deep as the cabinet, and it still has to get here to say so.
+        $run = max($dimensions->depth - $this->bowM, 1e-9);
+
         return [
-            2 * $this->halfOpeningM($dimensions, $backWidth, $insetM),
+            $dimensions->width - $narrowing * ($insetM - $this->bowM) / $run,
             $dimensions->height - 2 * $this->lidM,
         ];
     }
@@ -99,76 +101,30 @@ final class FrontFrame
     /**
      * What the bpy side builds, with every corner worked out so that it derives nothing.
      *
-     * `recess_m` is the space in front of the baffle as two rings of twelve corners, the first ahead of the front and
-     * the second on the baffle. Every face between them is flat, because the walls run straight along the taper and
-     * the step at 45°.
+     * `recess_m` is the box cut out in front of the baffle, as its lowest and its highest corner. It runs across the
+     * whole width, because the side walls end where the baffle stands.
      *
-     * @return array{outline_m: list<array{float, float}>, recess_m: list<list<array{float, float, float}>>}
+     * @return array{outline_m: list<array{float, float}>, recess_m: array{array{float, float, float}, array{float, float, float}}}
      */
     public function planArray(Dimensions $dimensions, ?float $backWidth, float $insetM): array
     {
-        $rings = [];
-        foreach ([-self::OVERLAP_M, $insetM] as $behindFront) {
-            $rings[] = $this->recessRing(
-                $dimensions,
-                $behindFront,
-                $this->halfOpeningM($dimensions, $backWidth, $behindFront),
-            );
-        }
+        $front = -$dimensions->depth / 2;
+        $side = $dimensions->width / 2 + self::OVERLAP_M;
 
-        return ['outline_m' => $this->outline($dimensions, $backWidth), 'recess_m' => $rings];
+        return [
+            'outline_m' => $this->outline($dimensions, $backWidth),
+            'recess_m' => [
+                [-$side, $front - self::OVERLAP_M, $this->lidM],
+                [$side, $front + $insetM, $dimensions->height - $this->lidM],
+            ],
+        ];
     }
 
     /**
-     * @return array{lid_m: float, wall_m: float, bow_m: float, flat_m: float, cheek_m: float}
+     * @return array{lid_m: float, bow_m: float}
      */
     public function toArray(): array
     {
-        return [
-            'lid_m' => $this->lidM,
-            'wall_m' => $this->wallM,
-            'bow_m' => $this->bowM,
-            'flat_m' => $this->flatM,
-            'cheek_m' => $this->cheekM,
-        ];
-    }
-
-    /** Half the clear width between the side walls, `$behindFront` metres behind the front. */
-    private function halfOpeningM(Dimensions $dimensions, ?float $backWidth, float $behindFront): float
-    {
-        // A bow as deep as the cabinet is refused by the validator, which still has to get here to say so.
-        $run = max($dimensions->depth - $this->bowM, 1e-9);
-        $taper = ($dimensions->width - ($backWidth ?? $dimensions->width)) / 2 / $run;
-
-        return $dimensions->width / 2 - ($behindFront - $this->bowM) * $taper - $this->wallM * hypot(1.0, $taper);
-    }
-
-    /**
-     * The cross-section of the recess at one depth: the opening, and the wide part where the side walls step back.
-     *
-     * @return list<array{float, float, float}>
-     */
-    private function recessRing(Dimensions $dimensions, float $behindFront, float $inner): array
-    {
-        $y = -$dimensions->depth / 2 + $behindFront;
-        $outer = $dimensions->width / 2 + self::OVERLAP_M;
-        $height = $dimensions->height;
-        $lid = $this->lidM;
-        $step = $this->cheekM + $behindFront - $this->bowM;
-
-        return [
-            [-$inner, $y, $lid],
-            [$inner, $y, $lid],
-            [$inner, $y, $step],
-            [$outer, $y, $step],
-            [$outer, $y, $height - $step],
-            [$inner, $y, $height - $step],
-            [$inner, $y, $height - $lid],
-            [-$inner, $y, $height - $lid],
-            [-$inner, $y, $height - $step],
-            [-$outer, $y, $height - $step],
-            [-$outer, $y, $step],
-            [-$inner, $y, $step],
-        ];
+        return ['lid_m' => $this->lidM, 'bow_m' => $this->bowM];
     }
 }

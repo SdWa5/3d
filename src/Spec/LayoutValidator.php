@@ -89,7 +89,7 @@ final class LayoutValidator
 
             $opening = $feature->openingM();
             if (null === $opening) {
-                $messages[] = "{$label}: needs mouth_m, or diameter_in on a cone, a plug or a round grille";
+                $messages[] = "{$label}: needs mouth_m, or diameter_in on a cone, a plug, a round grille or a round fin";
             } else {
                 foreach (['width' => $opening[0], 'height' => $opening[1]] as $axis => $value) {
                     if ($value <= 0) {
@@ -202,7 +202,8 @@ final class LayoutValidator
      *
      * Both are placed with `at_m` and have no throat or driver, so every horn and cone field on them is a
      * spec that means something the builder would not draw. A fin turned or set back past the cabinet's
-     * back would leave the bounding box, and a "fin" with no thin edge is a block nobody meant.
+     * back would leave the bounding box, and a "fin" with no thin edge is a block nobody meant. A round fin
+     * always stands square to the baffle, because the builder turns a plate about a straight front edge.
      *
      * @return list<string>
      */
@@ -240,16 +241,19 @@ final class LayoutValidator
             return $messages;
         }
 
-        $fields = ['throat_in' => $feature->throatIn, 'diameter_in' => $feature->diameterIn, 'driver_in' => $feature->driverIn, 'inside' => $feature->inside];
+        $fields = ['throat_in' => $feature->throatIn, 'driver_in' => $feature->driverIn, 'inside' => $feature->inside];
+        if ($feature->isCell()) {
+            $fields['diameter_in'] = $feature->diameterIn;
+        }
         foreach ($fields as $field => $value) {
             if (null !== $value) {
                 $messages[] = "{$label}: {$field} has no meaning on a {$feature->kind}";
             }
         }
-        if (null === $feature->mouth) {
-            $messages[] = "{$label}: a {$feature->kind} needs mouth_m";
-        }
         if ($feature->isCell()) {
+            if (null === $feature->mouth) {
+                $messages[] = "{$label}: a cell needs mouth_m";
+            }
             if (BaffleFeature::LINEAR !== $feature->flare) {
                 if (!in_array($feature->flare, BaffleFeature::FLARES, true)) {
                     $messages[] = sprintf("%s: unknown flare '%s' (allowed: %s)", $label, $feature->flare, implode(', ', BaffleFeature::FLARES));
@@ -260,11 +264,18 @@ final class LayoutValidator
 
             return [...$messages, ...$this->validateCellTilt($feature, $label, $cabinetDepth)];
         }
-        if (null === $feature->mouth) {
-            return $messages;
+        if ((null === $feature->mouth) === (null === $feature->diameterIn)) {
+            return [...$messages, "{$label}: a fin needs either mouth_m for a rectangle or diameter_in for a circle"];
+        }
+        if (null !== $feature->diameterIn) {
+            foreach (['angle_deg' => $feature->angleDeg, 'turn' => $feature->turn] as $field => $value) {
+                if (null !== $value) {
+                    $messages[] = "{$label}: {$field} has no meaning on a round fin, which stands square to the baffle";
+                }
+            }
         }
 
-        $thinnest = min($feature->mouth[0], $feature->mouth[1], $feature->depthM);
+        $thinnest = min([...$feature->openingM() ?? [], $feature->depthM]);
         if ($thinnest > BaffleFeature::FIN_MAX_THICKNESS_M) {
             $messages[] = sprintf(
                 '%s: a fin is a plate, so one of its edges must be at most %s m, and the thinnest is %s m',

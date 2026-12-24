@@ -133,6 +133,23 @@ final class BaffleFeatureKindsTest extends TestCase
         self::assertEqualsWithDelta(0.3 + 0.1 * sin(M_PI / 4), $footprint['x'][1], 1e-9);
     }
 
+    public function testARoundFinTakesItsDiameterAsItsOpeningAndSaysItIsRound(): void
+    {
+        $spec = self::spec(self::validFeatures());
+        $disc = self::feature($spec, 'disc');
+
+        self::assertEqualsWithDelta([0.127, 0.127], $disc->toArray()['mouth_m'], 1e-9);
+        self::assertTrue($disc->toArray()['round']);
+        self::assertSame(0.12, $disc->toArray()['setback_m']);
+        $footprint = $disc->finFootprint();
+        self::assertNotNull($footprint);
+        self::assertEqualsWithDelta([-0.15 - 0.0635, -0.15 + 0.0635], $footprint['x'], 1e-9);
+        self::assertEqualsWithDelta([0.12 - 0.0635, 0.12 + 0.0635], $footprint['z'], 1e-9);
+        self::assertEqualsWithDelta(0.16, $footprint['reach'], 1e-9);
+
+        self::assertFalse(self::feature($spec, 'zig')->toArray()['round'], 'a plate with a mouth is not');
+    }
+
     public function testCastorsCarryTheirProtrusionIntoThePlanAndTheMetadata(): void
     {
         $spec = self::spec(self::validFeatures(), ['castors' => ['face' => 'back', 'diameter_m' => 0.1, 'color' => '#1f4fa8', 'locking' => 2]]);
@@ -263,6 +280,42 @@ final class BaffleFeatureKindsTest extends TestCase
             [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.02, 0.3], 'depth_m' => 0.1, 'mitre' => true]],
             'mitre needs a turned plate',
         ];
+        yield 'a fin both round and rectangular' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.02, 0.3], 'diameter_in' => 5, 'depth_m' => 0.01]],
+            'a fin needs either mouth_m for a rectangle or diameter_in for a circle',
+        ];
+        yield 'a fin with no size' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'depth_m' => 0.01]],
+            'a fin needs either mouth_m for a rectangle or diameter_in for a circle',
+        ];
+        yield 'a round fin turned' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.01, 'angle_deg' => 10]],
+            'angle_deg has no meaning on a round fin',
+        ];
+        yield 'a round fin with an axis to turn about' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.01, 'turn' => 'yaw']],
+            'turn has no meaning on a round fin',
+        ];
+        yield 'a round fin with a mitre' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.01, 'mitre' => true]],
+            'mitre needs a turned plate',
+        ];
+        yield 'a round fin as deep as a block' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.06]],
+            'a fin is a plate',
+        ];
+        yield 'a round fin set back past the back of the cabinet' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.04, 'setback_m' => 0.42]],
+            'past the cabinet',
+        ];
+        yield 'a round fin past the side of the baffle' => [
+            [$cell, ['id' => 'f', 'kind' => 'fin', 'at_m' => [0.35, 0.0], 'diameter_in' => 5, 'depth_m' => 0.01]],
+            'reaches past the baffle on x',
+        ];
+        yield 'a round cell' => [
+            [['id' => 'slot', 'kind' => 'cell', 'at_m' => [0.0, 0.0], 'diameter_in' => 5, 'depth_m' => 0.2]],
+            'diameter_in has no meaning on a cell',
+        ];
         yield 'an unknown turn' => [
             [[...$cell, 'angle_deg' => 10, 'turn' => 'roll']],
             "turn 'roll' must be one of",
@@ -318,6 +371,7 @@ final class BaffleFeatureKindsTest extends TestCase
                 'setback_m' => 0.001, 'color' => '#2b2b2b'],
             ['id' => 'zig', 'kind' => 'fin', 'at_m' => [0.3, -0.1], 'mouth_m' => [0.01, 0.2], 'depth_m' => 0.1, 'angle_deg' => 45,
                 'mitre' => true],
+            ['id' => 'disc', 'kind' => 'fin', 'at_m' => [-0.15, 0.12], 'diameter_in' => 5, 'depth_m' => 0.04, 'setback_m' => 0.12],
         ];
     }
 
