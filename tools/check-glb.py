@@ -2,6 +2,7 @@
 """Check that an exported .glb is internally consistent.
 
     python3 tools/check-glb.py build/glb/*.glb
+    python3 tools/check-glb.py --against /tmp/glb-before build/glb/*.glb
 
 Every model carries its declared dimensions in the glTF `extras`, so the file can be checked
 against itself: the geometry's bounding box must equal `dimensions_m`, and the cabinet must sit on
@@ -10,13 +11,18 @@ reach the `base_spread_m` it declares. That is the promise the whole library res
 from different specs only stack and snap together if it holds — and a builder bug would
 otherwise be invisible until somebody noticed a stack looking wrong.
 
+With `--against` it also names the parts that differ from the models of the same name in another folder, such as a
+copy of `build/glb/` from before a change. An unchanged part is exported bit for bit as before.
+
 Plain Python, no bpy: runnable without Blender, on the host or in the container.
 """
 
+import argparse
 import glob
 import json
 import struct
 import sys
+from pathlib import Path
 
 TOLERANCE_M = 1e-4
 
@@ -155,24 +161,80 @@ def check(path):
     return problems
 
 
+def parts_of(path):
+    """Everything that is drawn of each mesh node, by the node's name: its place, corners, triangles and material."""
+    gltf = load_gltf_json(path)
+    data = Path(path).read_bytes()
+    # Twelve bytes of file header, then each chunk behind eight bytes of its own.
+    binary = data[20 + struct.unpack_from("<I", data, 12)[0] + 8:]
+
+    parts = {}
+    for node in gltf["nodes"]:
+        if "mesh" not in node:
+            continue
+        drawn = [node.get("translation")]
+        for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+            for index in [*primitive["attributes"].values(), primitive["indices"]]:
+                view = gltf["bufferViews"][gltf["accessors"][index]["bufferView"]]
+                start = view.get("byteOffset", 0)
+                drawn.append(binary[start:start + view["byteLength"]])
+            drawn.append(gltf["materials"][primitive["material"]])
+        parts[node["name"]] = drawn
+
+    return parts
+
+
+def differences(path, folder):
+    """The parts that set a model apart from the one of the same name in `folder`."""
+    older = folder / Path(path).name
+    if not older.is_file():
+        return ["new"]
+
+    before, after = parts_of(older), parts_of(path)
+    found = []
+    for name in sorted(before.keys() | after.keys()):
+        # Every part but the cabinet itself is named `<device>-<part>`.
+        part = name.removeprefix(older.stem + "-")
+        if name not in before:
+            found.append(part + " new")
+        elif name not in after:
+            found.append(part + " gone")
+        elif before[name] != after[name]:
+            found.append(part + " changed")
+
+    return found
+
+
 def main(argv):
+    parser = argparse.ArgumentParser(description="Check exported models against their own metadata.")
+    parser.add_argument("glb", nargs="+", help="a model, or a quoted pattern")
+    parser.add_argument("--against", type=Path, metavar="FOLDER", help="name what differs from the models in FOLDER")
+    args = parser.parse_args(argv)
+    if args.against and not args.against.is_dir():
+        parser.error("no such folder: %s" % args.against)
+
     paths = []
-    for pattern in argv:
+    for pattern in args.glb:
         paths.extend(sorted(glob.glob(pattern)) or [pattern])
-    if not paths:
-        print("usage: check-glb.py <glb> [<glb> ...]")
-        return 2
 
     failed = 0
+    different = []
     for path in paths:
         try:
             if check(path):
                 failed += 1
+            found = differences(path, args.against) if args.against else []
+            if found:
+                different.append("%s: %s" % (Path(path).name, ", ".join(found)))
         except (OSError, ValueError) as error:
             print("%s — FAIL: %s" % (path, error))
             failed += 1
 
     print("\n%d file(s) checked, %d failed" % (len(paths), failed))
+    if args.against:
+        print("%d file(s) differ from %s" % (len(different), args.against))
+        for line in different:
+            print("    " + line)
 
     return 1 if failed else 0
 

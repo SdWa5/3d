@@ -317,7 +317,7 @@ Org-level documentation lives in the association's [`docs`](https://github.com/S
 ## Development
 
 ```bash
-python3 -B -m unittest discover -s .github/tests -v  # CI installer regression tests
+python3 -B -m unittest discover -s .github/tests -v  # CI installer, print export and model check
 python3 -B -m unittest discover -s tools/flexy-plan -v  # Flexy parts data and cut list
 ddev exec composer test                          # PHPUnit
 ddev exec composer static                        # PHPStan level 5 + Symfony coding standards
@@ -327,6 +327,7 @@ ddev exec bin/console specs:validate             # same check CI runs
 ddev exec bin/console models:build                # every model, with front photographs where their file exists
 ddev exec bin/console scene:build --dry-run      # scenes compile, no Blender needed — not a CI step, see below
 python3 tools/check-glb.py 'build/glb/*.glb' 'standalone/*/*.glb' 'published/*/*.glb'   # exported models match their own metadata
+python3 tools/check-glb.py --against <older copy of build/glb> 'build/glb/*.glb'   # which parts of which models a change altered
 gitleaks dir . --redact --config .gitleaks.toml   # no secret in the working tree
 gitleaks git . --redact --config .gitleaks.toml   # nor anywhere in the history
 ```

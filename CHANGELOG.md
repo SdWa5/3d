@@ -64,8 +64,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `eighteensound-2way-15`: two green port tubes that bend by 45° towards the middle, the rounded flange, the screws and the
   throat mesh of the XT1464 horn, and the woofer's frame with its screws.
 - `docs/sources.md`: what the horn, the woofer and the ports of the 2-way are drawn from.
-- TODO: SPEC-5 adds the diameter of the port tubes. SPEC-24, a dust cap of its own for each cone, and TOOL-35,
-  `mesh_override.paint` without a user (proposals).
+- `tools/check-glb.py --against <folder>`: names the parts of the models that differ from an older build.
+- TODO: SPEC-5 adds the diameter of the port tubes. SPEC-24, a dust cap of its own for each cone, TOOL-35,
+  `mesh_override.paint` without a user, and TOOL-36, a solid print at every scale in one command (proposals).
 
 ### Changed
 
