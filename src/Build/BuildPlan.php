@@ -44,7 +44,7 @@ final class BuildPlan
             // `transport_m`, for which the bpy side builds a second collection `<id>@packed` that a pack instances;
             // 10 added `front_frame`, which bows the shell's front and sets the baffle back behind it, and the round
             // `fin`, which is drawn as a disc; 11 made the recess of a `front_frame` two rings of corners instead of a
-            // box, because side walls that reach past the baffle step back between them.
+            // box, because its side walls reach past the baffle.
             'plan_version' => 11,
             'id' => $spec->id,
             'name' => $spec->name,

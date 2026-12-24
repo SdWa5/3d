@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Spec;
 
 /**
- * The wood that stands ahead of a baffle set back into the cabinet: a lid and a floor, and side walls that may reach
- * past the baffle with them.
+ * The wood that stands ahead of a baffle set back into the cabinet: a lid and a floor with a front edge that bows
+ * forward, and two side walls that end between that edge and the baffle.
  *
- * The Tecnare and our self-built top are the two cases. Both carry every mouth in a flat horn insert. On the Tecnare
- * that insert ends flush with two straight side walls, and lid and floor reach past both with a front edge that is an
- * arc. On the self-built one the edge is three straight pieces, `flat_m` being the middle one, and the side walls are
- * flush with its corners near the lid and the floor and step back to the baffle at 45° between them.
+ * The Tecnare and our self-built top are the two cases. Both carry every mouth in a flat horn insert. The Tecnare's lid
+ * and floor end in an arc, and its side walls in one straight edge from the floor to the lid, `wall_inset_m` behind the
+ * middle of that arc. On the self-built one the edge is three straight pieces, `flat_m` being the middle one, and the
+ * side walls are flush with its corners near the lid and the floor and step back to the baffle at 45° between them.
  *
  * **The declared width is the one across the two corners** of that edge, which stand `bow_m` behind its middle, so the
  * taper runs over `depth − bow`. {@see outline} is that plan view, and both the drawing and the contact solve take it
@@ -19,7 +19,7 @@ namespace App\Spec;
  */
 final class FrontFrame
 {
-    public const KEYS = ['lid_m', 'bow_m', 'flat_m', 'wall_m', 'cheek_m'];
+    public const KEYS = ['lid_m', 'bow_m', 'flat_m', 'wall_m', 'wall_inset_m', 'cheek_m'];
 
     /** How far the recess's cutter starts ahead of the front, so that none of its faces lies in the front's plane. */
     public const OVERLAP_M = 0.01;
@@ -36,16 +36,19 @@ final class FrontFrame
     /**
      * @param float $lidM thickness of the lid and of the floor
      * @param float $bowM how far the edge of lid and floor falls back from its middle to its corners
+     * @param float $wallM thickness of each side wall, square to the wall
      * @param float|null $flatM length of the straight middle piece of that edge, or null when the edge is an arc
-     * @param float|null $wallM thickness of each side wall, square to the wall, or null when they end at the baffle
-     * @param float|null $cheekM how far from the top and the bottom those walls stay flush with the corners; stated
-     *                           together with `$wallM` or not at all
+     * @param float|null $wallInsetM how far the walls' straight front edges stand behind the middle of that edge, or
+     *                               null for walls that step back
+     * @param float|null $cheekM how far from the top and the bottom walls that step back stay flush with the corners,
+     *                           or null for straight ones
      */
     public function __construct(
         public readonly float $lidM,
         public readonly float $bowM,
+        public readonly float $wallM,
         public readonly ?float $flatM = null,
-        public readonly ?float $wallM = null,
+        public readonly ?float $wallInsetM = null,
         public readonly ?float $cheekM = null,
     ) {
     }
@@ -64,8 +67,9 @@ final class FrontFrame
         return new self(
             $reader->requireFloat('lid_m'),
             $reader->requireFloat('bow_m'),
+            $reader->requireFloat('wall_m'),
             $reader->optionalFloat('flat_m'),
-            $reader->optionalFloat('wall_m'),
+            $reader->optionalFloat('wall_inset_m'),
             $reader->optionalFloat('cheek_m'),
         );
     }
@@ -89,8 +93,6 @@ final class FrontFrame
     /**
      * The width and height the baffle shows between lid, floor and side walls, which every opening has to fit into.
      *
-     * Walls that end at the baffle leave it their full width, up to their outer faces.
-     *
      * @return array{float, float}
      */
     public function openingM(Dimensions $dimensions, ?float $backWidth, float $insetM): array
@@ -104,9 +106,8 @@ final class FrontFrame
     /**
      * What the bpy side builds, with every corner worked out so that it derives nothing.
      *
-     * `recess_m` is the space in front of the baffle as two rings of corners, the first ahead of the front and the
-     * second on the baffle. Every face between them is flat, because the walls run straight along the taper and the
-     * step at 45°.
+     * `recess_m` is the space in front of the baffle as two rings of corners, each of which faces its partner in the
+     * other ring. Every face between them is flat, because the walls run straight along the taper and the step at 45°.
      *
      * @return array{outline_m: list<array{float, float}>, recess_m: list<list<array{float, float, float}>>}
      */
@@ -114,10 +115,12 @@ final class FrontFrame
     {
         return [
             'outline_m' => $this->outline($dimensions, $backWidth),
-            'recess_m' => array_map(
-                fn (float $behindFront): array => $this->recessRing($dimensions, $backWidth, $behindFront),
-                [-self::OVERLAP_M, $insetM],
-            ),
+            'recess_m' => null === $this->cheekM
+                ? $this->recessBetweenStraightWalls($dimensions, $backWidth, $insetM)
+                : array_map(
+                    fn (float $behindFront): array => $this->steppedRing($dimensions, $backWidth, $this->cheekM, $behindFront),
+                    [-self::OVERLAP_M, $insetM],
+                ),
         ];
     }
 
@@ -133,6 +136,7 @@ final class FrontFrame
             'bow_m' => $this->bowM,
             'flat_m' => $this->flatM,
             'wall_m' => $this->wallM,
+            'wall_inset_m' => $this->wallInsetM,
             'cheek_m' => $this->cheekM,
         ], static fn (?float $value): bool => null !== $value);
     }
@@ -175,44 +179,70 @@ final class FrontFrame
 
         return $dimensions->width / 2
             - ($behindFront - $this->bowM) * $taper
-            - ($this->wallM ?? 0.0) * hypot(1.0, $taper);
+            - $this->wallM * hypot(1.0, $taper);
     }
 
     /**
-     * The cross-section of the recess at one depth.
+     * The recess between side walls with a straight front edge: one outline seen from above, on the floor and under the
+     * lid.
      *
-     * Between walls that end at the baffle it is a rectangle across the whole cabinet. Walls that reach past it leave
-     * the clear width between them near lid and floor, and the whole width where they step back.
+     * It crosses the whole cabinet ahead of those edges and fills the clear width between the walls behind them.
+     *
+     * @return list<list<array{float, float, float}>>
+     */
+    private function recessBetweenStraightWalls(Dimensions $dimensions, ?float $backWidth, float $insetM): array
+    {
+        $outer = $dimensions->width / 2 + self::OVERLAP_M;
+        // Without a stated edge the walls end with the corners. The validator refuses that spec, as it does a bow of 0.
+        $edge = $this->wallInsetM ?? $this->bowM;
+
+        $right = [
+            [$outer, -self::OVERLAP_M],
+            [$outer, $edge],
+            [$this->halfOpeningM($dimensions, $backWidth, $edge), $edge],
+            [$this->halfOpeningM($dimensions, $backWidth, $insetM), $insetM],
+        ];
+        $left = array_map(static fn (array $corner): array => [-$corner[0], $corner[1]], array_reverse($right));
+        $front = -$dimensions->depth / 2;
+
+        return array_map(
+            static fn (float $z): array => array_map(
+                static fn (array $corner): array => [$corner[0], $front + $corner[1], $z],
+                [...$right, ...$left],
+            ),
+            [$this->lidM, $dimensions->height - $this->lidM],
+        );
+    }
+
+    /**
+     * The cross-section of the recess at one depth, between side walls that step back.
+     *
+     * It leaves the clear width between the walls near lid and floor, and the whole width where they step back.
      *
      * @return list<array{float, float, float}>
      */
-    private function recessRing(Dimensions $dimensions, ?float $backWidth, float $behindFront): array
+    private function steppedRing(Dimensions $dimensions, ?float $backWidth, float $cheekM, float $behindFront): array
     {
         $outer = $dimensions->width / 2 + self::OVERLAP_M;
+        $inner = $this->halfOpeningM($dimensions, $backWidth, $behindFront);
         $low = $this->lidM;
-        $high = $dimensions->height - $this->lidM;
-
-        if (null === $this->wallM || null === $this->cheekM) {
-            $corners = [[-$outer, $low], [$outer, $low], [$outer, $high], [-$outer, $high]];
-        } else {
-            $inner = $this->halfOpeningM($dimensions, $backWidth, $behindFront);
-            $lowStep = $this->cheekM + $behindFront - $this->bowM;
-            $highStep = $dimensions->height - $lowStep;
-            $corners = [
-                [-$inner, $low],
-                [$inner, $low],
-                [$inner, $lowStep],
-                [$outer, $lowStep],
-                [$outer, $highStep],
-                [$inner, $highStep],
-                [$inner, $high],
-                [-$inner, $high],
-                [-$inner, $highStep],
-                [-$outer, $highStep],
-                [-$outer, $lowStep],
-                [-$inner, $lowStep],
-            ];
-        }
+        $lowStep = $cheekM + $behindFront - $this->bowM;
+        $high = $dimensions->height - $low;
+        $highStep = $dimensions->height - $lowStep;
+        $corners = [
+            [-$inner, $low],
+            [$inner, $low],
+            [$inner, $lowStep],
+            [$outer, $lowStep],
+            [$outer, $highStep],
+            [$inner, $highStep],
+            [$inner, $high],
+            [-$inner, $high],
+            [-$inner, $highStep],
+            [-$outer, $highStep],
+            [-$outer, $lowStep],
+            [-$inner, $lowStep],
+        ];
 
         $y = -$dimensions->depth / 2 + $behindFront;
 

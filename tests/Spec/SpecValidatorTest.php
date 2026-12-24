@@ -14,8 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 final class SpecValidatorTest extends TestCase
 {
-    /** What {@see framed()} adds for an edge of straight pieces and side walls that reach past the baffle. */
-    private const SIDE_WALLS = ['flat_m' => 0.2, 'wall_m' => 0.02, 'cheek_m' => 0.12];
+    /** What makes {@see framed()} a front of straight pieces whose side walls step back. */
+    private const STEPPED = ['flat_m' => 0.2, 'wall_inset_m' => null, 'cheek_m' => 0.12];
 
     private SpecValidator $validator;
 
@@ -69,7 +69,7 @@ final class SpecValidatorTest extends TestCase
     public function testABaffleSetBackBehindAFrontFrameIsValid(): void
     {
         self::assertSame([], $this->validate(SpecFactory::spec(self::framed())));
-        self::assertSame([], $this->validate(SpecFactory::spec(self::framed(self::SIDE_WALLS))));
+        self::assertSame([], $this->validate(SpecFactory::spec(self::framed(self::STEPPED))));
     }
 
     /**
@@ -122,28 +122,41 @@ final class SpecValidatorTest extends TestCase
             'geometry.front_frame.flat_m (0.8) must stay below the width (0.8)',
         ];
         yield 'front frame whose side walls end nowhere' => [
-            self::framed(['wall_m' => 0.02]),
-            'geometry.front_frame needs wall_m and cheek_m together',
+            self::framed(['wall_inset_m' => null]),
+            'geometry.front_frame needs either wall_inset_m, for side walls with a straight front edge, or cheek_m',
+        ];
+        yield 'front frame whose side walls are straight and step back' => [
+            self::framed(['cheek_m' => 0.12]),
+            'geometry.front_frame needs either wall_inset_m, for side walls with a straight front edge, or cheek_m',
+        ];
+        yield 'front frame whose side walls stand ahead of its corners' => [
+            self::framed(['wall_inset_m' => 0.01]),
+            'geometry.front_frame.wall_inset_m (0.01) must lie between its bow_m (0.02) and audio.layout.inset_m (0.05)',
+        ];
+        yield 'front frame whose side walls end on the baffle' => [
+            self::framed(['wall_inset_m' => 0.05]),
+            'geometry.front_frame.wall_inset_m (0.05) must lie between its bow_m (0.02) and audio.layout.inset_m (0.05)',
         ];
         yield 'front frame whose side walls meet' => [
-            self::framed([...self::SIDE_WALLS, 'wall_m' => 0.4]),
+            self::framed(['wall_m' => 0.4]),
             'geometry.front_frame.wall_m (0.4) leaves no opening between the side walls',
         ];
         yield 'front frame that steps back inside its own lid' => [
-            self::framed([...self::SIDE_WALLS, 'cheek_m' => 0.05]),
+            self::framed([...self::STEPPED, 'cheek_m' => 0.05]),
             'geometry.front_frame.cheek_m (0.05) must lie between 0.05 and 0.27',
         ];
         yield 'front frame whose steps meet in the middle' => [
-            self::framed([...self::SIDE_WALLS, 'cheek_m' => 0.27]),
+            self::framed([...self::STEPPED, 'cheek_m' => 0.27]),
             'geometry.front_frame.cheek_m (0.27) must lie between 0.05 and 0.27',
         ];
         yield 'mouth wider than the side walls of a front frame leave open' => [
-            array_replace_recursive(self::framed(self::SIDE_WALLS), ['audio' => ['layout' => ['features' => [['mouth_m' => [0.77, 0.3]]]]]]),
+            array_replace_recursive(self::framed(), ['audio' => ['layout' => ['features' => [['mouth_m' => [0.77, 0.3]]]]]]),
             "'lf': reaches past the baffle on x",
         ];
-        yield 'mouth wider than a front frame leaves open' => [
+        // Between the walls of the plain box this mouth would still fit, with 5 mm to spare.
+        yield 'mouth wider than a tapered front frame leaves open' => [
             array_replace_recursive(self::framed(), ['geometry' => ['shape' => 'trapezoid', 'back_width_m' => 0.6],
-                'audio' => ['layout' => ['features' => [['mouth_m' => [0.79, 0.3]]]]]]),
+                'audio' => ['layout' => ['features' => [['mouth_m' => [0.755, 0.3]]]]]]),
             "'lf': reaches past the baffle on x",
         ];
         yield 'mouth taller than a front frame leaves open' => [
@@ -785,14 +798,14 @@ final class SpecValidatorTest extends TestCase
      * The factory's 0.8 x 0.6 x 0.45 box with its baffle 50 mm behind a valid front frame, for cases that break one
      * thing.
      *
-     * @param array<string, float> $frame
+     * @param array<string, float|null> $frame
      *
      * @return array<string, array<string, mixed>>
      */
     private static function framed(array $frame = []): array
     {
         return [
-            'geometry' => ['front_frame' => ['lid_m' => 0.02, 'bow_m' => 0.02, ...$frame]],
+            'geometry' => ['front_frame' => ['lid_m' => 0.02, 'bow_m' => 0.02, 'wall_m' => 0.02, 'wall_inset_m' => 0.03, ...$frame]],
             'appearance' => ['grille' => null],
             'audio' => ['layout' => [...self::layout([
                 ['id' => 'lf', 'kind' => 'horn', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.5, 0.3], 'throat_in' => 8.0, 'depth_m' => 0.2],

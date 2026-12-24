@@ -354,19 +354,20 @@ def _subtract(body, cutter, name):
 def cut_front_recess(plan, body, front_y):
     """Cut the space in front of a recessed baffle out of the shell. Returns the y the baffle stands at.
 
-    What stays ahead of it is the wood of `geometry.front_frame`. The plan carries the recess as two rings of corners,
-    the first ahead of the front and the second on the baffle, so nothing is worked out here. Without a frame nothing
-    is cut and the baffle is the front.
+    What stays ahead of it is the wood of `geometry.front_frame`. The plan carries the recess as two rings of corners
+    that face each other, so nothing is worked out here, and its rearmost corners stand on the baffle. Without a frame
+    nothing is cut and the baffle is the front.
     """
     frame = plan["geometry"].get("front_frame")
     if not frame:
         return front_y
 
-    front, baffle = frame["recess_m"]
-    cutter = _mesh_object("%s-front-recess" % plan["id"], [*front, *baffle], _loft_faces(len(front)), None)
+    first, second = frame["recess_m"]
+    corners = [*first, *second]
+    cutter = _mesh_object("%s-front-recess" % plan["id"], corners, _loft_faces(len(first)), None)
     _subtract(body, cutter, "front-recess")
 
-    return baffle[0][1]
+    return max(corner[1] for corner in corners)
 
 
 def cut_handles(plan, body, front_height):

@@ -569,8 +569,8 @@ which is why the grille frame works the same way everywhere. A front frame is th
 
 ### Front frame
 
-`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. Lid and floor
-reach past that baffle, with a front edge that falls back from its middle to its corners.
+`geometry.front_frame` is the wood that stands ahead of a baffle set back into a `box` or a `trapezoid`. Lid, floor and
+side walls reach past that baffle, and the front edge of lid and floor falls back from its middle to its corners.
 
 ```yaml
 geometry:
@@ -581,25 +581,24 @@ geometry:
     lid_m: 0.018              # thickness of the lid and of the floor
     bow_m: 0.026              # how far their front edge falls back from its middle to its corners
     flat_m: null              # optional: the width of a straight middle piece, on an edge of three straight pieces
-    wall_m: null              # optional, with cheek_m: the thickness of side walls that reach past the baffle
-    cheek_m: null             # optional, with wall_m: how far from the top and the bottom they stay flush
+    wall_m: 0.015             # thickness of each side wall
+    wall_inset_m: 0.036       # how far the side walls' straight front edges stand behind that middle
+    cheek_m: null             # instead of wall_inset_m: how far from the top and the bottom they stay flush
 audio:
   layout:
-    inset_m: 0.035            # how far the baffle sits behind the middle of that edge
+    inset_m: 0.045            # how far the baffle sits behind the middle of that edge
 ```
 
-`lid_m` and `bow_m` are required. `depth` runs from the middle of the edge to the back and `width` is the one across its
-corners, so the declared box stays the true one. The taper runs from the corners to the back, and that outline is what
-an [arc of cabinets](scenes.md#arcs--a-group-on-one-placement) closes on.
+`lid_m`, `bow_m` and `wall_m` are required. `depth` runs from the middle of the edge to the back and `width` is the one
+across its corners, so the declared box stays the true one. The taper runs from the corners to the back, and that
+outline is what an [arc of cabinets](scenes.md#arcs--a-group-on-one-placement) closes on.
 
-The other three keys choose between two kinds of front:
+The other three keys choose between two kinds of front, and a spec states exactly one of the last two:
 
-| | Without the key | With it |
+| | As on the [Tecnare M2122](../specs/speakers/sdwa5/tecnare-m2122.yaml) | As on our [self-built top](../specs/speakers/sdwa5/self-built-top-2x12.yaml) |
 |---|---|---|
-| `flat_m` | The edge is an arc through its middle and its two corners, as on the Tecnare M2122 | The edge is three straight pieces, the middle one this wide |
-| `wall_m`, `cheek_m` | The side walls end flush with the baffle | The side walls stand flush with the corners of lid and floor for `cheek_m` from the top and the bottom, and step back to the baffle at 45° between those |
-
-Our self-built top uses all five, see [its spec](../specs/speakers/sdwa5/self-built-top-2x12.yaml).
+| Edge of lid and floor | Without `flat_m`: an arc through its middle and its two corners | With `flat_m`: three straight pieces, the middle one this wide |
+| Side walls | With `wall_inset_m`: one straight front edge from the floor to the lid, this far behind the middle of that arc | With `cheek_m`: flush with the corners of lid and floor for this far from the top and the bottom, and stepping back to the baffle at 45° between those |
 
 ### truss
 
@@ -868,8 +867,9 @@ the origin and licence in [sources.md](sources.md).
 * in `geometry.front_frame`: an unknown key; a value that is not above 0; a shape other than `box` or `trapezoid`;
   a `mesh_override` or a grille inset beside it; a layout `inset_m` that is not between `bow_m` and the depth; a
   `bow_m` that is not below half the width, on an arc; a `flat_m` that is not below the width; a `lid_m` that is not
-  below half the height; `wall_m` or `cheek_m` without the other; a `wall_m` that leaves no opening; and a `cheek_m`
-  that leaves no room for the step back to the baffle
+  below half the height; both or neither of `wall_inset_m` and `cheek_m`; a `wall_m` that leaves no opening; a
+  `wall_inset_m` that is not between `bow_m` and the layout's `inset_m`; and a `cheek_m` that leaves no room for the
+  step back to the baffle
 * in `stands_in_for`: anything but a speaker, an unknown device, a device that is a stand-in itself, or one that
   differs in owner, category, subtype or outer shape
 * in `mast`: a non-positive value; an origin other than `bottom-center`; fewer than two sections, sections that

@@ -14,13 +14,13 @@ use PHPUnit\Framework\TestCase;
  * The `geometry.front_frame` block: the wood that stands ahead of a baffle set back into the cabinet.
  *
  * The fixtures are our two kinds of top, both 0.5 m across the corners, 0.345 m at the back and 0.52 m deep, and the
- * expected figures are worked out from them by hand. The Tecnare's edge is an arc that falls back 26 mm, with the baffle
- * 35 mm behind its middle. The self-built one's is three straight pieces that fall back 28 mm, with side walls that
- * reach past a baffle 57 mm behind.
+ * expected figures are worked out from them by hand. The Tecnare's edge is an arc that falls back 26 mm, its side walls
+ * end 36 mm behind the middle of that arc and its baffle sits 45 mm behind it. The self-built one's edge is three
+ * straight pieces that fall back 28 mm, with side walls that step back to a baffle 57 mm behind.
  */
 final class FrontFrameTest extends TestCase
 {
-    private const ARC = ['lid_m' => 0.018, 'bow_m' => 0.026];
+    private const ARC = ['lid_m' => 0.018, 'bow_m' => 0.026, 'wall_m' => 0.015, 'wall_inset_m' => 0.036];
 
     private const STEPPED = ['lid_m' => 0.028, 'bow_m' => 0.028, 'flat_m' => 0.144, 'wall_m' => 0.020, 'cheek_m' => 0.168];
 
@@ -32,7 +32,7 @@ final class FrontFrameTest extends TestCase
     public function testAnUnknownKeyIsRefused(): void
     {
         $this->expectException(InvalidSpecException::class);
-        $this->expectExceptionMessage("geometry.front_frame: unknown key 'depth_m' (allowed: lid_m, bow_m, flat_m, wall_m, cheek_m)");
+        $this->expectExceptionMessage("geometry.front_frame: unknown key 'depth_m' (allowed: lid_m, bow_m, flat_m, wall_m, wall_inset_m, cheek_m)");
 
         self::arched(['depth_m' => 0.03]);
     }
@@ -83,20 +83,18 @@ final class FrontFrameTest extends TestCase
         self::assertSame(self::atFloorAndLid(self::plan($spec)['outline_m']), $spec->contactCorners());
     }
 
-    public function testWallsThatEndAtTheBaffleLeaveItTheWholeWidth(): void
+    public function testTheBaffleShowsWhatTheSideWallsLeaveOfTheWidth(): void
     {
-        $spec = self::arched();
+        $arched = self::arched();
 
-        // 9 mm behind the corners each side has come in by 9 · 0.0775 / 0.494 = 1.41 mm.
+        // 19 mm behind the corners each side has come in by 19 · 0.0775 / 0.494 = 2.98 mm, and a 15 mm wall standing
+        // at that taper takes 15.18 mm of the width.
         self::assertEqualsWithDelta(
-            [0.497176, 0.924],
-            $spec->frontFrame?->openingM($spec->dimensions, $spec->backWidth, 0.035),
+            [0.463672, 0.924],
+            $arched->frontFrame?->openingM($arched->dimensions, $arched->backWidth, 0.045),
             1e-6,
         );
-    }
 
-    public function testWallsThatReachPastTheBaffleNarrowIt(): void
-    {
         $spec = self::stepped();
 
         // 29 mm behind the corners each side has come in by 29 · 0.0775 / 0.492 = 4.57 mm, and a 20 mm wall standing
@@ -108,20 +106,27 @@ final class FrontFrameTest extends TestCase
         );
     }
 
-    /** The cutter starts 10 mm ahead of the front and reaches past both sides, because no wall stands in its way. */
-    public function testTheRecessIsAPlainBoxBetweenWallsThatEndAtTheBaffle(): void
+    /**
+     * The same outline on the floor and under the lid. It starts 10 mm ahead of the front, crosses the whole cabinet up
+     * to the walls' edges 36 mm behind it and follows the walls' inner faces from there to the baffle.
+     */
+    public function testStraightWallsEndInOneEdgeFromTheFloorToTheLid(): void
     {
-        $ring = static fn (float $y): array => [
-            [-0.26, $y, 0.018],
-            [0.26, $y, 0.018],
-            [0.26, $y, 0.942],
-            [-0.26, $y, 0.942],
+        $ring = static fn (float $z): array => [
+            [0.26, -0.27, $z],
+            [0.26, -0.224, $z],
+            [0.233248, -0.224, $z],
+            [0.231836, -0.215, $z],
+            [-0.231836, -0.215, $z],
+            [-0.233248, -0.224, $z],
+            [-0.26, -0.224, $z],
+            [-0.26, -0.27, $z],
         ];
 
-        self::assertEqualsWithDelta([$ring(-0.27), $ring(-0.225)], self::plan(self::arched())['recess_m'], 1e-9);
+        self::assertEqualsWithDelta([$ring(0.018), $ring(0.942)], self::plan(self::arched())['recess_m'], 1e-6);
     }
 
-    public function testWallsThatReachPastTheBaffleStepBackToItAtFortyFiveDegrees(): void
+    public function testWallsThatStepBackMeetTheBaffleAtFortyFiveDegrees(): void
     {
         [$ahead, $onBaffle] = self::plan(self::stepped())['recess_m'];
 
@@ -189,7 +194,7 @@ final class FrontFrameTest extends TestCase
      */
     private static function arched(array $frame = []): DeviceSpec
     {
-        return self::spec([...self::ARC, ...$frame], 0.035);
+        return self::spec([...self::ARC, ...$frame], 0.045);
     }
 
     private static function stepped(): DeviceSpec

@@ -112,8 +112,8 @@ final class ShapeValidator
                 $messages[] = "geometry.front_frame.{$key} must be greater than 0, got {$value}";
             }
         }
-        if ((null === $frame->wallM) !== (null === $frame->cheekM)) {
-            $messages[] = 'geometry.front_frame needs wall_m and cheek_m together, or neither where the walls end at the baffle';
+        if ((null === $frame->wallInsetM) === (null === $frame->cheekM)) {
+            $messages[] = 'geometry.front_frame needs either wall_inset_m, for side walls with a straight front edge, or cheek_m, for side walls that step back';
         }
         if ([] !== $messages) {
             return $messages;
@@ -154,20 +154,27 @@ final class ShapeValidator
     }
 
     /**
-     * Side walls that reach past the baffle have to leave an opening between them, and their step back to it has to
-     * fit between the lid and the middle of the cabinet.
+     * The side walls have to leave an opening between them. A straight front edge has to stand between the corners of
+     * lid and floor and the baffle, and a step back to it has to fit between the lid and the middle of the cabinet.
      *
      * @return list<string>
      */
     private function validateSideWalls(DeviceSpec $spec, FrontFrame $frame, float $inset): array
     {
-        if (null === $frame->wallM || null === $frame->cheekM) {
-            return [];
-        }
-
         $messages = [];
         if ($frame->openingM($spec->dimensions, $spec->backWidth, $inset)[0] <= 0.0) {
             $messages[] = "geometry.front_frame.wall_m ({$frame->wallM}) leaves no opening between the side walls";
+        }
+        if (null !== $frame->wallInsetM && ($frame->wallInsetM < $frame->bowM || $frame->wallInsetM >= $inset)) {
+            $messages[] = sprintf(
+                'geometry.front_frame.wall_inset_m (%s) must lie between its bow_m (%s) and audio.layout.inset_m (%s)',
+                $frame->wallInsetM,
+                $frame->bowM,
+                $inset,
+            );
+        }
+        if (null === $frame->cheekM) {
+            return $messages;
         }
 
         // The step runs at 45° from the cutter's start ahead of the front to the baffle.

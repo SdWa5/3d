@@ -93,7 +93,10 @@ final class ArcTest extends TestCase
     {
         // The taper starts at the corners, 26 mm behind the middle of the bow: 2·atan(0.0775 / 0.494). The bow's own
         // edges face sideways too, and must not be taken for the flank the cabinets meet on.
-        $device = self::device(grilleInset: null, frontFrame: ['lid_m' => 0.018, 'bow_m' => 0.026]);
+        $device = self::device(
+            grilleInset: null,
+            frontFrame: ['lid_m' => 0.018, 'bow_m' => 0.026, 'wall_m' => 0.015, 'wall_inset_m' => 0.036],
+        );
         $arc = new Arc(ArcMode::Convex, 3);
 
         self::assertEqualsWithDelta(17.832073, $arc->splayDegFor($device, 0.0), 1e-6);
