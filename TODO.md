@@ -380,9 +380,10 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    `self-built-top-2x12` (68 kg, the Tecnare M2122's). None exists in any source, and Eighteen Sound publishes no
    finished weight for a DIY kit.
 3. **The self-built top.** Its [spec](specs/speakers/sdwa5/self-built-top-2x12.yaml) takes the outer dimensions of the
-   M2122, so tape it. Compare the parts on its crossover board with the design in that spec. The hall takes of
-   2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to 16 kHz, with the same D4400Ti-Nd
-   in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
+   M2122, so tape it. Its panels are what [its page](published/self-built-top-2x12/README.md) lacks for a build plan.
+   Compare the parts on its crossover board with the design in that spec. The hall takes of 2026-12-17/18 put its horn
+   way 1.4 to 7.7 dB below the factory pair from 2.5 to 16 kHz, with the same D4400Ti-Nd in all three (sdwa5-dsp TODO,
+   Tecnare 3: treble deficit).
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.
