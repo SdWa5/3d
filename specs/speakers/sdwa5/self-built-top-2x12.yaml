@@ -78,15 +78,22 @@ audio:
           join: { with: lf-up, depth_m: 0.172 } }
       - { id: hf-lo, kind: horn, inside: lf-lo,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.093,
           profile: pyramid, sides: 4, throat_profile: elliptical }
-      # The wooden cross, and behind it the two HF drivers. The PRV D280Ti-B is 115 mm across and 50 mm deep by its
-      # datasheet. Each part starts and ends a millimetre off its neighbours, so that no two faces share a plane.
+      # The wooden cross, and behind it the two HF drivers, drawn after the datasheet of the PRV D280Ti-B: a bright
+      # zinc plate of 105 mm, the dark grey magnet of 115 mm and a black cover of 90 mm, 50 mm deep together. The
+      # plate is smaller than the wood in front of it, so no pale ring shows from the front as it does on the M2122.
+      #
+      # Each part starts and ends a millimetre off its neighbours, so that no two faces share a plane.
       - { id: plate-up,  kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.169, color: "#1c1c1c" }
       - { id: plate-lo,  kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.169, color: "#1c1c1c" }
       - { id: arm-up,    kind: fin, at_m: [ 0.0,  0.075 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.170, color: "#1c1c1c" }
       - { id: arm-lo,    kind: fin, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.170, color: "#1c1c1c" }
       - { id: arm-v,     kind: fin, at_m: [ 0.0, -0.088 ], mouth_m: [ 0.020, 0.640 ], depth_m: 0.009, setback_m: 0.171, color: "#1c1c1c" }
-      - { id: driver-up, kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.53, depth_m: 0.050, setback_m: 0.182, color: "#1c1c1c" }
-      - { id: driver-lo, kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.53, depth_m: 0.050, setback_m: 0.182, color: "#1c1c1c" }
+      - { id: rim-up,    kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.13, depth_m: 0.006, setback_m: 0.182, color: "#505457" }
+      - { id: rim-lo,    kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.13, depth_m: 0.006, setback_m: 0.182, color: "#505457" }
+      - { id: magnet-up, kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.53, depth_m: 0.016, setback_m: 0.187, color: "#2a2a2c" }
+      - { id: magnet-lo, kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.53, depth_m: 0.016, setback_m: 0.187, color: "#2a2a2c" }
+      - { id: cover-up,  kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 3.53, depth_m: 0.030, setback_m: 0.202, color: "#1c1c1c" }
+      - { id: cover-lo,  kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 3.53, depth_m: 0.030, setback_m: 0.202, color: "#1c1c1c" }
 
 mesh_override: null
 

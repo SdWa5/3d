@@ -41,7 +41,8 @@ appearance:
 physical:
   weight_kg: 68.0
   # TWO UPRIGHT OVALS IN EACH SIDE, one low and one high towards the back, read off the side view in the L2122LT
-  # datasheet to about 3 mm. Their depth is on no drawing, so 15 mm is an estimate.
+  # datasheet to about 3 mm. No photo shows the side of one of ours, so their place still needs a tape. Their depth
+  # is on no drawing, so 15 mm is an estimate.
   handles:
     - { faces: [ left, right ], at_m: [ [ 0.162, 0.219 ], [ 0.162, 0.744 ] ], size_m: [ 0.046, 0.111 ], radius_m: 0.023, depth_m: 0.015 }
 
@@ -132,10 +133,12 @@ audio:
           profile: pyramid, sides: 4, throat_profile: elliptical }
       # THE HF DRIVERS AND THEIR BRACKET, read off the photos of 2026-12-16. Behind each HF horn sits a round wooden
       # plate of about 108 mm on four arms, 20 mm wide and as thick as the plate's 14 mm. The arms run on into the solid
-      # body, and the upright pair is one bar through both horns. Behind the plate sits the factory driver: a pale
-      # metal plate that shows as a ring, and a black magnet, both 122 to 135 mm across. Its depth is on no photo, so
-      # it has the 50 mm of the PRV D280Ti-B that is to replace it. The bracket is black, as the owner stated on
+      # body, and the upright pair is one bar through both horns. The bracket is black, as the owner stated on
       # 2026-10-01, drawn a shade lighter than the body so that it still reads against the dark mouth.
+      #
+      # Behind the round plate sits the factory driver. Its magnet is dark grey and 122 to 135 mm across. In front of
+      # that is a worn metal plate of 90 to 94 % of the magnet's width, which shows as a pale ring around the wood.
+      # The driver's depth is on no photo, so it has the 50 mm of the PRV D280Ti-B that is to replace it.
       #
       # Each part starts and ends a millimetre off its neighbours, so that no two faces share a plane and flicker.
       - { id: plate-up,  kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.181, color: "#1c1c1c" }
@@ -143,10 +146,10 @@ audio:
       - { id: arm-up,    kind: fin, at_m: [ 0.0,  0.075 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.182, color: "#1c1c1c" }
       - { id: arm-lo,    kind: fin, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.182, color: "#1c1c1c" }
       - { id: arm-v,     kind: fin, at_m: [ 0.0, -0.088 ], mouth_m: [ 0.020, 0.640 ], depth_m: 0.009, setback_m: 0.183, color: "#1c1c1c" }
-      - { id: rim-up,    kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.9, depth_m: 0.010, setback_m: 0.194, color: "#a39a93" }
-      - { id: rim-lo,    kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.9, depth_m: 0.010, setback_m: 0.194, color: "#a39a93" }
-      - { id: magnet-up, kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 5.0, depth_m: 0.041, setback_m: 0.203, color: "#1c1c1c" }
-      - { id: magnet-lo, kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 5.0, depth_m: 0.041, setback_m: 0.203, color: "#1c1c1c" }
+      - { id: rim-up,    kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.6, depth_m: 0.010, setback_m: 0.194, color: "#454341" }
+      - { id: rim-lo,    kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.6, depth_m: 0.010, setback_m: 0.194, color: "#454341" }
+      - { id: magnet-up, kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 5.0, depth_m: 0.041, setback_m: 0.203, color: "#2a2a2c" }
+      - { id: magnet-lo, kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 5.0, depth_m: 0.041, setback_m: 0.203, color: "#2a2a2c" }
 
 mesh_override: null
 

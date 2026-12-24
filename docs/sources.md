@@ -746,13 +746,15 @@ right of the self-built top at about 6 mm per pixel.
 | Insert behind the frontmost wood, `inset_m` | 45 (43 to 47) | The photograph with the folding rule, where the LF mouth's lower edge covers the floor up to there. In the photograph of the rig the insert stands 8 to 15 behind the side walls' edges |
 | HF horn's mouth behind the frontmost wood | 150 | The owner's tape on 2026-12-24 |
 | Round plate behind the HF horn | 107 to 109 across, 13 to 14 thick, on four arms about 20 wide | Two photographs of 2026-12-16 along that horn |
-| HF driver behind that plate | 122 to 135 across | The same two |
+| HF driver behind that plate | A dark grey magnet 122 to 135 across, with a worn metal plate in front of it that shows as a pale ring and has 90 to 94 % of the magnet's width | The same two |
 | LF throat | 213 to 223 across, 144 to 160 behind the HF horn's mouth | The same two |
 | Lip of the divider between the LF horns | 229 behind the frontmost wood, level with the cross behind the HF horns. Drawn 20 thick | The owner on 2026-12-24, from memory: almost flush with the cross. Three photographs of 2026-12-16 show the cross ending on the lip. In the photograph of the rig the lip reads 23 to 28 thick on an original and 15 on the self-built top, so its thickness is an estimate |
 
 * The 150 mm start at the frontmost wood. The photograph with the folding rule puts the mouth 138 to 168 mm behind it,
   and 150 mm from the insert would be 195.
-* The HF driver's depth is on no photograph. The 50 mm are the PRV D280Ti-B's, which is 115 mm across.
+* The HF driver's depth is on no photograph. The 50 mm are the PRV D280Ti-B's.
+* The colours of the HF driver are relative. Its plate and its magnet are drawn 4.9 and 2.0 times as bright as the
+  black bracket, because a third photograph of 2026-12-16 shows them about that much brighter than the paint.
 * The mouths of the mid and LF horns are the self-built top's, because no original has been measured there. The
   datasheet's cabinet has two separate LF mouths, so it cannot stand in. The photograph of the rig agrees to about
   10 mm: an original's shared LF mouth reads 426 × 644 mm there, with its lower edge 73 mm above the base.
@@ -776,13 +778,17 @@ the front was read through those cameras.
 
 The mouths are good to about 10 mm.
 
+Its HF drivers are drawn after the PRV D280Ti-B's datasheet, which states 115 mm across and 50 mm deep. The side view
+in it gives a zinc plate of 105 mm in front, 15 mm of magnet and a cover of 90 mm. The zinc is drawn 3.8 times as
+bright as the magnet, as on the datasheet's photograph.
+
 ### The handles of both kinds of top
 
 Every top has two in each side, and the self-built one's are concave squares, as the owner stated on 2026-12-24.
 
 | Device | Recesses | Reading in mm | Source |
 |---|---|---|---|
-| `tecnare-m2122` | Two upright ovals in each side | 46 × 111, with their middles 98 ahead of the back, 219 and 744 above the base | The L2122LT datasheet's side view, to about 3 mm. It gives no depth, so 15 mm is an estimate |
+| `tecnare-m2122` | Two upright ovals in each side | 46 × 111, with their middles 98 ahead of the back, 219 and 744 above the base | The L2122LT datasheet's side view, to about 3 mm. [Tecnare's photograph](https://www.tecnare.com/discontinued-products/) of that model reads 85 to 92 ahead of the back. No photograph shows the side of an M2122, so its recesses still need a tape. No source gives the depth, so 15 mm is an estimate |
 | `self-built-top-2x12` | Concave squares, two in each side and one in the lid | 112 × 112 over the tips and 15 deep. The tips have a radius of 13, and the sides curve inwards by 13. The middles are 99 ahead of the back, 203 and 760 above the base. The lid's is on the centre line, 102 ahead of the back | A photograph of 2026-09-24, read through a camera fitted to the outer dimensions. Size and depth are good to about 3 mm, the places to about 5. It shows one side, and the other is taken as its mirror image |
 
 ## Original datasheets
