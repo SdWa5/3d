@@ -788,7 +788,7 @@ Every top has two in each side, and the self-built one's are concave squares, as
 
 | Device | Recesses | Reading in mm | Source |
 |---|---|---|---|
-| `tecnare-m2122` | Two upright ovals in each side | 46 × 111, with their middles 98 ahead of the back, 219 and 744 above the base | The L2122LT datasheet's side view, to about 3 mm. [Tecnare's photograph](https://www.tecnare.com/discontinued-products/) of that model reads 85 to 92 ahead of the back. No photograph shows the side of an M2122, so its recesses still need a tape. No source gives the depth, so 15 mm is an estimate |
+| `tecnare-m2122` | Two upright ovals in each side | 46 × 111, with their middles 173 ahead of the back, 219 and 744 above the base | Shape and heights are from the L2122LT datasheet's side view, to about 3 mm. The 173 is the owner's estimate of 2026-12-24, two thirds of the depth behind the front. The L2122LT has them farther back, at 98 in the datasheet and at 85 to 92 in [Tecnare's photograph](https://www.tecnare.com/discontinued-products/). No photograph shows the side of an M2122, so its recesses still need a tape. No source gives the depth, so 15 mm is an estimate |
 | `self-built-top-2x12` | Concave squares, two in each side and one in the lid | 112 × 112 over the tips and 15 deep. The tips have a radius of 13, and the sides curve inwards by 13. The middles are 99 ahead of the back, 203 and 760 above the base. The lid's is on the centre line, 102 ahead of the back | A photograph of 2026-09-24, read through a camera fitted to the outer dimensions. Size and depth are good to about 3 mm, the places to about 5. It shows one side, and the other is taken as its mirror image |
 
 ## Original datasheets
