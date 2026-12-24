@@ -14,10 +14,10 @@ blender --background --factory-startup --python-exit-code 1 --python blender/exp
   --id flexy-folded-horn-hybrid --scale 1:10 --published
 ```
 
-This writes `build/print/flexy-folded-horn-hybrid-1to10.stl`. The [published Flexy](../published/README.md)
-measures 58.8 × 76.3 × 109.2 mm (width × height × depth) at 1:10. Its CAD is 3 mm narrower than the plan
-at full size and its castors extend behind the box. Scaling the nominal 591 × 763 × 964 mm cabinet
-would miss both details.
+This writes `build/print/flexy-folded-horn-hybrid-1to10.stl`. The
+[published Flexy](../published/flexy-folded-horn-hybrid/README.md) measures 58.8 × 76.3 × 109.2 mm
+(width × height × depth) at 1:10. Its CAD is 3 mm narrower than the plan at full size and its castors
+extend behind the box. Scaling the nominal 591 × 763 × 964 mm cabinet would miss both details.
 
 ## Build from a spec
 

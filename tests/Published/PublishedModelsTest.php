@@ -12,7 +12,8 @@ use Symfony\Component\Yaml\Yaml;
  * The committed spec builds under `published/`, read straight from their .glb.
  *
  * Printed build plans link to these files by URL, so a missing file, a renamed one or a model that lost its
- * metadata would break a QR code on paper without anything else noticing.
+ * metadata would break a QR code on paper without anything else noticing. Each folder's README is also the device's
+ * page on docs.sdwa5.org.
  */
 final class PublishedModelsTest extends TestCase
 {
@@ -32,9 +33,9 @@ final class PublishedModelsTest extends TestCase
     }
 
     #[DataProvider('models')]
-    public function testEachModelShipsItsGlbAndAPreview(string $id): void
+    public function testEachModelShipsItsGlbAPreviewAndAReadme(string $id): void
     {
-        foreach (["$id.glb", 'preview-closed.png'] as $file) {
+        foreach (["$id.glb", 'preview-closed.png', 'README.md'] as $file) {
             self::assertFileExists(self::root()."/$id/$file");
         }
     }
@@ -93,7 +94,7 @@ final class PublishedModelsTest extends TestCase
     {
         foreach (['subwoofer-v28.obj', 'subwoofer-v28.x', 'subwoofer-v28-both-side-walls.obj', 'flexy-1to10.stl', 'horn-extension.FCStd', 'horn-extension.xlsx'] as $file) {
             self::assertFileExists(self::root()."/flexy-folded-horn-hybrid/cad/$file");
-            self::assertStringContainsString("`$file`", (string) file_get_contents(self::root().'/README.md'), "the README's cad/ table lacks $file");
+            self::assertStringContainsString("`$file`", (string) file_get_contents(self::root().'/flexy-folded-horn-hybrid/README.md'), "the README's CAD table lacks $file");
         }
     }
 

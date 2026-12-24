@@ -15,31 +15,8 @@ these files are the deliverable itself, and somebody who wants one should not ne
 
 Inside each `.blend` a text block named `README` lists every dimension with its basis: **D** for a figure printed on
 the source, **S** for one scaled off its drawing, **E** for an estimate. The same table heads each build script.
-
-## THA 15″ Fighter horn
-
-![The Fighter, closed and cut away](tha-fighter-horn-15/preview-cutaway.png)
-
-Source: the plan *15 THA Fighter Horn*, side section and front view,
-<https://lh6.googleusercontent.com/-wRB8_m2lDl0/T2tDNvZ44JI/AAAAAAAABK0/dGQQE8Lo8m8/s1024/15%2520fighter.jpg>,
-and the [build thread](https://www.freespeakerplans.com/kunena/15-sub-bass/17435-my-fighter-horn-built?start=10).
-Every panel is 15 mm and every panel position is dimensioned on the plan. Estimated are the port tunnel's side walls,
-the top opening's exact span and the driver, a generic rear-mounted 15″ whose frame is reduced to 363 mm so that it
-clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
-
-## Community RS660
-
-![The RS660, cut away](community-rs660/preview-cutaway.png)
-
-Source: the Community data sheet *RS660 Three-way electronically controlled loudspeaker system* (1995),
-<https://downloads.biamp.com/assets/docs/default-source/discontinued/biamp_data_sheets_community_rs660_jun21.pdf>.
-The outside is the data sheet's: 514 × 857 × 514 mm, a 310 mm back, four steel edges and four handles. The faceplate
-openings, ports, straps, screws, handles and bolts are scaled off its front and side drawings. Estimated is everything
-behind the faceplate, which the data sheet does not show: the horn depths, the port depth, the drivers, 18 mm walls,
-the 3 mm steel and a shelf between the mid and the LF section that the faceplate's strip implies.
-
-The build prints the modelled LF chamber against the 98 L the data sheet states. It comes to about 87.5 L, so the
-shelf position or the depths behind the faceplate are somewhat off. The outside is not affected.
+Each folder's `README.md` names the sources and the estimates, and is also the device's page on
+[docs.sdwa5.org](https://docs.sdwa5.org/build-plans/).
 
 ## Rebuilding
 
@@ -72,5 +49,5 @@ ffmpeg -i 15-fighter.jpg -vf "crop=535:650:0:55" side-view.png
 
 ## Licence
 
-The designs belong to their authors, the Fighter to its plan's author and the RS660 to Community Professional
-Loudspeakers. What is ours is the modelling, and it is under CC BY-SA 4.0 like the rest of this repository's data.
+Each folder's README names the rights of its device. SdWa5's own models and plans are under CC BY-SA 4.0 like the rest
+of this repository's data.

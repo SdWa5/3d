@@ -1,0 +1,42 @@
+# Flexy folded horn
+
+![The Flexy, closed](preview-closed.png)
+
+A folded horn subwoofer for one 18″ driver, 591 × 763 × 964 mm. The design is MrFlexySMP's, presented in the video
+[Folded Horn Hybrid on YouTube](https://www.youtube.com/watch?v=tzwWSL8TyKI). Our cabinets are the single version
+of it.
+
+## Files
+
+- [`flexy-folded-horn-hybrid.glb`](flexy-folded-horn-hybrid.glb) is the SdWa5 build of the cabinet, including its
+  castors and fittings. Its metadata names MrFlexySMP's video as `clone_of.url`. See it in the
+  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb).
+- [`build-plan-rev-d-en.pdf`](build-plan-rev-d-en.pdf) and [`bauplan-rev-d-de.pdf`](bauplan-rev-d-de.pdf) are the
+  26-sheet A3 build plan, revision D of 17.10.2026.
+  - Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the
+    optional parts.
+  - Revision C states the material, 18 mm multiplex, on the cover and on every sheet. It also appends sheet 26 with
+    the parts list, the cut list and the recommended stock sizes.
+  - Revision D credits MrFlexySMP's video on the cover and in the PDF metadata.
+- [`flexy-cutlist.csv`](flexy-cutlist.csv) is the cut list for import into
+  [cutlistoptimizer.com](https://www.cutlistoptimizer.com/), in the columns `Length,Width,Qty,Material,Label,Enabled`.
+  Blanks are rounded up to whole millimetres, and the optional parts are imported disabled. The lid is cut out of the
+  top panel and has no row of its own.
+
+## CAD
+
+| File | What it is | By |
+|------|------------|----|
+| [`subwoofer-v28.obj`](cad/subwoofer-v28.obj) | The design's full-scale CAD in millimetres, 24 bodies, 573 mm wide because it models one side wall. The parts list was measured on it. The same file is in [Oliver Ripper's repository](https://github.com/Oletarier/bassw-rfel-folded-horn) | Oliver Ripper |
+| [`subwoofer-v28.x`](cad/subwoofer-v28.x) | The same model as a DirectX export | Oliver Ripper |
+| [`subwoofer-v28-both-side-walls.obj`](cad/subwoofer-v28-both-side-walls.obj) | A FreeCAD re-export with the second side wall added, 588 mm wide. It is the only complete full-scale model | SdWa5, from Oliver Ripper's CAD |
+| [`flexy-1to10.stl`](cad/flexy-1to10.stl) | The 1:10 print model in centimetres, watertight and 2824 faces. The spec's `mesh_override` | SdWa5, from Oliver Ripper's CAD |
+| [`horn-extension.FCStd`](cad/horn-extension.FCStd) | A horn extension for the Flexy in FreeCAD, 2023 | SdWa5 |
+| [`horn-extension.xlsx`](cad/horn-extension.xlsx) | Its calculation, with the horn segments and the cut sizes | SdWa5 |
+
+## Licence
+
+The Flexy design is MrFlexySMP's, from the video [Folded Horn Hybrid](https://www.youtube.com/watch?v=tzwWSL8TyKI).
+The CAD model and the build plan are by Oliver Ripper, and SdWa5 bought them together with the full rights. The horn
+extension and the derived meshes in `cad/` are SdWa5's own work. All of it is published here under CC BY-SA 4.0 like
+the rest of this repository's data.

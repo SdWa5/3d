@@ -1,0 +1,24 @@
+# Achenbach 18″ subwoofer
+
+![The Achenbach 18](preview-closed.png)
+
+An 18″ subwoofer of the Achenbach design, 600 × 600 × 700 mm. SdWa5 drew the FreeCAD model, whose panel geometry
+matches the panel sizes Achenbach publishes on lsv-achenbach.de.
+
+## Files
+
+- [`achenbach-18.glb`](achenbach-18.glb) is the SdWa5 build of the cabinet, with the driver behind a grille across the
+  whole front. See it in the
+  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18.glb).
+
+## CAD
+
+| File | What it is | By |
+|------|------------|----|
+| [`achenbach-18.FCStd`](cad/achenbach-18.FCStd) | The FreeCAD model, 600 × 700 × 600 mm with the driver cut-out and corner braces | SdWa5 |
+| [`achenbach-18.stl`](cad/achenbach-18.stl) | Its solids meshed with `ddev mesh-convert`, in millimetres. The spec's `mesh_override` | SdWa5 |
+
+## Licence
+
+The design is Achenbach's. The FreeCAD model and the mesh derived from it are SdWa5's own drawings, published under
+CC BY-SA 4.0.

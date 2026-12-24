@@ -6,6 +6,10 @@ builder writes goes to `build/` and is regenerated on demand. A device belongs h
 repository points at it, for example a QR code on a build plan, or when its source CAD may be published, because it
 is SdWa5's own drawing or its rights are recorded.
 
+Each folder's `README.md` is also the device's page on
+[docs.sdwa5.org](https://docs.sdwa5.org/build-plans/). A new folder gets its page with a line in
+[`scripts/site/catalog.mjs`](https://github.com/SdWa5/docs/blob/main/scripts/site/catalog.mjs) of `SdWa5/docs`.
+
 Unlike [`standalone/`](../standalone/README.md), these models are not modelled by hand. Each `.glb` is the plain
 output of `models:build` for the spec of the same id. Source CAD sits in a `cad/` subfolder, and only CAD whose
 licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is committed.
@@ -16,42 +20,11 @@ licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is comm
 | [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb`, preview, CAD |
 | [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, preview, CAD |
 
-## Flexy Folded Horn Hybrid
-
-![The Flexy, closed](flexy-folded-horn-hybrid/preview-closed.png)
-
-The design is MrFlexySMP's, presented in the video
-[Folded Horn Hybrid on YouTube](https://www.youtube.com/watch?v=tzwWSL8TyKI). Our cabinets are the single version
-of it.
-
-The build plan's cover carries two QR codes. One opens the `.glb` in
+The cover of the Flexy's build plan carries two QR codes. One opens the `.glb` in
 [3dviewer.net](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb),
-the other opens this folder. So the file name and the folder name are fixed for as long as printed plans exist.
+the other opens the Flexy's folder. So the file name and the folder name are fixed for as long as printed plans exist.
 
-- `flexy-folded-horn-hybrid.glb` is the SdWa5 build of the cabinet, including its castors and fittings. Its metadata
-  names MrFlexySMP's video as `clone_of.url`.
-- `build-plan-rev-d-en.pdf` and `bauplan-rev-d-de.pdf` are the 26-sheet A3 build plan, revision D of 17.10.2026.
-  - Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the
-    optional parts.
-  - Revision C states the material, 18 mm multiplex, on the cover and on every sheet. It also appends sheet 26 with
-    the parts list, the cut list and the recommended stock sizes.
-  - Revision D credits MrFlexySMP's video on the cover and in the PDF metadata.
-- `flexy-cutlist.csv` is the cut list for import into [cutlistoptimizer.com](https://www.cutlistoptimizer.com/), in
-  the columns `Length,Width,Qty,Material,Label,Enabled`. Blanks are rounded up to whole millimetres, and the optional
-  parts are imported disabled. The lid is cut out of the top panel and has no row of its own.
-
-### `cad/`
-
-| File | What it is | By |
-|------|------------|----|
-| `subwoofer-v28.obj` | The design's full-scale CAD in millimetres, 24 bodies, 573 mm wide because it models one side wall. The parts list was measured on it. The same file is in [Oliver Ripper's repository](https://github.com/Oletarier/bassw-rfel-folded-horn) | Oliver Ripper |
-| `subwoofer-v28.x` | The same model as a DirectX export | Oliver Ripper |
-| `subwoofer-v28-both-side-walls.obj` | A FreeCAD re-export with the second side wall added, 588 mm wide. It is the only complete full-scale model | SdWa5, from Oliver Ripper's CAD |
-| `flexy-1to10.stl` | The 1:10 print model in centimetres, watertight and 2824 faces. The spec's `mesh_override` | SdWa5, from Oliver Ripper's CAD |
-| `horn-extension.FCStd` | A horn extension for the Flexy in FreeCAD, 2023 | SdWa5 |
-| `horn-extension.xlsx` | Its calculation, with the horn segments and the cut sizes | SdWa5 |
-
-### Other Flexy resources
+## Other Flexy resources
 
 | Resource | Link |
 |----------|------|
@@ -65,35 +38,6 @@ the other opens this folder. So the file name and the folder name are fixed for 
 | Drive folder with the design video copy, a front view and two photos of our rig (SdWa5 members) | https://drive.google.com/drive/folders/1XdZACErorGMSUiMl0TZeQFCY4FON4Mjr |
 | Cabinet comparison and efficiency sheet (SdWa5 members) | https://docs.google.com/spreadsheets/d/15yo5IYkhrUXI_YFDnhXNwVoykogJKv4TkT4kepfMjbA |
 | 1:10 print variants for the merch case (SdWa5 members) | Drive `Medien/Bildbearbeitung/Merch/CAD/3D Print Smoking paper rolls case - 3381901/files/` |
-
-## Achenbach 18
-
-![The Achenbach 18](achenbach-18/preview-closed.png)
-
-An 18″ subwoofer of the Achenbach design, 600 × 600 × 700 mm, of which Sepp owns six. SdWa5 drew the FreeCAD model,
-whose panel geometry matches the panel sizes Achenbach publishes on lsv-achenbach.de.
-
-- `achenbach-18.glb` is the SdWa5 build of the cabinet, with the driver behind a grille across the whole front.
-
-| File in `cad/` | What it is | By |
-|------|------------|----|
-| `achenbach-18.FCStd` | The FreeCAD model, 600 × 700 × 600 mm with the driver cut-out and corner braces | SdWa5 |
-| `achenbach-18.stl` | Its solids meshed with `ddev mesh-convert`, in millimetres. The spec's `mesh_override` | SdWa5 |
-
-## Eighteen Sound 2-Way 15″
-
-![The Eighteen Sound 2-way](eighteensound-2way-15/preview-closed.png)
-
-A 15″ two-way top built from Eighteen Sound's published 15″ 2 Ways Kit, of which Sepp owns two. SdWa5 drew the FreeCAD
-model. Its outer box of 465.6 × 836 × 426.8 mm is the authority for the spec, because the drawings' 420, 800 and 335 mm
-are measured inside the overhanging top and bottom panels.
-
-- `eighteensound-2way-15.glb` is the SdWa5 build of the cabinet, with the horn, the woofer and the two ports.
-
-| File in `cad/` | What it is | By |
-|------|------------|----|
-| `eighteensound-2way-15.FCStd` | The FreeCAD model with the octagonal horn cut-out, the Ø353 mm driver hole and two Ø100 mm ports | SdWa5 |
-| `eighteensound-2way-15.stl` | Its solids meshed with `ddev mesh-convert`, in millimetres. The spec's `mesh_override` | SdWa5 |
 
 ## Rebuilding
 
@@ -139,10 +83,5 @@ python3 parts.py > ../../published/flexy-folded-horn-hybrid/flexy-cutlist.csv
 
 ## Licence
 
-The Achenbach 18 and Eighteen Sound 2-way designs are Achenbach's and Eighteen Sound's. Their FreeCAD models and the
-meshes derived from them are SdWa5's own drawings, published under CC BY-SA 4.0.
-
-The Flexy design is MrFlexySMP's, from the video [Folded Horn Hybrid](https://www.youtube.com/watch?v=tzwWSL8TyKI).
-The CAD model and the build plan are by Oliver Ripper, and SdWa5 bought them together with the full rights. The horn
-extension and the derived meshes in `cad/` are SdWa5's own work. All of it is published here under CC BY-SA 4.0 like
-the rest of this repository's data.
+Each folder's README names the rights of its device. SdWa5's own models and plans are under CC BY-SA 4.0 like the rest
+of this repository's data.
