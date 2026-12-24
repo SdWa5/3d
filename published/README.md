@@ -35,7 +35,6 @@ the other opens the Flexy's folder. So the file name and the folder name are fix
 | The plan generator and the parts data | [`tools/flexy-plan/`](../tools/flexy-plan/) |
 | The original plan as bought | [`tools/flexy-plan/original.pdf`](../tools/flexy-plan/original.pdf) |
 | Sources and rights | [`docs/sources.md`](../docs/sources.md) |
-| Frequency response measured against the SKRAM and the Achenbach 18 | https://github.com/SdWa5/dsp/blob/main/docs/measurements.md |
 | Drive folder with the design video copy, a front view and two photos of our rig (SdWa5 members) | https://drive.google.com/drive/folders/1XdZACErorGMSUiMl0TZeQFCY4FON4Mjr |
 | Cabinet comparison and efficiency sheet (SdWa5 members) | https://docs.google.com/spreadsheets/d/15yo5IYkhrUXI_YFDnhXNwVoykogJKv4TkT4kepfMjbA |
 | 1:10 print variants for the merch case (SdWa5 members) | Drive `Medien/Bildbearbeitung/Merch/CAD/3D Print Smoking paper rolls case - 3381901/files/` |

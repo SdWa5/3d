@@ -34,6 +34,16 @@ of it.
 | [`horn-extension.FCStd`](cad/horn-extension.FCStd) | A horn extension for the Flexy in FreeCAD, 2023 | SdWa5 |
 | [`horn-extension.xlsx`](cad/horn-extension.xlsx) | Its calculation, with the horn segments and the cut sizes | SdWa5 |
 
+## Measurements
+
+One cabinet, measured indoors on 2026-09-29 with the mic about 1 m in front of it and played full range, stays within
+about 4 dB of flat from 40 to 125 Hz and is 19 dB down at 31.5 Hz. One mic position in a room can move a band below
+300 Hz by several dB.
+
+- [Frequency response](https://docs.sdwa5.org/dsp/measurements.html#s2-subs) beside the SKRAM and the Achenbach 18
+- [Two of our cabinets on the same spot in a hall](https://docs.sdwa5.org/dsp/hall-sessions.html#flexy), 0.1 dB apart
+  on average
+
 ## Licence
 
 The Flexy design is MrFlexySMP's, from the video [Folded Horn Hybrid](https://www.youtube.com/watch?v=tzwWSL8TyKI).

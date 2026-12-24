@@ -142,8 +142,7 @@ mesh_override:
 
 notes: |
   The 12 cabinets in the inventory weigh 1020 kg at 85 kg each.
-  The earlier 14-cabinet list named 6x Eighteensound 18NLW9601 and 8x 18NLW9600
-  (both 18", 1800 W, 8 Ohm). The split for the 12 cabinets is unconfirmed.
+  8 of them hold an Eighteensound 18NLW9600 and 4 an 18NLW9601 (both 18", 1800 W, 8 Ohm).
   38-200 Hz, 1800 W continuous per cabinet.
   The full-scale CAD is published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj. It imports cleanly with
   `units: mm` and `rotate_deg: [90, 0, 90]`, and its depth and height match this spec exactly — but it is

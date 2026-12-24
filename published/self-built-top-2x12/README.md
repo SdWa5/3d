@@ -5,7 +5,7 @@
 A three-way horn top with five drivers that SdWa5 designed and built. It is modelled on the Tecnare M2122 and no copy
 of it: the front, the crossover, the HF drivers and the sockets are our own.
 
-**There is no build plan yet.** Nobody has measured the finished cabinet. The model takes its outer dimensions of
+**There is no build plan yet.** Nobody has taken the finished cabinet's dimensions. The model takes its outer size of
 500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm, and what lies behind the mouths is
 an estimate.
 
@@ -29,6 +29,13 @@ channel between MF and HF. These are the values of its design. The built board h
 | HF, L-pad of −5 dB behind the high-pass | 1.75 Ω in series, 5.14 Ω across, both 20 W wirewound |
 
 The HF drivers are connected with reversed polarity. The cabinet has two NL4 sockets.
+
+## Measurements
+
+On 2026-12-17 it stood in a hall on the same spot as a factory M2122, still without its printed HF horns. On average
+over the third-octave bands it matched the factory top from 250 Hz to 2.5 kHz and was 3 to 5 dB lower from 3.15 to
+16 kHz. The [comparison](https://docs.sdwa5.org/dsp/hall-sessions.html#tecnare-full) and
+[its own curves](https://docs.sdwa5.org/dsp/hall-sessions.html#tecnare-3) call it Tecnare 3.
 
 ## Files
 

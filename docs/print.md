@@ -5,6 +5,36 @@ The [exporter](../blender/export_print.py) reads one speaker GLB and writes a bi
 at full size. It scales the export from metres to millimetres by `1000 / N` for `1:N` and puts the lowest
 point on the bed, with the speaker upright and its front facing −Y. Open the STL in millimetres at 100%.
 
+## Pick a scale
+
+`--scale` takes any `1:N`, so a model can join the figures, cars or stage set it stands beside. 1:12 is a good
+start. It is the standard dollhouse scale, our own miniatures use it, and an 18 mm panel is still 1.5 mm thick.
+
+| Scale | Common for | Flexy | 2×12″ top | 18 mm panel |
+|-------|------------|-------|-----------|-------------|
+| 1:6 | 12-inch figures, fashion dolls | 127.2 | 160.0 | 3.0 |
+| 1:10 | RC cars, 7-inch action figures | 76.3 | 96.0 | 1.8 |
+| 1:12 | Dollhouses, 6-inch action figures | 63.6 | 80.0 | 1.5 |
+| 1:18 | Large die-cast cars, 3¾-inch action figures | 42.4 | 53.3 | 1.0 |
+| 1:24 | Car kits, half-scale dollhouses, Playmobil | 31.8 | 40.0 | 0.75 |
+| 1:25 | Theatre set models | 30.5 | 38.4 | 0.72 |
+| 1:32 | Slot cars, toy soldiers, gauge 1 railways | 23.8 | 30.0 | 0.56 |
+| 1:35 | Military kits | 21.8 | 27.4 | 0.51 |
+| 1:43 | Die-cast cars | 17.7 | 22.3 | 0.42 |
+| 1:48 | Lego figures, US O gauge railways | 15.9 | 20.0 | 0.38 |
+| 1:50 | Die-cast trucks, architectural models | 15.3 | 19.2 | 0.36 |
+| 1:64 | Small die-cast cars, S gauge railways | 11.9 | 15.0 | 0.28 |
+| 1:87 | H0 railways | 8.8 | 11.0 | 0.21 |
+
+The columns give the height of the two cabinets and the thickness of a panel in millimetres. A 0.4 mm nozzle prints
+lines 0.45 mm wide and [no thinner wall](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135),
+so from 1:43 on a panel needs a finer nozzle or a resin printer. For a figure of unknown scale, divide 1800 mm by its
+height. One of 150 mm is 1:12.
+
+The uses come from Wikipedia's [list of scale model sizes](https://en.wikipedia.org/wiki/List_of_scale_model_sizes).
+Gauge 1, S and H0 are also fixed in [NEM 010](https://www.morop.org/images/NEM_register/NEM_E/nem010_en_2011.pdf),
+the European norm for model railways.
+
 ## Try a published model
 
 From the repository root, with Blender on the path, run
@@ -48,7 +78,9 @@ and exports local. The publication and sales questions in [SPEC-19](../TODO.md) 
    the surface on a voxel grid and reduces the triangle count to about a tenth. The voxel size is
    0.2 mm or the longest extent divided by 512, whichever is larger. This rounds edges and can close
    small gaps. The pass rejects disconnected shells, non-manifold vertices, non-positive volume,
-   a size change over two voxels or a failed STL edge check.
+   a size change over two voxels or a failed STL edge check. It still refuses the Achenbach 18 below 1:18 (TOOL-30)
+   and the 2×12″ top at 1:6, 1:18, 1:43 and 1:64 (TOOL-34 in the [TODO](../TODO.md)). The direct STL works at every
+   scale of the table.
 3. **Slicer and test print.** Inspect the horn mouths, braces, wheels, wall thickness and support access.
    Check for lost details and intersections. Print a sample before quoting a series. A one-piece shell
    does not preserve the clearances of a separate snap-in front or the hollowing of a material-saving print.
