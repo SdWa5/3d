@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
+- TODO: WEB-1, what Build Your Soundsystem and STM-D can do beyond the builder in the browser.
+- TODO: SCN-17, a person for scale in the renders.
+- TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: TOOL-29 re-measured.
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
 - `composer.json`: licence field
@@ -26,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
 - TODO: SIG-9 records the amplifiers' gain knobs fully up at Krampustek.
+- TODO: SCN-14, the builder in the browser, goes from P4 to P1 and first in the order, in a group of its own with its
+  first version and four decisions.
 - TODO: GEO-21, both SKRAM of the Krampustek stood mouth down.
 - tecnare-m2122: the self-built Tecnare carries the D4400Ti-Nd too, and its printed HF horns exist.
 - TODO: the self-built Tecnare's treble deficit from the hall takes.
