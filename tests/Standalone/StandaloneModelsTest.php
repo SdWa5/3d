@@ -34,9 +34,9 @@ final class StandaloneModelsTest extends TestCase
     }
 
     #[DataProvider('models')]
-    public function testEachModelShipsItsBlendGlbAndAPreview(string $id): void
+    public function testEachModelShipsItsBlendGlbAPreviewAndAReadme(string $id): void
     {
-        foreach (["$id.blend", "$id.glb", 'preview-closed.png'] as $file) {
+        foreach (["$id.blend", "$id.glb", 'preview-closed.png', 'README.md'] as $file) {
             self::assertFileExists(self::root()."/$id/$file");
         }
     }

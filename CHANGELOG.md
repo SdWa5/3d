@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `published/`, `standalone/`: a `README.md` in every device folder with its files, its CAD and its rights. It is also
+  the device's page on docs.sdwa5.org.
 - TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
@@ -21,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
 - TODO: SIG-9 records the amplifiers' gain knobs fully up at Krampustek.
 - TODO: GEO-21, both SKRAM of the Krampustek stood mouth down.
 - tecnare-m2122: the self-built Tecnare carries the D4400Ti-Nd too, and its printed HF horns exist.
