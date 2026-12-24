@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: TOOL-29 re-measured.
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
+- `published/`: the pages of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top say what was measured and link the
+  curves on docs.sdwa5.org.
+- `docs/print.md`: 13 common model scales with what each goes with, the size of two cabinets and the panel thickness.
+- TODO: TOOL-34, specks stop the `--solid` export of the SdWa5 2×12″ top at four scales (proposal).
 - `composer.json`: licence field
 
 ### Changed
@@ -41,6 +45,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9 records PSL's Soundcraft stagebox, the CAT core and its DSP amplifiers for Krampustek.
 - TODO: SIG-9 names the DJ sources, the XDJ-RR and possibly 2 × Reloop RP-7000 MK2 into a Xone:92.
 - TODO: effort estimates halved, by the user's request of 2026-11-16
+- `published/README.md`: the link to the Flexy's frequency response moved to the Flexy's page.
+- flexy-folded-horn-hybrid: 8 of the 12 cabinets hold the 18NLW9600 and 4 the 18NLW9601.
+- TODO: TOOL-30, the size check fails for the Achenbach 18 at 1:24 and eight smaller scales.
 - `TODO.md`, `docs/`: descriptions shortened
 
 ### Removed

@@ -18,6 +18,13 @@ matches the panel sizes Achenbach publishes on lsv-achenbach.de.
 | [`achenbach-18.FCStd`](cad/achenbach-18.FCStd) | The FreeCAD model, 600 × 700 × 600 mm with the driver cut-out and corner braces | SdWa5 |
 | [`achenbach-18.stl`](cad/achenbach-18.stl) | Its solids meshed with `ddev mesh-convert`, in millimetres. The spec's `mesh_override` | SdWa5 |
 
+## Measurements
+
+One cabinet, measured indoors on 2026-09-29 with the mic about 1 m in front of it and played full range, stays within
+about 4 dB of flat from 40 to 125 Hz and is 10 dB down at 31.5 Hz. One mic position in a room can move a band below
+300 Hz by several dB. The [frequency response](https://docs.sdwa5.org/dsp/measurements.html#s2-subs) stands beside the
+Flexy and the SKRAM.
+
 ## Licence
 
 The design is Achenbach's. The FreeCAD model and the mesh derived from it are SdWa5's own drawings, published under
