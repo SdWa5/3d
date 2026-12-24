@@ -123,10 +123,12 @@ can ask them, so no rule has to exist twice. A web part does not exist yet. The 
 #### WEB-1 — what the two sites have beyond the first version
 
 Read on 2026-12-24. Truss, lights, the load check (`load:plan`) and cabinet plans (`published/`) exist here,
-measurement, wiring diagrams and an event log exist in `sdwa5-dsp`, and the sound handbook is in `docs`.
+measurement, wiring diagrams and an event log exist in `sdwa5-dsp`, and the sound handbook is in `docs`. The owner
+singled out the pretty mode the same day.
 
 | Feature                                                | Site                   | Here today                                | Missing                                                                               |
 |--------------------------------------------------------|------------------------|-------------------------------------------|---------------------------------------------------------------------------------------|
+| A pretty mode with coloured light, skies and floors    | STM-D                  | Blender renders in four kinds of light    | the same in the browser, perhaps with `three-gpu-pathtracer` (MIT)                    |
 | Amp rack with rack units, weight and a power check     | Build Your Soundsystem | the limiter arithmetic, `LimiterSetting`  | amplifier specs and channels, so SPEC-9, SIG-3 and SIG-1 come first                   |
 | Number of trips to the event                           | Build Your Soundsystem | `load:plan` for one journey               | a second journey for what stays behind                                                |
 | Budget from own prices                                 | Build Your Soundsystem | —                                         | prices stay in the browser, so none enters the repository                             |
