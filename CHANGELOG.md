@@ -38,6 +38,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.162.0] - 2026-12-24
+
+### Added
+
+- `physical.handles` takes a recess with its faces, places, size, corner radius, inward curve and depth beside a plain
+  face name. It is cut square into the wall as it stands, also on a tapered cabinet. Build plan version 12. See
+  [Handle recesses](docs/spec-format.md#handle-recesses).
+- `tecnare-m2122`: two upright oval handle recesses in each side.
+- `self-built-top-2x12`: concave square handle recesses, two in each side and one in the lid.
+
+### Changed
+
+- `tecnare-m2122`, `self-built-top-2x12`: the divider between the two LF horns starts level with the wooden cross behind
+  the HF horns, 229 mm behind the frontmost wood.
+- The divider between two joined horns starts with a 20 mm edge instead of a sharp one.
+- `specs:validate` refuses an unknown face in `physical.handles`.
+- TODO: SPEC-2 keeps the handles of the other cabinets, and SPEC-5 adds the depth of the M2122's.
+
 ## [0.161.0] - 2026-12-24
 
 ### Added

@@ -44,7 +44,8 @@ Per cabinet:
       is the difference between a cabinet that looks right and a plain box. Omit if there is no
       grille.
 - [ ] **Chamfer** — the radius of the rounded edges. Usually 10–15 mm.
-- [ ] **Handles** — which sides have them (`left`, `right`, `back`, `top`).
+- [ ] **Handles** — which faces have them (`left`, `right`, `back`, `top`). To draw the recesses as they are, also the
+      middle of each, its width and height, its depth and the radius of its corners.
 - [ ] **Rigging points** — for each: an id, its position in the frame above, and the thread
       (`M10`, …). Only if the cabinet is actually flown.
 - [ ] **Taper** — for a tapered top, the **back** width; for a wedge monitor, the **front** height.

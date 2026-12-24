@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Spec;
 
-/** Checks castor geometry and materials. */
+/** Checks castor geometry and materials, and the handle recesses. */
 final class PhysicalValidator
 {
     /**
@@ -33,5 +33,57 @@ final class PhysicalValidator
         }
 
         return $messages;
+    }
+
+    /**
+     * A handle has to name faces that exist, and a stated recess has to be a shape that can be drawn and lie inside the
+     * wall it is cut into.
+     *
+     * An imported mesh brings its own recesses, a wedge has a sloping lid and the other shapes have no walls, so none
+     * of them can take a stated one.
+     *
+     * @return list<string>
+     */
+    public function validateHandle(string|HandleRecess $handle, DeviceSpec $spec): array
+    {
+        $unknown = array_diff(is_string($handle) ? [$handle] : $handle->faces, HandleRecess::FACES);
+        if ([] !== $unknown) {
+            return [sprintf("physical.handles: face '%s' must be one of %s", reset($unknown), implode(', ', HandleRecess::FACES))];
+        }
+        if (is_string($handle)) {
+            return [];
+        }
+
+        if (null !== $spec->meshOverride || !in_array($spec->shape, [Shape::Box, Shape::Trapezoid], true)) {
+            return ["physical.handles: a stated recess needs a generated shell of shape 'box' or 'trapezoid'"];
+        }
+        if ([] === $handle->faces || [] === $handle->atM) {
+            return ['physical.handles: a stated recess needs at least one entry in faces and one in at_m'];
+        }
+        foreach (['size_m' => min($handle->sizeM), 'radius_m' => $handle->radiusM, 'depth_m' => $handle->depthM] as $key => $value) {
+            if ($value <= 0.0) {
+                return ["physical.handles: {$key} must be greater than 0, got {$value}"];
+            }
+        }
+        if ($handle->radiusM > min($handle->sizeM) / 2) {
+            return [sprintf(
+                'physical.handles: radius_m (%s) must not exceed half the shorter side of size_m (%s)',
+                $handle->radiusM,
+                min($handle->sizeM) / 2,
+            )];
+        }
+        if (!$handle->dentFits()) {
+            return ["physical.handles: dent_m ({$handle->dentM}) does not fit between the tips of the recess"];
+        }
+
+        foreach ($handle->cutters($spec) as [, $floor]) {
+            foreach ($floor as [$x, $y, $z]) {
+                if (abs($y) >= $spec->dimensions->depth / 2 || abs($x) >= $spec->halfWidthAt($y) || $z <= 0.0 || $z >= $spec->dimensions->height) {
+                    return ['physical.handles: a stated recess reaches out of the cabinet'];
+                }
+            }
+        }
+
+        return [];
     }
 }

@@ -70,7 +70,8 @@ physical:
   weight_kg: 35.0             # required; a DIY build rarely weighs what the original does
   max_load_kg: 85.0           # optional: what a stand or tower may carry. A truss backdrop is refused above it
   handles: [left, right]      # left | right | back | top — cut as recesses, side ones no deeper than
-                              # the wall a baffle opening leaves beside them
+                              # the wall a baffle opening leaves beside them. An entry can state its places
+                              # and its shape instead. See below
   castors: null               # optional: { face: back | left | right, diameter_m, color, locking } — four
                               # wheels near the corners, drawn outside the declared box. See below
 
@@ -398,6 +399,34 @@ For a **generated** cabinet the openings are cut into the shell, so a horn's fla
 cabinet and its own material forms the walls — which is what a wooden horn is. For one with a
 `mesh_override` the CAD already has its holes, so nothing is cut and only the parts behind them are
 added.
+
+## Handle recesses
+
+An entry of `physical.handles` is one of two things. A **plain name** draws a default slot on that face, which says
+that a handle is there and not where. A **stated recess** draws the handle itself:
+
+```yaml
+physical:
+  handles:
+    # two upright ovals in each side
+    - { faces: [ left, right ], at_m: [ [ 0.162, 0.219 ], [ 0.162, 0.744 ] ], size_m: [ 0.046, 0.111 ], radius_m: 0.023, depth_m: 0.015 }
+    # one concave square in the lid
+    - { faces: [ top ], at_m: [ [ 0.0, 0.158 ] ], size_m: [ 0.112, 0.112 ], radius_m: 0.013, dent_m: 0.013, depth_m: 0.015 }
+```
+
+| Key | Meaning |
+|---|---|
+| `faces` | The faces that carry it. Each gets one recess at every place in `at_m` |
+| `at_m` | The middles, in the measuring frame: `[y, z]` on a side, `[x, z]` on the back, `[x, y]` on the lid |
+| `size_m` | The size over the tips, along the same two directions |
+| `radius_m` | The radius of the four tips. Half the shorter side of `size_m` makes an oval |
+| `dent_m` | How far the middle of each side curves inwards from the line over its two tips. Left out, the sides are straight |
+| `depth_m` | How far the recess goes into the wall |
+
+A stated recess is cut square into the wall as the wall stands, also where a cabinet tapers. The default slot is placed
+on the declared box, so on a tapered cabinet it can miss the wall and draw nothing. Only a **generated** `box` or
+`trapezoid` can state one. A `mesh_override` brings its own recesses, a `wedge` has a sloping lid, and the other shapes
+have no walls.
 
 ## Castors
 
@@ -906,6 +935,10 @@ the origin and licence in [sources.md](sources.md).
   that is not `#rrggbb`
 * `appearance.front_color` that is not `#rrggbb`, on a spec with a `mesh_override`, or beside a `front_image`,
   which covers the same face
+* in `physical.handles`: a face other than `left`, `right`, `back` or `top`. On a stated recess: an unknown key, a
+  spec with a `mesh_override` or of a shape other than `box` and `trapezoid`, no face or no place, a size, radius or
+  depth that is not above 0, a `radius_m` above half the shorter side, a `dent_m` that does not fit between the tips,
+  and a recess that reaches out of the cabinet
 * in `physical.castors`: an unknown key; a face other than `back`, `left` or `right`; a diameter that is not
   above 0 and at most 0.2 m; a `locking` count outside 0 to 4; a colour that is not `#rrggbb`; and wheels too
   big for four of them to fit the face

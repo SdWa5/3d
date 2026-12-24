@@ -60,16 +60,16 @@ _DOME_RINGS = 4
 _CUTTER_OVERLAP = 0.01
 
 # How long the wall between two joined horns takes to reach its full thickness, and the rings that taper
-# spends. The wall does not start out of nowhere: it comes to a straight edge across the horns and thickens
+# spends. The wall does not start out of nowhere: it begins with a straight edge across the horns and thickens
 # behind it, which is how a splitter between two horn paths is made. Clamped to whatever length is left
 # between the join and the shallower horn's throat.
 _JOIN_WEDGE_M = 0.060
 
 _JOIN_WEDGE_RINGS = 4
 
-# What is left of the wall at its edge. A wedge that closed to nothing would be a zero-area face for the
-# boolean solver to choke on; half a millimetre is a knife edge to look at and a real surface to cut with.
-_JOIN_WEDGE_EDGE_M = 0.002
+# How thick that edge is. It is the edge of a board and not a knife: on both kinds of Tecnare top it stands about
+# as high as the 20 mm arms of the wooden cross that end on it.
+_JOIN_WEDGE_EDGE_M = 0.020
 
 # The radius a carved opening's mouth is rolled over with, where the flat baffle meets the flare walls,
 # and the rings it takes. A wooden horn's mouth is never a knife edge, and this is the edge a cabinet is
@@ -523,9 +523,9 @@ def _join_rings(first, second, back_y):
     curving where a deep join ends; a plain rectangle that far in would take wood no flare ever reached.
 
     Behind `back_y` the wall between the two horns takes over, and it does not start at full thickness:
-    the cutter carries on as a **wedge**, taking the whole gap between the two flares at `back_y` and none
-    of it a wedge-length later. So the wall comes to a straight edge across the horns and thickens behind
-    it — a splitter, which is what the part is — instead of presenting a blunt face.
+    the cutter carries on as a **wedge**, leaving `_JOIN_WEDGE_EDGE_M` of the gap between the two flares at
+    `back_y` and all of it a wedge-length later. So the wall begins with a straight edge across the horns and
+    thickens behind it, which is a splitter, instead of filling the gap from the start.
 
     Both ends are closed by a zero-size ring at the same depth, the way `cap_throat` shuts a flare: the
     solver wants a closed volume. Returns None when the two horns have nothing between them to remove.
@@ -565,11 +565,11 @@ def _join_rings(first, second, back_y):
 def _wedge_rings(first, second, back_y):
     """The taper on the leading edge of the wall between two joined horns.
 
-    The wall does not begin at full thickness: it comes to a straight edge across the horns and thickens
+    The wall does not begin at full thickness: it begins with a straight edge across the horns and thickens
     behind it, which is how a splitter between two horn paths is made and what stops the pair reading as
-    two holes with a blunt board between them. So this takes the whole gap between the two flares at the
-    join and none of it a wedge-length deeper, leaving the wall wedge-shaped in section — while its edge
-    stays a straight line from one side wall to the other.
+    two separate holes. So this leaves `_JOIN_WEDGE_EDGE_M` of the gap between the two flares at the join and
+    all of it a wedge-length deeper, so the wall is wedge-shaped in section — while its edge stays a straight
+    band from one side wall to the other.
 
     Its own closed volume rather than more rings on the common section: the two shapes meet at the same
     depth, and one ring stack passing from one to the other there is a slab of zero thickness — which the
@@ -607,9 +607,9 @@ def _wedge_side_rings(horn, other, axis, back_y, length, direction):
     A straight-sided strip does not survive here: where a horn has begun rounding towards its throat, a
     strip cut to its outer bounds takes wood the flare never reached and leaves a step along the wall.
 
-    The layer is half the gap at the join, thinning to nothing a wedge-length deeper. Both faces meet at
-    the middle of the gap where it starts, which is where the wall comes to its edge — a straight line
-    across a symmetrical pair, since both faces are pushed the same distance.
+    The layer is half of what the gap has over the wall's edge at the join, thinning to nothing a wedge-length
+    deeper. Both faces stop short of the middle of the gap by half that edge, so it runs straight across a
+    symmetrical pair, since both faces are pushed the same distance.
     """
     rings = []
     centre = None
@@ -627,7 +627,7 @@ def _wedge_side_rings(horn, other, axis, back_y, length, direction):
         centre = list(placed)
         # Never quite nothing: at the far end the cut would otherwise land exactly on the flare's own
         # wall, and coincident faces are what the solver drops.
-        layer = max((gap[1] - gap[0]) / 2.0 * (1.0 - t), _JOIN_SIDE_INSET)
+        layer = max((gap[1] - gap[0] - _JOIN_WEDGE_EDGE_M) / 2.0 * (1.0 - t), _JOIN_SIDE_INSET)
         # The facing wall moves across the join by the layer being taken off; the far one moves the other
         # way by a margin, so this cutter's back is inside the flare's own rather than exactly on it —
         # the whole cut would sit on the horn's surface otherwise, and coincident faces come out as holes.
@@ -642,7 +642,7 @@ def _wedge_side_rings(horn, other, axis, back_y, length, direction):
             rings.append(_ring(tuple(centre), 0.0, 0.0, y, 4))
         # Square where the wall comes to its edge, the flare's own roundness by the time the taper is
         # done. Rounded from the start, the cut would follow the flare inwards near the side walls and
-        # stop short of the middle of the gap, leaving the edge blunt there and a flat band across it.
+        # stop short of the wall's edge, leaving that edge higher there.
         rings.append(_ring(tuple(centre), half[0], half[1], y, 4, roundness * t, _morph_count(4)))
 
     if len(rings) < 3:
