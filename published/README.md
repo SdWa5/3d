@@ -3,8 +3,8 @@
 The public package of a device, committed so that a link to it keeps working. A folder here holds the model, its
 preview, the CAD the model is built from and, where one exists, its build plan and cut list. Everything else the
 builder writes goes to `build/` and is regenerated on demand. A device belongs here when something outside this
-repository points at it, for example a QR code on a build plan, or when its source CAD may be published, because it
-is SdWa5's own drawing or its rights are recorded.
+repository points at it, for example a QR code on a build plan, when its design is SdWa5's own, or when its source CAD
+may be published, because it is SdWa5's own drawing or its rights are recorded.
 
 Each folder's `README.md` is also the device's page on
 [docs.sdwa5.org](https://docs.sdwa5.org/build-plans/). A new folder gets its page with a line in
@@ -17,6 +17,7 @@ licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is comm
 | Model | Spec | W × H × D (m) | Files |
 |-------|------|---------------|-------|
 | [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, preview, build plan EN and DE, cut list CSV, CAD |
+| [SdWa5 2×12″ Top](self-built-top-2x12/) | [`self-built-top-2x12.yaml`](../specs/speakers/sdwa5/self-built-top-2x12.yaml) | 0.500 × 0.960 × 0.520, not measured | `.glb`, preview |
 | [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb`, preview, CAD |
 | [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, preview, CAD |
 
@@ -41,8 +42,9 @@ the other opens the Flexy's folder. So the file name and the folder name are fix
 
 ## Rebuilding
 
-Every package builds from its own `cad/`, because each spec's `mesh_override` points there. Any checkout therefore
-builds the real cabinet rather than the generated block.
+A package with a `cad/` builds from it, because its spec's `mesh_override` points there. Any checkout therefore builds
+the real cabinet rather than the generated block. The SdWa5 2×12″ top has no CAD and is generated from the numbers in
+its spec, so its `.glb` and its preview are built again when those change.
 
 ```bash
 ddev exec bin/console models:build --id=<id> -f

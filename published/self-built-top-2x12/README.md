@@ -1,0 +1,42 @@
+# SdWa5 2×12″ top
+
+![The SdWa5 2×12″ top](preview-closed.png)
+
+A three-way horn top with five drivers that SdWa5 designed and built. It is modelled on the Tecnare M2122 and no copy
+of it: the front, the crossover, the HF drivers and the sockets are our own.
+
+**There is no build plan yet.** Nobody has measured the finished cabinet. The model takes its outer dimensions of
+500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm, and what lies behind the mouths is
+an estimate.
+
+## Drivers
+
+| Way | Driver | Horn |
+|-----|--------|------|
+| LF | 2 × Eighteen Sound 12NMB1000, 12″ | Two horns that share a mouth of about 420 × 640 mm |
+| MF | 1 × PRV Audio D4400Ti-Nd, 2″ exit, 8 Ω | One horn above them, with a mouth of about 370 × 130 mm |
+| HF | 2 × PRV Audio D280Ti-B, 1″ | Two 3D-printed horns inside the LF horns, 140 × 70 mm at the mouth and 75 mm deep |
+
+## Crossover
+
+The LF way has an amplifier channel of its own. A passive third-order Butterworth crossover at 6.5 kHz splits a second
+channel between MF and HF. These are the values of its design. The built board has not been compared with them.
+
+| Branch | Parts, from the input to the driver |
+|--------|-------------------------------------|
+| MF, low-pass for 8 Ω | 0.29 mH in series, 4.08 µF across, 0.10 mH in series |
+| HF, high-pass for 4 Ω, with both drivers in parallel | 4.08 µF in series, 0.07 mH across, 12.24 µF in series |
+| HF, L-pad of −5 dB behind the high-pass | 1.75 Ω in series, 5.14 Ω across, both 20 W wirewound |
+
+The HF drivers are connected with reversed polarity. The cabinet has two NL4 sockets.
+
+## Files
+
+- [`self-built-top-2x12.glb`](self-built-top-2x12.glb) is the 3D model, generated from the numbers above. See it in the
+  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/self-built-top-2x12/self-built-top-2x12.glb).
+- [`self-built-top-2x12.yaml`](../../specs/speakers/sdwa5/self-built-top-2x12.yaml) is its spec, with every dimension
+  and where it comes from.
+
+## Licence
+
+The design is SdWa5's own. The model is published under CC BY-SA 4.0.

@@ -47,6 +47,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.163.0] - 2026-12-24
+
+### Added
+
+- `published/self-built-top-2x12/`: the self-built top with its drivers, the design of its crossover, the `.glb` and a
+  preview. It becomes a page of the docs.
+
+### Changed
+
+- `published/README.md`: a design of our own belongs there too, and a package without `cad/` is generated from its spec.
+
 ## [0.162.2] - 2026-12-24
 
 ### Changed
