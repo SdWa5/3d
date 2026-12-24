@@ -313,7 +313,7 @@ final class SceneCompiler
             $lowest = null;
         }
 
-        return ['placed' => $placed, 'violations' => $violations];
+        return ['placed' => StandIns::placed($placed, $this->devicesById), 'violations' => $violations];
     }
 
     /**
@@ -621,7 +621,7 @@ final class SceneCompiler
                 // A stated `count` over-books deliberately — eight Achenbachs against the six we own, to see
                 // whether the rig would work if two more were borrowed. The report already says so:
                 // `SceneReport::summarise()` returns `over_inventory` and `scene:build` warns on it.
-                $inventory[] = [$device, $entry->count ?? $device->quantity];
+                $inventory[] = [$device, $entry->count ?? StandIns::units($device, $this->devicesById)];
             }
 
             if ([] === $problems) {

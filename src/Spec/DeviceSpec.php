@@ -109,6 +109,13 @@ final class DeviceSpec
         /** The wood that stands ahead of a baffle set back into the cabinet. Optional. See {@see FrontFrame}. */
         public readonly ?FrontFrame $frontFrame = null,
         /**
+         * The id of the device a rig deals this one as, or null when it is dealt under its own name.
+         *
+         * Our self-built top has a model of its own and stands where a rig wants a third Tecnare, so a scene names one
+         * device for both kinds. See {@see \App\Scene\StandIns}.
+         */
+        public readonly ?string $standsInFor = null,
+        /**
          * Whether this copy is the device in its packed form, made by {@see packed()}. Never true for a spec read
          * from disk.
          */
@@ -195,6 +202,7 @@ final class DeviceSpec
             mouthSide: true === $audio?->has('mouth_side') ? $audio->requireEnum('mouth_side', MouthSide::class) : null,
             transport: Transport::fromReader($reader->optionalSection('transport')),
             frontFrame: FrontFrame::fromReader($geometry->optionalSection('front_frame')),
+            standsInFor: $reader->optionalString('stands_in_for'),
         );
     }
 
@@ -321,6 +329,7 @@ final class DeviceSpec
             mouthSide: $this->mouthSide,
             transport: $this->transport,
             frontFrame: $this->frontFrame,
+            standsInFor: $this->standsInFor,
             folded: $folded ?? $this->folded,
         );
     }
@@ -405,8 +414,8 @@ final class DeviceSpec
      * {@see shellCorners} rather than a different one, which is why contact and footprint can share a
      * definition of the cabinet and disagree only about the frame.
      *
-     * A front frame moves the same corners back to where its arc ends and puts the middle of the arc in front
-     * of them. The footprint keeps the plain taper, which the walls leave by at most a few millimetres.
+     * A front frame moves the same corners back to where its bowed edge ends and puts the middle of that edge in
+     * front of them. The footprint keeps the plain taper, which the walls leave by at most a few millimetres.
      *
      * @return list<array{float, float, float}>
      */

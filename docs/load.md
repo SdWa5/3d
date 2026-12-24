@@ -40,16 +40,16 @@ arrive in their own vans, so the number is arithmetic about a convoy that does n
 
 ## The answer, today
 
-Re-measured on 2026-10-04, with the generator on the load and the folding gear at its transport size:
+Re-measured on 2026-12-24, with the generator on the load and the folding gear at its transport size:
 
 ```
 opel-movano-l4h3 (sdwa5) — 14 units
-  weight    1018.0 kg of 1024.0 kg payload  (6.0 kg spare)
-  space      5.703 m³ of 15.843 m³ bay  (36 % by bounding box)
+  weight    1018.3 kg of 1024.0 kg payload  (5.7 kg spare)
+  space      5.533 m³ of 15.843 m³ bay  (35 % by bounding box)
 
 fiat-ducato-250-l3h2 (sepp) — 14 units
-  weight     996.3 kg of 1000.0 kg payload  (3.7 kg spare)
-  space       4.823 m³ of 13.386 m³ bay  (36 % by bounding box)
+  weight     996.0 kg of 1000.0 kg payload  (4.0 kg spare)
+  space       4.993 m³ of 13.386 m³ bay  (37 % by bounding box)
 
 trailer-750kg (sepp) — 4 units
   weight     549.3 kg of 550.0 kg payload  (0.7 kg spare)

@@ -1,0 +1,94 @@
+# Our third top, self-built and modelled on the Tecnare M2122 without being a copy of it (owner, 2026-12-16).
+# See docs/sources.md.
+id: self-built-top-2x12
+name: 'Self-built 2x12" top, modelled on the Tecnare M2122'
+category: speaker
+subtype: top
+quantity: 1
+owner: sdwa5
+# `own-design` AND NO `clone_of`, because its front, its crossover, its HF drivers and its sockets are its own.
+build: own-design
+# A RIG DEALS IT AS ONE MORE M2122, so a scene names one device for all three tops. See docs/scenes.md.
+stands_in_for: tecnare-m2122
+
+# OUTER DIMENSIONS AND WEIGHT ARE THE M2122'S, because nobody has put a tape or a scale on this one.
+provenance: estimated
+
+geometry:
+  shape: trapezoid
+  dimensions_m: { width: 0.500, height: 0.960, depth: 0.520 }
+  back_width_m: 0.345
+  # THE FRONT EDGE OF LID AND FLOOR HAS THREE STRAIGHT PIECES. The side walls stand flush with its corners for 168 mm
+  # from the top and the bottom, and between those they step back at 45° to the flat horn insert. Read off the two side
+  # views of 2026-10-11 to about 3 mm, through cameras fitted to the outer dimensions.
+  front_frame: { lid_m: 0.028, bow_m: 0.028, flat_m: 0.144, wall_m: 0.020, cheek_m: 0.168 }
+  origin: bottom-center
+  chamfer_m: 0.010
+
+appearance:
+  color: "#141414"
+
+physical:
+  weight_kg: 68.0
+  handles: [ left, right, top ] # star-shaped cut-outs, two in the back of each side and one in the lid
+
+rigging:
+  flyable: false # its photographs show no fly point
+  points: []
+
+audio:
+  # NO `coverage_deg`, because the M2122's 60° x 40° come from Tecnare's datasheet and say nothing about another box.
+  drivers:
+    - { size_in: 12, type: woofer, count: 2 }
+    - { size_in: 2, type: compression-driver, count: 1 }
+    - { size_in: 1, type: compression-driver, count: 2 }
+
+  # Front-baffle openings. Positions are in the baffle frame: origin at the centre of the 0.500 x 0.960
+  # front face, +X right, +Z up.
+  layout:
+    # THE INSERT SITS 57 mm BEHIND THE FRONTMOST WOOD, with a mid mouth of 370 x 130 mm and an LF mouth of 420 x 640 mm
+    # in it, 45 mm apart. The same two side views give all of it, the inset to about 2 mm and the mouths to about 10.
+    #
+    # ARRANGEMENT AND SHAPES are as the owner describes all three tops: the mid horn above two stacked 12" LF horns that
+    # share one mouth, a 1" horn inside each of those, and every mouth straight-edged with a round throat.
+    #
+    # THE HF HORNS ARE 3D PRINTS. Their newest drawing states 140 x 70 mm over the outer edges of the mouth and 75 mm of
+    # depth. Each driver sits on a wooden cross behind its horn.
+    #
+    # WHAT STANDS BEHIND THE MOUTHS IS TAKEN FROM tecnare-m2122.yaml, because no photo of this top shows it. The LF
+    # throats, the HF horns and the wooden cross keep their distance to the frontmost wood, which is 12 mm less from
+    # this insert. The divider, the mid horn's depth and the flare laws are the same estimates as there.
+    provenance: estimated
+    inset_m: 0.057
+    features:
+      - { id: mid,   kind: horn, at_m: [ 0.0,  0.342 ], mouth_m: [ 0.37, 0.13 ], throat_in: 2.0, depth_m: 0.12,
+          profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential }
+      - { id: lf-up, kind: horn, at_m: [ 0.0,  0.075 ], mouth_m: [ 0.42, 0.314 ], throat_in: 8.6, driver_in: 12, depth_m: 0.243,
+          profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential, throat_blend_m: 0.04 }
+      - { id: hf-up, kind: horn, inside: lf-up,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.093,
+          profile: pyramid, sides: 4, throat_profile: elliptical }
+      - { id: lf-lo, kind: horn, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.42, 0.314 ], throat_in: 8.6, driver_in: 12, depth_m: 0.243,
+          profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential, throat_blend_m: 0.04,
+          join: { with: lf-up, depth_m: 0.120 } }
+      - { id: hf-lo, kind: horn, inside: lf-lo,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.093,
+          profile: pyramid, sides: 4, throat_profile: elliptical }
+      # The wooden cross, and behind it the two HF drivers. The PRV D280Ti-B is 115 mm across and 50 mm deep by its
+      # datasheet. Each part starts and ends a millimetre off its neighbours, so that no two faces share a plane.
+      - { id: plate-up,  kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.169, color: "#1c1c1c" }
+      - { id: plate-lo,  kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.25, depth_m: 0.014, setback_m: 0.169, color: "#1c1c1c" }
+      - { id: arm-up,    kind: fin, at_m: [ 0.0,  0.075 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.170, color: "#1c1c1c" }
+      - { id: arm-lo,    kind: fin, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.32, 0.020 ], depth_m: 0.011, setback_m: 0.170, color: "#1c1c1c" }
+      - { id: arm-v,     kind: fin, at_m: [ 0.0, -0.088 ], mouth_m: [ 0.020, 0.640 ], depth_m: 0.009, setback_m: 0.171, color: "#1c1c1c" }
+      - { id: driver-up, kind: fin, at_m: [ 0.0,  0.075 ], diameter_in: 4.53, depth_m: 0.050, setback_m: 0.182, color: "#1c1c1c" }
+      - { id: driver-lo, kind: fin, at_m: [ 0.0, -0.251 ], diameter_in: 4.53, depth_m: 0.050, setback_m: 0.182, color: "#1c1c1c" }
+
+mesh_override: null
+
+notes: |
+  3-way mid-high top with 5 drivers: 2x 18Sound 12NMB1000 (LF), 1x PRV D4400Ti-Nd (MF, 8 Ohm) and 2x PRV D280Ti-B
+  (HF). It has two NL4 sockets and no NL8 (owner, 2026-12-16).
+
+  Its passive crossover is a third-order Butterworth at 6.5 kHz, the M2122's MF/HF split. The design of 2026-12-16 has
+  L2 0.29 mH, C3 4.08 uF and L3 0.10 mH for the mid driver, and C1 4.08 uF, L1 0.07 mH and C2 12.24 uF for the two HF
+  drivers in parallel (4 Ohm). Those sit in reversed polarity behind an L-pad of -5 dB (1.75 Ohm series, 5.14 Ohm
+  shunt, 20 W wirewound). Whether the built board matches it is open, see SPEC-5.

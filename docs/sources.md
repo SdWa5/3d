@@ -27,8 +27,10 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 | `tecnare-m2122` | — (factory cabinet) | `datasheet` | [Tecnare L2122LT datasheet](https://www.tecnare.co/wp-content/uploads/2020/01/l2122lt.pdf) | 96 × 50 front / 34.5 rear × 52 cm, 68 kg, 60° × 40°, 150 Hz–20 kHz, crossover, impedance. Same cabinet geometry as the M2122 |
 | | | | The owner, 2026-10-15 | Target complement of 2× 18Sound 12NMB1000, 1× PRV D4400Ti-Nd and 2× PRV D280Ti-B. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) records the remaining HF work per cabinet. `Hardware/Hardware Overview.xlsx` listed an older complement (Celestion 12″, RCF ND650, B&C DE25), and its quantity of 2 counts only the factory pair. |
 | | | | [PRV D4400Ti-Nd datasheet](https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf) | 2″ exit, 200 W nominal |
-| `tecnare-m2122-clone` | Tecnare M2122 | `datasheet` | Same L2122LT datasheet, via its own originals | Outer dimensions, assumed copied exactly. [Its front differs](#the-tecnares-front). Weight is the factory figure used as a placeholder — a self-built cabinet rarely matches it |
-| | | | The owner | That three M2122-shaped tops exist: two factory, one self-built |
+| `self-built-top-2x12` | — (own design, modelled on the Tecnare M2122) | — | The owner, 2026-12-16 | That our third top is self-built and no copy of the M2122. It has the same 12NMB1000 woofers and D4400Ti-Nd as the two factory cabinets, but two PRV D280Ti-B for the highs, a crossover of its own and two NL4 sockets |
+| | | | Two side views of 2026-10-11 | [Its front](#the-tecnares-front), read within the M2122's outer dimensions. Those dimensions and the M2122's weight are placeholders, because nobody has taped or weighed this cabinet |
+| | | | The newest print drawing of its HF horns | 140 × 70 mm over the outer edges of the mouth and 75 mm deep |
+| | | | Screenshots of 2026-12-16 | The design of its crossover, in the [spec](../specs/speakers/sdwa5/self-built-top-2x12.yaml). Whether the built board matches it is open |
 | `eighteensound-2way-15` | Eighteen Sound 15″ 2 Ways Kit | `plans` | `18sound/18sound_15 2ways.pdf` — FRONT VIEW (p10) and SIDE VIEW (p12) | Dimensions read off the drawings: 420 × 800 × 335 mm; 15 mm Baltic birch; 96 mm vents |
 | | | | Same PDF, driver pages | 15W700 (8.6 kg) + ND1460 (1 kg) + XT1464 horn, crossover ≈ 1.5 kHz |
 | | | | `Hardware/Hardware Overview.xlsx` | Quantity 2, owner, 60–20000 Hz, 550 W |
@@ -122,9 +124,9 @@ Three weights are **estimates**, not measurements or published figures:
 
 | Device | kg | Basis |
 |--------|----|-------|
-| `eighteensound-2way-15` | 30 | Calculated: 1.42 m² of 15 mm birch ply at ~680 kg/m³ + braces + drivers + hardware |
+| `eighteensound-2way-15` | 41 | Calculated: 1.89 m² of 18 mm ply at ~680 kg/m³ + braces + drivers + hardware |
 | `achenbach-18` | 50 | Calculated: 2.4 m² of 18 mm ply + internal horn panels + B&C 18TBW100 + hardware |
-| `tecnare-m2122-clone` | 68 | Placeholder: the factory figure, which a self-built cabinet rarely matches |
+| `self-built-top-2x12` | 68 | Placeholder: the Tecnare M2122's figure, which another cabinet rarely matches |
 
 The whole Shared Drive was searched for weight data — 1166 files, no hits in any spreadsheet,
 document or filename. Eighteen Sound publishes no finished-cabinet weight either, since the 15″
@@ -714,7 +716,8 @@ repository to invent, so each layout carries its own `provenance` separate from 
 |--------|-------------------|------------------------------|
 | `eighteensound-2way-15` | `plans` | The kit drawings' front view dimensions both openings and their spacing: octagonal horn cut-out 362 × 285 mm centred 142.5 mm below the baffle top, Ø353 mm driver hole 502.5 mm below it. The 800 mm baffle is centred in the 836 mm outer box, so baffle-frame z maps straight onto the cabinet's frame. The **horn itself is elliptical** even though the cut-out around it is the octagon the drawing dimensions (100.7 + 160.6 + 100.7) — owner, against the cabinet. Its **flare law is in no source** — `exponential` was chosen because an XT1464 is a flared horn |
 | `achenbach-18` | `plans` | Measured out of the FreeCAD mesh: the baffle carrying the cut-out is the cabinet's **front-most panel**, and the cut-out is Ø416 mm centred on the 600 × 600 baffle. 416 mm is the driver's cut-out, not its nominal 18″ (457 mm) frame — the frame sits behind the panel and only the cone shows through. The **square grille** across the whole front between the walls is the owner's (2026-10-01) and not in the CAD, so a `mesh_override.remove` recesses the baffle 4 mm for it. Recess and grille thickness are estimates |
-| `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 130 mm of their 265 mm depth and leaves the last 135 mm divided. The HF horns' mouth of 140 × 70 mm over its outer edges and their depth of 75 mm were measured on an original horn with a folding rule on 2026-12-16 (ERP ticket TS2610-0031). [The Tecnare's front](#the-tecnares-front) names the source of the front frame, the inset, the mouths, the HF drivers and the LF throats. The divider, the mid horn's throat and depth, the heights of the LF centres and the flare laws are estimates. |
+| `tecnare-m2122` | `estimated` | The owner confirmed the mid horn above two stacked 12″ LF horns with a 1″ HF horn inside each. All five have straight-edged mouths and round throats. The LF horns share a mouth. The [spec](../specs/speakers/sdwa5/tecnare-m2122.yaml) joins the first 120 mm of their 255 mm depth and leaves the last 135 mm divided. The HF horns' mouth of 140 × 70 mm over its outer edges and their depth of 75 mm were measured on an original horn with a folding rule on 2026-12-16 (ERP ticket TS2610-0031). [The Tecnare's front](#the-tecnares-front) names the source of the front frame, the inset, the mouths, the HF drivers and the LF throats. The divider, the mid horn's throat and depth, the heights of the LF centres and the flare laws are estimates. |
+| `self-built-top-2x12` | `estimated` | The arrangement is the M2122's, as the owner describes all three tops. The front frame, the inset and both mouths are read off [two side views](#the-tecnares-front), and the HF horns' size is their newest print drawing's. What stands behind the mouths is taken from the `tecnare-m2122`, because no photograph of this top shows it |
 | `concert-audio-esx`, `concert-audio-ef6` | `estimated` | Read off PSL's photo `meshes/psl/photo-2026-10-01.jpeg` (2026-10-01, twelve ESX lying under four EF 6) at about 655 px/m, and corrected by the owner the same day: the ESX cones on 45° walls sloping back to the slot, round grilles over them, the green cross at the back of the slot, and both cabinets black with a white front |
 | `wsx-18`, `sbh-18`, `kicker-15`, `tms2`, `tms4` | `estimated` | Read off Innschleife's photo `meshes/innschleife/photo-2026-09-19.jpeg` at 640 to 715 px/m, and corrected by the owner on 2026-10-01: black folded-horn subs without ports whose angled boards stand at the front, with horn walls at 18° (WSX) and 30° (SBH), the WSX's boards a dark blue and the SBH's black. The tops' bottom section is a port horn fed by the drivers' backs, with the HF section inside it, the TMS-2's phase plug and the TMS-4's waveguide. The TMS-4 takes the black middle top's front, scaled to the datasheet size, and is black all over. The TMS-2 (#0a1228) and the kicker 15 (#090d18) are darker than the photo reads, as the owner stated. The other colours are white-balanced against the SBH's boards, which are white in the photo and the only white in it |
 | `flexy-folded-horn-hybrid` | `estimated` | Only the VVV steel brace in its mouth and its four castors, both as the owner described them on 2026-10-01. Its drivers sit deep inside the folded horn path and are not visible from outside |
@@ -727,32 +730,38 @@ The photographs are kept in the SdWa5 Shared Drive and fetched into the gitignor
 
 ### The Tecnare's front
 
-The spec draws the two originals. The self-built cabinet has another front, as the owner stated on 2026-12-24: the
-edge of an original's lid and floor is a real curve, and its side walls have no steps. The horn insert is flat.
+The two originals and our self-built top have a spec each, because their fronts differ, as the owner stated on
+2026-12-24. The edge of an original's lid and floor is a real curve. Its side walls stand ahead of the horn insert like
+the self-built top's, with one straight edge from the floor to the lid and no recess. The insert is flat in both.
 
-**The originals.** No photograph shows one of them from the front, so the readings come from these sources:
+**The originals**, `tecnare-m2122`. The photograph of the rig, `meshes/sdwa5/photo-full-rig.png`, shows them left and
+right of the self-built top at about 6 mm per pixel.
 
 | Dimension | Reading in mm | Source |
 |---|---|---|
 | Corners of lid and floor behind their middle, `bow_m` | 26: a lid reads 25.1 to 25.8, a floor board 28.3 to 31.1 | A photograph of the lids from above, and one of 2026-12-16 with a folding rule in the front. Both edges follow one circle |
 | Lid and floor, `lid_m` | 18 (17 to 18) | The L2122LT datasheet's drawing |
-| Insert behind the frontmost wood, `inset_m` | 35 (31 to 37) | The photograph with the folding rule. The datasheet draws the side walls' front edges 35 to 38 behind that wood |
+| Side walls' front edges behind the frontmost wood, `wall_inset_m` | 36 (35 to 38) | The datasheet's drawing. In the photograph of the rig the floor's corner reaches 12 to 15 past such an edge |
+| Side walls, `wall_m` | 15 (14 to 17) | The datasheet's drawing and the photograph of the rig |
+| Insert behind the frontmost wood, `inset_m` | 45 (43 to 47) | The photograph with the folding rule, where the LF mouth's lower edge covers the floor up to there. In the photograph of the rig the insert stands 8 to 15 behind the side walls' edges |
 | HF horn's mouth behind the frontmost wood | 150 | The owner's tape on 2026-12-24 |
 | Round plate behind the HF horn | 107 to 109 across, 13 to 14 thick, on four arms about 20 wide | Two photographs of 2026-12-16 along that horn |
 | HF driver behind that plate | 122 to 135 across | The same two |
 | LF throat | 213 to 223 across, 144 to 160 behind the HF horn's mouth | The same two |
 
-* The side walls end flush with the insert. That follows from the datasheet's drawing and from the owner's word that
-  they have no steps.
 * The 150 mm start at the frontmost wood. The photograph with the folding rule puts the mouth 138 to 168 mm behind it,
-  and 150 mm from the insert would be 185.
+  and 150 mm from the insert would be 195.
 * The HF driver's depth is on no photograph. The 50 mm are the PRV D280Ti-B's, which is 115 mm across.
-* The mouths of the mid and LF horns are the self-built cabinet's, because no original has been measured there. The
-  datasheet's cabinet has two separate LF mouths, so it cannot stand in.
+* The mouths of the mid and LF horns are the self-built top's, because no original has been measured there. The
+  datasheet's cabinet has two separate LF mouths, so it cannot stand in. The photograph of the rig agrees to about
+  10 mm: an original's shared LF mouth reads 426 × 644 mm there, with its lower edge 73 mm above the base.
+* One detail is not drawn. The datasheet has a narrow second board on the floor and under the lid, whose edge runs from
+  17 mm behind the frontmost wood in the middle to the side walls' edges, and the photograph with the folding rule shows
+  a line on the floor that fits it.
 
-**The self-built cabinet** is on two side views of 2026-10-11. One camera per view was fitted through the outer
-dimensions, both together over 74 equations with 20 unknowns and 2.6 pixels of error, and the front was read through
-those cameras.
+**The self-built top**, `self-built-top-2x12`, is on two side views of 2026-10-11. One camera per view was fitted
+through the M2122's outer dimensions, both together over 74 equations with 20 unknowns and 2.6 pixels of error, and
+the front was read through those cameras.
 
 | Dimension | Reading in mm |
 |---|---|

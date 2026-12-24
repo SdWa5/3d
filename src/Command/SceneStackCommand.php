@@ -33,6 +33,7 @@ use App\Scene\StackSceneWriter;
 use App\Scene\StackShape;
 use App\Scene\StackSolver;
 use App\Scene\StackTops;
+use App\Scene\StandIns;
 use App\Scene\SweepAxes;
 use App\Scene\SystemGrouping;
 use App\Scene\SystemSplit;
@@ -264,6 +265,7 @@ final class SceneStackCommand extends BaseCommand
         foreach ($specs as $spec) {
             $devices[$spec->id] = $spec;
         }
+        $devices = StandIns::pooled($devices);
 
         try {
             $this->eventOptions = SceneEventOptions::resolve($input, $this->projectDir().'/events', $devices);

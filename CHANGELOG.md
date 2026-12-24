@@ -38,6 +38,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.161.0] - 2026-12-24
+
+### Added
+
+- `self-built-top-2x12`: our third top has a spec and a model of its own. It is modelled on the Tecnare M2122 and no copy
+  of it. Its lid and floor end in three straight pieces, its side walls step back at 45° and its baffle sits 57 mm
+  behind the front.
+- `stands_in_for` on a speaker: a scene goes on asking for three `tecnare-m2122`, and the finished layout holds the
+  self-built top in the place of the one that does not exist. Generated scenes stay as they are. See
+  [A cabinet that stands in for another](docs/scenes.md#a-cabinet-that-stands-in-for-another).
+- `geometry.front_frame`: `flat_m` makes the front edge three straight pieces, and the side walls reach past the
+  baffle. `wall_m` is their thickness. Either `wall_inset_m` gives them one straight front edge, or `cheek_m` lets them
+  step back between lid and floor. Build plan version 11.
+
+### Changed
+
+- `tecnare-m2122` is the two factory cabinets, at quantity 2 instead of 3. Its side walls end in a straight edge 9 mm
+  ahead of the horn insert, which sits 45 mm behind the frontmost wood instead of 35. The HF horns, their drivers and
+  the LF throats stay where they were.
+- The catalog and `load:plan` list the two kinds of top as two devices, and `packed-convoy` is written again.
+- `detail-check` and `detail-check-turned` show the self-built top beside the M2122.
+- `README.md`, `docs/`, `TODO.md`: the third top is called self-built, no longer a clone or a copy of the M2122.
+- TODO: SCN-3 names the devices both contact sheets lack, and TOOL-3 the three models that fail `check-glb.py`.
+
+### Fixed
+
+- `docs/sources.md`: the calculated weight of `eighteensound-2way-15` is 41 kg, as in its spec, instead of 30 kg.
+- `docs/signal-chain.md`: one of the three tops is self-built, not all of them.
+- `README.md`, `docs/inventory.md`, `docs/load.md`: the totals and the load figures are today's.
+
+### Removed
+
+- TODO: the proposal of a spec for the self-built top.
+
 ## [0.160.0] - 2026-12-24
 
 ### Added

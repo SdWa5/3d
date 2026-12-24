@@ -57,6 +57,9 @@ final class SpecValidator
         foreach ($this->validateCarriedOn($specs) as $violation) {
             $violations[] = $violation;
         }
+        foreach ($this->validateStandsInFor($specs) as $violation) {
+            $violations[] = $violation;
+        }
 
         return $violations;
     }
@@ -104,6 +107,62 @@ final class SpecValidator
         }
 
         return $violations;
+    }
+
+    /**
+     * `stands_in_for` has to name a speaker of the same owner that fills the same box.
+     *
+     * A rig is solved with the named device alone and the stand-in takes its place afterwards, see
+     * {@see \App\Scene\StandIns}, so another box would leave it floating or inside its neighbour. The wood of a
+     * `front_frame` may differ, because a scene's overlap check reads the cabinet that is really placed.
+     *
+     * @param list<DeviceSpec> $specs
+     *
+     * @return list<Violation>
+     */
+    private function validateStandsInFor(array $specs): array
+    {
+        $byId = [];
+        foreach ($specs as $spec) {
+            $byId[$spec->id] = $spec;
+        }
+
+        $violations = [];
+        foreach ($specs as $spec) {
+            if (null === $spec->standsInFor) {
+                continue;
+            }
+
+            $device = $byId[$spec->standsInFor] ?? null;
+            $problem = match (true) {
+                Category::Speaker !== $spec->category => 'only applies to a speaker, which a rig deals by the unit',
+                null === $device => 'is not a device in this library',
+                null !== $device->standsInFor => 'stands in for another device itself, so name the one a rig asks for',
+                default => self::standInMismatch($spec, $device),
+            };
+            if (null !== $problem) {
+                $violations[] = new Violation($spec->sourcePath, "stands_in_for '{$spec->standsInFor}' {$problem}");
+            }
+        }
+
+        return $violations;
+    }
+
+    private static function standInMismatch(DeviceSpec $spec, DeviceSpec $device): ?string
+    {
+        $different = array_keys(array_filter([
+            'owner' => $spec->owner !== $device->owner,
+            'category' => $spec->category !== $device->category,
+            'subtype' => $spec->subtype !== $device->subtype,
+            'geometry.shape' => $spec->shape !== $device->shape,
+            'geometry.dimensions_m' => $spec->dimensions->toArray() !== $device->dimensions->toArray(),
+            'geometry.back_width_m' => $spec->backWidth !== $device->backWidth,
+            'geometry.front_height_m' => $spec->frontHeight !== $device->frontHeight,
+        ]));
+
+        return [] === $different
+            ? null
+            : sprintf('needs the same %s, because a rig is solved with that device alone', implode(', ', $different));
     }
 
     /**

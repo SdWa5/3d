@@ -55,7 +55,7 @@ final class OutlineTest extends TestCase
                 'shape' => 'trapezoid',
                 'dimensions_m' => ['width' => 0.5, 'height' => 0.96, 'depth' => 0.52],
                 'back_width_m' => 0.345,
-                'front_frame' => ['lid_m' => 0.018, 'bow_m' => 0.026],
+                'front_frame' => ['lid_m' => 0.018, 'bow_m' => 0.026, 'wall_m' => 0.015, 'wall_inset_m' => 0.036],
             ],
             'appearance' => ['grille' => null],
         ]), 0.0);

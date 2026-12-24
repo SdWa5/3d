@@ -45,6 +45,21 @@ final class PlacedDevice
     ) {
     }
 
+    /** The same place taken by another cabinet, one that stands in for the device the scene names. */
+    public function withDevice(DeviceSpec $device): self
+    {
+        return new self(
+            $this->placementId,
+            $device,
+            $this->position,
+            $this->orientation,
+            $this->seated,
+            $this->aimLines,
+            $this->flyPoint,
+            $this->scaleZ,
+        );
+    }
+
     /**
      * The cabinet's extent relative to its slot, after rotation and after being lifted back onto it.
      *

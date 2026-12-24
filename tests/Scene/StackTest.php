@@ -341,7 +341,7 @@ final class StackTest extends TestCase
         ]);
 
         $of = static fn (string $id): array => array_values(array_filter($placed, static fn (PlacedDevice $e): bool => $id === $e->device->id));
-        $throws = $of('tecnare-m2122');
+        $throws = [...$of('tecnare-m2122'), ...$of('self-built-top-2x12')];
         $fills = $of('eighteensound-2way-15');
         self::assertCount(3, $throws);
         self::assertCount(2, $fills);

@@ -8,8 +8,8 @@
 #
 #   bin/console scene:pack --owner=sdwa5 --owner=sepp --write
 #
-# opel-movano-l4h3 — 1018.0 kg of 1024.0 kg payload, 14 units
-# fiat-ducato-250-l3h2 — 996.3 kg of 1000.0 kg payload, 14 units
+# opel-movano-l4h3 — 1018.3 kg of 1024.0 kg payload, 14 units
+# fiat-ducato-250-l3h2 — 996.0 kg of 1000.0 kg payload, 14 units
 # trailer-750kg — 549.3 kg of 550.0 kg payload, 4 units
 #
 id: packed-convoy
@@ -58,30 +58,24 @@ placements:
     at: [ -0.355, 6.51 ]
     packed: true
 
-  - id: opel-movano-l4h3-achenbach-18-10
-    device: achenbach-18
+  - id: opel-movano-l4h3-tecnare-m2122-10
+    device: tecnare-m2122
+    at: [ 0.24, 6.52 ]
+
+  - id: opel-movano-l4h3-tecnare-m2122-11
+    device: tecnare-m2122
     at: [ -0.3845, 3.79 ]
     on: opel-movano-l4h3-flexy-folded-horn-hybrid-3
 
-  - id: opel-movano-l4h3-achenbach-18-11
+  - id: opel-movano-l4h3-achenbach-18-12
     device: achenbach-18
     at: [ 0.2265, 3.79 ]
     on: opel-movano-l4h3-flexy-folded-horn-hybrid-4
 
-  - id: opel-movano-l4h3-achenbach-18-12
+  - id: opel-movano-l4h3-achenbach-18-13
     device: achenbach-18
     at: [ -0.3845, 4.774 ]
     on: opel-movano-l4h3-flexy-folded-horn-hybrid-5
-
-  - id: opel-movano-l4h3-achenbach-18-13
-    device: achenbach-18
-    at: [ 0.2265, 4.774 ]
-    on: opel-movano-l4h3-flexy-folded-horn-hybrid-6
-
-  - id: opel-movano-l4h3-rack-power-12u-14
-    device: rack-power-12u
-    at: [ -0.3845, 5.758 ]
-    on: opel-movano-l4h3-flexy-folded-horn-hybrid-7
 
   - id: fiat-ducato-250-l3h2
     device: fiat-ducato-250-l3h2
@@ -126,21 +120,26 @@ placements:
     at: [ -0.4055, 12.117 ]
     on: fiat-ducato-250-l3h2-flexy-folded-horn-hybrid-3
 
-  - id: fiat-ducato-250-l3h2-tecnare-m2122-10
-    device: tecnare-m2122
+  - id: fiat-ducato-250-l3h2-self-built-top-2x12-10
+    device: self-built-top-2x12
     at: [ -0.451, 13.863 ]
 
-  - id: fiat-ducato-250-l3h2-tecnare-m2122-11
-    device: tecnare-m2122
-    at: [ 0.069, 13.863 ]
+  - id: fiat-ducato-250-l3h2-achenbach-18-11
+    device: achenbach-18
+    at: [ 0.119, 13.953 ]
 
-  - id: fiat-ducato-250-l3h2-tecnare-m2122-12
-    device: tecnare-m2122
-    at: [ 0.2055, 12.117 ]
-    on: fiat-ducato-250-l3h2-flexy-folded-horn-hybrid-4
+  - id: fiat-ducato-250-l3h2-achenbach-18-12
+    device: achenbach-18
+    at: [ 0.119, 13.953 ]
+    on: fiat-ducato-250-l3h2-achenbach-18-11
 
   - id: fiat-ducato-250-l3h2-achenbach-18-13
     device: achenbach-18
+    at: [ 0.2055, 12.117 ]
+    on: fiat-ducato-250-l3h2-flexy-folded-horn-hybrid-4
+
+  - id: fiat-ducato-250-l3h2-rack-power-12u-14
+    device: rack-power-12u
     at: [ -0.4055, 13.101 ]
     on: fiat-ducato-250-l3h2-flexy-folded-horn-hybrid-5
 
@@ -177,7 +176,7 @@ notes: |
   
   WHAT THE LAYOUT RULE CANNOT DO, which is a statement about the rule rather than about the
   vans — a tighter pack would handle these:
-    truss-f33-2m has no room left in fiat-ducato-250-l3h2
+    truss-f33-2m has no room left in opel-movano-l4h3
     generator-25kva stands 1.200 m proud on trailer-750kg, an open bed with no roof to check it against
     truss-tower-4m stands 1.750 m proud on trailer-750kg, an open bed with no roof to check it against
     truss-f33-2m stands 2.000 m proud on trailer-750kg, an open bed with no roof to check it against

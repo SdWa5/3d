@@ -94,7 +94,7 @@ final class DeviceSpecTest extends TestCase
      */
     public function testWithQuantityChangesTheCountAndNothingElse(): void
     {
-        $spec = SpecFactory::spec(['quantity' => 4]);
+        $spec = SpecFactory::spec(['quantity' => 4, 'stands_in_for' => 'top-b']);
 
         $brought = $spec->withQuantity(2);
 

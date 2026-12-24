@@ -64,7 +64,8 @@ ddev exec bin/console scene:build && ddev exec bin/console scene:render full-rig
 | `achenbach-18` | **Committed**, in [`published/achenbach-18/cad/`](../published/achenbach-18/cad/), because SdWa5 drew it. Nothing to fetch | `achenbach-18.stl` is the `mesh_override`, meshed from `achenbach-18.FCStd` |
 | `eighteensound-2way-15` | **Committed**, in [`published/eighteensound-2way-15/cad/`](../published/eighteensound-2way-15/cad/), because SdWa5 drew it. Nothing to fetch | `eighteensound-2way-15.stl` is the `mesh_override`, meshed from `eighteensound-2way-15.FCStd` |
 | `skram` | Josh Ricci's [SKRAM DIY Package](https://www.jwsound.live/designs/riccis-skram-subwoofer) is a public [zip download](https://drive.google.com/file/d/1FEIZzg-jLDTtxQ3lSJsaEyAMDtmdip2P/view) | Its `STEP Files/SKRAM 3D.step` is our `meshes/skram.step`, byte for byte. Saved as that name and meshed as below, it gives the `mesh_override` `meshes/skram.stl`. Not committed until Josh Ricci agrees, see SPEC-19 in [`../TODO.md`](../TODO.md) |
-| `tecnare-m2122`, `tecnare-m2122-clone` | — | No 3D anywhere; datasheet line drawings only |
+| `tecnare-m2122` | — | No 3D anywhere; datasheet line drawings only |
+| `self-built-top-2x12` | — | No 3D of the cabinet; photographs only |
 
 ## Converting CAD — `ddev mesh-convert`
 
