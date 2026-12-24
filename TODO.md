@@ -60,7 +60,7 @@ pairs beat every single owner.
 Settled with the owner on 2026-10-04, so a new session can act on it without re-deriving it. The owner put the builder
 first on 2026-12-24. Each open decision stands right before the work it unblocks.
 
-1. **Decide the four questions of SCN-14** (owner), then build **SCN-14, the builder in the browser**.
+1. **SCN-14, the builder in the browser**, as the owner decided it on 2026-12-24.
 2. **GEO-17, a riser under the outer tops**, checked against the three `_solo/` examples. The riser is stated
    per system in the event file and reaches the generator as `--system-riser=<system>:<device>`, decided by the owner
    on 2026-10-04.
@@ -87,7 +87,7 @@ for planning a sound system. SCN-14 moved here from SCN and keeps its id.
 
 | ID     | Item | Prio | Buys | Needs | State |
 |--------|------|------|------|-------|-------|
-| SCN-14 | **An interactive builder in the browser.** Requested by the owner on 2026-10-03 and decided as a web app the same day. Cabinets are picked from the specs, moved by drag and drop, snap to each other and end up in a scene file. It is the first step towards VIS-1. What the first version does is in the section | P1 | a rig laid out by hand without Blender | decision, four of them in the section | open |
+| SCN-14 | **An interactive builder in the browser.** Requested by the owner on 2026-10-03 and decided as a web app the same day. Cabinets are picked from the specs, moved by drag and drop, snap to each other and end up in a scene file. It is the first step towards VIS-1. What the first version does is in the section | P1 | a rig laid out by hand without Blender | — | open |
 | WEB-1  | **Everything else the two sites can do.** Requested by the owner on 2026-12-24 for some later point and listed in the section. A line there becomes a row of its own when it is picked up | P5 | — | SCN-14 | open |
 
 #### SCN-14 — the first version and its decisions
@@ -100,25 +100,25 @@ for planning a sound system. SCN-14 moved here from SCN and keeps its id.
   shown. Symmetry snapping is wanted where it stays simple, which means equal gaps and equal column and row sizes.
 * The number of cabinets, weight, width and height are shown while building, and a person of 1.75 m stands beside the
   wall for scale. The owner singled the person out on 2026-12-24.
-* A scene file can be opened and saved.
+* A scene file can be opened, and the wall is saved as a new one.
 
 **What exists already.** `models:build` writes 40 `.glb` models of 4.7 MB together (2026-12-24), so a browser can load
 the whole library. The rules for stability and overlaps are in `src/Scene/`, such as `Stability::tips()`, and a JSON API
 can ask them, so no rule has to exist twice. A web part does not exist yet. The proposed stack is the one of the
 `sdwa5-dsp` editor, Symfony with AssetMapper and Stimulus and no build step.
 
-**Decisions by the owner**
+**Decided by the owner on 2026-12-24**
 
-1. **2D or 3D first.** The owner asked for a fast 2D editor first on 2026-10-03, and both examples are 3D builders. The
-   proposal is 3D from the start with [three.js](https://threejs.org) (MIT), because fixed front and plan cameras in it
-   give the 2D view from the same code.
-2. **What an edited generated scene becomes.** The proposal is explicit placements in a new file outside
-   `scenes/generated/`, because `build:all` rewrites every file that carries a recorded command.
-3. **What compatibility with `sdwa5-dsp` means.** The proposal is two apps on the same stack, where a speaker gets its
-   DSP output through SIG-1. One shared app would need PHP 8.4, and this project runs on 8.3.
-4. **Where it runs.** The proposal is locally in ddev first, where it can write scene files. Sharing a wall and opening
-   it on a phone need a public host, and before that SPEC-19 has to be settled, because the SKRAM's mesh has no stated
-   terms.
+1. **3D from the start.** The proposed library is [three.js](https://threejs.org) (MIT). Fixed front and plan cameras in
+   it also give the 2D view asked for on 2026-10-03.
+2. **An edited scene is saved as a new file**, also one from `scenes/generated/`, which `build:all` would rewrite.
+   (proposal) The browser offers it as a download. The server then stores nothing and needs no login, and a scene that
+   should stay is committed under `scenes/`.
+3. **A link to `sdwa5-dsp` may follow at some later point.** It would give a speaker its DSP output through SIG-1, and
+   the first version does not wait for it.
+4. **It runs on the Contabo VPS**, item 69 in the [TODO of sdwa5-vps](https://github.com/SdWa5/vps/blob/main/TODO.md).
+   About 2 GB of RAM are available there, so Blender stays off it and the models are built elsewhere. A build from a
+   fresh checkout shows the SKRAM as a plain block, because `meshes/` is not committed, so nothing waits for SPEC-19.
 
 #### WEB-1 — what the two sites have beyond the first version
 
@@ -131,7 +131,7 @@ measurement, wiring diagrams and an event log exist in `sdwa5-dsp`, and the soun
 | Number of trips to the event                           | Build Your Soundsystem | `load:plan` for one journey               | a second journey for what stays behind                                                |
 | Budget from own prices                                 | Build Your Soundsystem | —                                         | prices stay in the browser, so none enters the repository                             |
 | Parts list and build sheet as a PDF                    | Build Your Soundsystem | the report of `scene:build`               | one sheet with picture, cabinets, weight, rack and load                               |
-| Sharing by link or QR code, and building together      | Build Your Soundsystem | —                                         | a public host                                                                         |
+| Sharing by link or QR code, and building together      | Build Your Soundsystem | —                                         | a link that carries the wall, and a live connection for building together             |
 | The wall in one's own room on a phone (AR)             | Build Your Soundsystem | the `.glb` models                         | a viewer such as [`<model-viewer>`](https://modelviewer.dev) (Apache-2.0)             |
 | Posters and short videos of the wall                   | Build Your Soundsystem | videos through `scene:fly-through`        | posters                                                                               |
 | Works offline and installs on a phone                  | both                   | —                                         | a service worker and a manifest                                                       |
