@@ -111,9 +111,9 @@ can ask them, so no rule has to exist twice. A web part does not exist yet. The 
 
 1. **3D from the start.** The proposed library is [three.js](https://threejs.org) (MIT). Fixed front and plan cameras in
    it also give the 2D view asked for on 2026-10-03.
-2. **An edited scene is saved as a new file**, also one from `scenes/generated/`, which `build:all` would rewrite.
-   (proposal) The browser offers it as a download. The server then stores nothing and needs no login, and a scene that
-   should stay is committed under `scenes/`.
+2. **An edited scene is saved as a new file**, also one from `scenes/generated/`, which `build:all` would rewrite. The
+   browser offers it as a download, and a scene that should stay is committed under `scenes/`. Saving on the server may
+   follow at some later point and needs a login then.
 3. **A link to `sdwa5-dsp` may follow at some later point.** It would give a speaker its DSP output through SIG-1, and
    the first version does not wait for it.
 4. **It runs on the Contabo VPS**, item 69 in the [TODO of sdwa5-vps](https://github.com/SdWa5/vps/blob/main/TODO.md).
