@@ -748,7 +748,7 @@ right of the self-built top at about 6 mm per pixel.
 | Round plate behind the HF horn | 107 to 109 across, 13 to 14 thick, on four arms about 20 wide | Two photographs of 2026-12-16 along that horn |
 | HF driver behind that plate | 122 to 135 across | The same two |
 | LF throat | 213 to 223 across, 144 to 160 behind the HF horn's mouth | The same two |
-| Lip of the divider between the LF horns | 229 behind the frontmost wood, level with the cross behind the HF horns, and 20 thick | The owner on 2026-12-24, from memory: almost flush with the cross. Three photographs of 2026-12-16 show the cross ending on the lip, and in the photograph of the rig the lip is about as thick as the cross's arms |
+| Lip of the divider between the LF horns | 229 behind the frontmost wood, level with the cross behind the HF horns. Drawn 20 thick | The owner on 2026-12-24, from memory: almost flush with the cross. Three photographs of 2026-12-16 show the cross ending on the lip. In the photograph of the rig the lip reads 23 to 28 thick on an original and 15 on the self-built top, so its thickness is an estimate |
 
 * The 150 mm start at the frontmost wood. The photograph with the folding rule puts the mouth 138 to 168 mm behind it,
   and 150 mm from the insert would be 195.

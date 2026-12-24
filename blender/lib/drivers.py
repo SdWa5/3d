@@ -67,8 +67,8 @@ _JOIN_WEDGE_M = 0.060
 
 _JOIN_WEDGE_RINGS = 4
 
-# How thick that edge is. It is the edge of a board and not a knife: on both kinds of Tecnare top it stands about
-# as high as the 20 mm arms of the wooden cross that end on it.
+# How thick that edge is. It is the edge of a board and not a knife: a photograph shows it 15 to 28 mm thick on the
+# two kinds of Tecnare top, and one value serves every joined pair.
 _JOIN_WEDGE_EDGE_M = 0.020
 
 # The radius a carved opening's mouth is rolled over with, where the flat baffle meets the flare walls,

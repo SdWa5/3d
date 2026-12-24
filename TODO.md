@@ -308,9 +308,9 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 1. **The Tecnare baffle.** Tape an original, because the mouths of its mid and LF horns in the spec are
    [the self-built top's](docs/sources.md#the-tecnares-front). Measure both mouths and their heights above the
    base first, then the way back to the flat horn insert from the frontmost wood and from the side walls' edges, the
-   depth of the mid horn, the way from the frontmost wood to the divider's lip, the HF driver's diameter and depth, the
-   throats of the mid and LF horns, and the depth of the handle recesses. Label each reading by cabinet and keep the
-   rest marked as estimates.
+   depth of the mid horn, the way from the frontmost wood to the divider's lip and that lip's thickness, the HF
+   driver's diameter and depth, the throats of the mid and LF horns, and the depth of the handle recesses. Label each
+   reading by cabinet and keep the rest marked as estimates.
 2. **The three estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg), `achenbach-18` (50 kg) and
    `self-built-top-2x12` (68 kg, the Tecnare M2122's). None exists in any source, and Eighteen Sound publishes no
    finished weight for a DIY kit.
