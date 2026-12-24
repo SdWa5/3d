@@ -33,9 +33,10 @@ pairs beat every single owner.
 * **Everything is sorted by priority.** Rows inside a table are sorted by Prio, and a section sits where its own top row
   does. Ties keep the order they already had rather than being re-argued.
 * **IDs are stable and never renumbered**, so `GEO-2` keeps meaning `GEO-2` when rows are added, moved or deleted.
-* **Prio.** `P1` blocks the goal above. `P2` is a real defect or a wanted feature. `P3` is done when the area is next
-  touched. `P4` is wanted, but nothing waits on it and it may sit for a long time. `P5` and beyond is a direction rather
-  than a task, kept because knowing where the project might go changes how the things above it are built.
+* **Prio.** `P1` blocks the goal above or was put first by the owner. `P2` is a real defect or a wanted feature. `P3` is
+  done when the area is next touched. `P4` is wanted, but nothing waits on it and it may sit for a long time. `P5` and
+  beyond is a direction rather than a task, kept because knowing where the project might go changes how the things above
+  it are built.
 * **Buys** is the measured payoff. `—` means it buys nothing measurable and is wanted for its own sake.
 * **Needs** names the IDs that must land first, `decision` when a question has to be answered before any code, or
   `phys` when it takes physical work (tape measure, hanging scale, opening a rack).
@@ -48,34 +49,98 @@ pairs beat every single owner.
   owner. When it gets unwieldy it is compacted first, and only genuine reference material moves into `docs/`.
 * **Runtime is not a constraint on this project**, stated by the user. No estimate, design or priority here may trade
   coverage for speed. Measure it, record it, and do not treat it as a blocker.
-* **GEO, SYM and ALN together are the highest priority**, because geometry, symmetry and alignment are one placement
-  problem seen from three sides. While working inside any of them, fix every bug hit and implement every related item it
-  turns up immediately rather than filing it for later.
+* **After the builder (SCN-14), GEO, SYM and ALN together are the highest priority**, because geometry, symmetry and
+  alignment are one placement problem seen from three sides. While working inside any of them, fix every bug hit and
+  implement every related item it turns up immediately rather than filing it for later.
 * **Every silhouette rule is a width in metres, never a cabinet count**, stated by the owner for the pyramid, the V and
   the tower alike. They all live in `StackChecks::silhouetteProblem()`, and anything new goes there too.
 
 ### The order to pick things up in
 
-Settled with the owner on 2026-10-04, so a new session can act on it without re-deriving it. Each open decision stands
-right before the work it unblocks.
+Settled with the owner on 2026-10-04, so a new session can act on it without re-deriving it. The owner put the builder
+first on 2026-12-24. Each open decision stands right before the work it unblocks.
 
-1. **GEO-17, a riser under the outer tops**, checked against the three `_solo/` examples. The riser is stated
+1. **Decide the four questions of SCN-14** (owner), then build **SCN-14, the builder in the browser**.
+2. **GEO-17, a riser under the outer tops**, checked against the three `_solo/` examples. The riser is stated
    per system in the event file and reaches the generator as `--system-riser=<system>:<device>`, decided by the owner
    on 2026-10-04.
-2. **Decide ALN-4** (owner), whether per-tier `align` stays limited to the top tier.
-3. **Decide where GEO-14's weights live** (owner), then **GEO-14's quarter 4**, the deepest cabinets in the
+3. **Decide ALN-4** (owner), whether per-tier `align` stays limited to the top tier.
+4. **Decide where GEO-14's weights live** (owner), then **GEO-14's quarter 4**, the deepest cabinets in the
    inner stacks.
-4. **Agree or reject GEO-20** (owner), then build it.
-5. **Decide SIG-3** (owner), whether an amp channel lives on the amp or on the speaker. It unblocks SIG-1.
-6. **SCN-2, SCN-8 and SCN-1**, the scene fixes in renders the owner named.
-7. **TOOL-12**, `scene:stack` compiling each candidate twice, the sibling of TOOL-11.
-8. **Decide CVR-2** (owner), whether the sweep keeps offering `free` where the pyramid solves.
-9. **Decide TOOL-20, then TOOL-21** (owner). TOOL-21's path filter waits on TOOL-20.
-10. **Decide TOOL-19 and GEO-15** (owner).
+5. **Agree or reject GEO-20** (owner), then build it.
+6. **Decide SIG-3** (owner), whether an amp channel lives on the amp or on the speaker. It unblocks SIG-1.
+7. **SCN-2, SCN-8 and SCN-1**, the scene fixes in renders the owner named.
+8. **TOOL-12**, `scene:stack` compiling each candidate twice, the sibling of TOOL-11.
+9. **Decide CVR-2** (owner), whether the sweep keeps offering `free` where the pyramid solves.
+10. **Decide TOOL-20, then TOOL-21** (owner). TOOL-21's path filter waits on TOOL-20.
+11. **Decide TOOL-19 and GEO-15** (owner).
 
-**Parked at P4 and outside this order** are CVR-1 (deferred by the owner), SIG-8, SCN-14, LOAD-2, TOOL-26 and TOOL-27. The owner
+**Parked at P4 and outside this order** are CVR-1 (deferred by the owner), SIG-8, LOAD-2, TOOL-26 and TOOL-27. The owner
 postponed LOAD-2, the Movano on a scale, on 2026-10-04, because it takes real effort and several things it needs are
 not set yet.
+
+## WEB · the builder in the browser
+
+**Put first by the owner on 2026-12-24.** The examples are
+[Build Your Soundsystem](https://buildyoursoundsystem.com/build/) and [STM-D](https://stm-d.com), two free browser apps
+for planning a sound system. SCN-14 moved here from SCN and keeps its id.
+
+| ID     | Item | Prio | Buys | Needs | State |
+|--------|------|------|------|-------|-------|
+| SCN-14 | **An interactive builder in the browser.** Requested by the owner on 2026-10-03 and decided as a web app the same day. Cabinets are picked from the specs, moved by drag and drop, snap to each other and end up in a scene file. It is the first step towards VIS-1. What the first version does is in the section | P1 | a rig laid out by hand without Blender | decision, four of them in the section | open |
+| WEB-1  | **Everything else the two sites can do.** Requested by the owner on 2026-12-24 for some later point and listed in the section. A line there becomes a row of its own when it is picked up | P5 | — | SCN-14 | open |
+
+#### SCN-14 — the first version and its decisions
+
+**The first version**
+
+* Speakers, stands, truss and lights are dragged into the room from a searchable list of the specs. Each can be copied,
+  turned, tilted, laid on its side and removed.
+* A dragged cabinet lands on what stands below it. It snaps to its neighbours, and also to the grid while the grid is
+  shown. Symmetry snapping is wanted where it stays simple, which means equal gaps and equal column and row sizes.
+* The number of cabinets, weight, width and height are shown while building, and a person of 1.75 m stands beside the
+  wall for scale. The owner singled the person out on 2026-12-24.
+* A scene file can be opened and saved.
+
+**What exists already.** `models:build` writes 40 `.glb` models of 4.7 MB together (2026-12-24), so a browser can load
+the whole library. The rules for stability and overlaps are in `src/Scene/`, such as `Stability::tips()`, and a JSON API
+can ask them, so no rule has to exist twice. A web part does not exist yet. The proposed stack is the one of the
+`sdwa5-dsp` editor, Symfony with AssetMapper and Stimulus and no build step.
+
+**Decisions by the owner**
+
+1. **2D or 3D first.** The owner asked for a fast 2D editor first on 2026-10-03, and both examples are 3D builders. The
+   proposal is 3D from the start with [three.js](https://threejs.org) (MIT), because fixed front and plan cameras in it
+   give the 2D view from the same code.
+2. **What an edited generated scene becomes.** The proposal is explicit placements in a new file outside
+   `scenes/generated/`, because `build:all` rewrites every file that carries a recorded command.
+3. **What compatibility with `sdwa5-dsp` means.** The proposal is two apps on the same stack, where a speaker gets its
+   DSP output through SIG-1. One shared app would need PHP 8.4, and this project runs on 8.3.
+4. **Where it runs.** The proposal is locally in ddev first, where it can write scene files. Sharing a wall and opening
+   it on a phone need a public host, and before that SPEC-19 has to be settled, because the SKRAM's mesh has no stated
+   terms.
+
+#### WEB-1 — what the two sites have beyond the first version
+
+Read on 2026-12-24. Truss, lights, the load check (`load:plan`) and cabinet plans (`published/`) exist here,
+measurement, wiring diagrams and an event log exist in `sdwa5-dsp`, and the sound handbook is in `docs`.
+
+| Feature                                                | Site                   | Here today                                | Missing                                                                               |
+|--------------------------------------------------------|------------------------|-------------------------------------------|---------------------------------------------------------------------------------------|
+| Amp rack with rack units, weight and a power check     | Build Your Soundsystem | the limiter arithmetic, `LimiterSetting`  | amplifier specs and channels, so SPEC-9, SIG-3 and SIG-1 come first                   |
+| Number of trips to the event                           | Build Your Soundsystem | `load:plan` for one journey               | a second journey for what stays behind                                                |
+| Budget from own prices                                 | Build Your Soundsystem | —                                         | prices stay in the browser, so none enters the repository                             |
+| Parts list and build sheet as a PDF                    | Build Your Soundsystem | the report of `scene:build`               | one sheet with picture, cabinets, weight, rack and load                               |
+| Sharing by link or QR code, and building together      | Build Your Soundsystem | —                                         | a public host                                                                         |
+| The wall in one's own room on a phone (AR)             | Build Your Soundsystem | the `.glb` models                         | a viewer such as [`<model-viewer>`](https://modelviewer.dev) (Apache-2.0)             |
+| Posters and short videos of the wall                   | Build Your Soundsystem | videos through `scene:fly-through`        | posters                                                                               |
+| Works offline and installs on a phone                  | both                   | —                                         | a service worker and a manifest                                                       |
+| A library of several hundred known cabinets            | both                   | 40 devices of five systems, 27 speakers   | (internal)                                                                            |
+| Calculators and a crossover simulator                  | STM-D                  | —                                         | in the TODO of `sdwa5-dsp`, section Editor                                            |
+| Courses with questions, and ear training               | STM-D                  | the sound handbook in `docs`              | in the TODO of `docs`, item 11                                                        |
+
+**Own specs, models and code.** Build Your Soundsystem forbids reusing its 3D models and renders without written
+permission, and STM-D reserves its illustrations, so nothing is taken from either without a yes.
 
 ## GEO · placement geometry
 
@@ -577,7 +642,8 @@ a load-bearing tier.
 | SCN-4  | Daylight renders: the insides of speakers come out a little too dark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | P3   | —                                                               | —              | open     |
 | SCN-5  | Finish the scene work, see [docs/scenes.md](docs/scenes.md). `scene:build` itself is done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | P3   | —                                                               | —              | partial  |
 | SCN-6  | Connect the fly-through preview with a new project from the [audio routing table](https://docs.google.com/spreadsheets/d/1lLv8RN6I70Efh1ktJXTcqyx2qMsr7obSXus2ypfaWUs/edit?gid=1412726604#gid=1412726604)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | P3   | —                                                               | —              | open     |
-| SCN-14 | **An interactive edit mode, starting as a fast 2D editor.** Requested by the owner on 2026-10-03. Placements are moved by drag and drop and written back to the scene file. With the grid shown, a dragged cabinet snaps to the grid and to other objects, and with the grid hidden it snaps to objects only. Symmetry snapping is wanted where it stays simple, which means equal gaps and equal column and row sizes. Speakers can be added from the specs and removed. It is the first step towards VIS-1, without its live solve, coverage or Blender. **It is built as a web app**, as the owner decided on 2026-10-03, and it should leave room for full compatibility with the `sdwa5-dsp` project later. Building it on the same stack as the `sdwa5-dsp` browser editor is therefore the proposal, which means Symfony with AssetMapper and Stimulus, no build step and a JSON API | P4   | —  | decision on the view (front, plan or both), on whether an edited generated scene stays a constraint set or becomes explicit placements, and on what compatibility with `sdwa5-dsp` means, for example one shared app or each speaker linked to a DSP output | open     |
+| SCN-17 | **A person for scale in the renders.** Requested by the owner on 2026-12-24. `scene:render` names the devices with `--labels`, but nothing in the picture says how tall the rig is. (proposal) An option `--person` sets a plain figure of 1.75 m, built from simple solids, beside the rig on the line of its front. It belongs to the picture and not to the scene, the way `RenderPlan::forScene()` adds the aim lines and widens the frame for them, so weight, footprint and load plan never count it. SCN-14 shows the same figure | P3 | a height read at a glance | — | open |
+| SCN-18 | **The example scene `full-rig` no longer exists.** `scenes/full-rig.yaml` was deleted on 2026-08-11 (0.37.0), and eight example commands in `README.md`, `docs/pipeline.md` and `docs/scenes.md` still name it. Use a scene that exists, such as `full-rig-stereo`, and check the text around it, because the README describes the cabinets of the old one | P3 | documented commands that find their scene | — | proposal |
 | SCN-15 | **An isometric camera on `scene:render`.** Requested by the owner on 2026-11-20. Every preset in `CameraPreset` is a perspective lens today, so a long sub wall shrinks towards its far end and two scenes rendered side by side are not at one scale. A true isometric view is an orthographic camera on the direction (1, −1, 0.816), framed by `ortho_scale` from the scene's size the way the lens presets are framed by distance, so every cabinet keeps its real proportions and widths can be read and compared. `BuildAllCommand` already lists an `iso` camera name, which no preset backs. The standalone builds' `previews.ortho()` shows the Blender side is a few lines | P4 | renders at one scale, comparable across scenes, and a base for SCN-9 | — | open |
 | SCN-16 | **A 2D preview in well under a second, without Blender.** Requested by the owner on 2026-11-20. `--quick-preview` still starts Blender and takes about 8 s per picture, which is too slow to look through thousands of generated scenes. The render record `scene:build` keeps since 0.152.0 already holds every placement's `worldBox`, category and front direction in `RenderPlacement`, so a new `scene:preview` can draw an SVG front view and plan view straight from it, one coloured rectangle per cabinet with its front edge marked, plus the stack's width, height and sub/top transition line. It is the cheap way to SCN-9's overview, shares its drawing with SCN-14's 2D editor and is the format CVR-4's Drive setups already use | P4 | a look at any scene in milliseconds, and a contact sheet of a whole inventory | — | open |
 
