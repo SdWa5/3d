@@ -7,6 +7,7 @@ namespace App\Build;
 use App\Scene\Focus;
 use App\Spec\DeviceSpec;
 use App\Spec\Driver;
+use App\Spec\HandleRecess;
 use App\Spec\Provenance;
 use App\Spec\RiggingPoint;
 
@@ -44,8 +45,8 @@ final class BuildPlan
             // `transport_m`, for which the bpy side builds a second collection `<id>@packed` that a pack instances;
             // 10 added `front_frame`, which bows the shell's front and sets the baffle back behind it, and the round
             // `fin`, which is drawn as a disc; 11 made the recess of a `front_frame` two rings of corners instead of a
-            // box, because its side walls reach past the baffle.
-            'plan_version' => 11,
+            // box, because its side walls reach past the baffle; 12 lets an entry of `handles` be such a pair of rings.
+            'plan_version' => 12,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,
@@ -91,7 +92,12 @@ final class BuildPlan
             ],
             'physical' => [
                 'weight_kg' => $spec->weightKg,
-                'handles' => $spec->handles,
+                // A plain name is a face that gets the builder's default slot. A stated recess arrives as the two rings
+                // of corners to cut between, one pair for each place it is cut at.
+                'handles' => array_merge(...array_map(
+                    static fn (string|HandleRecess $handle): array => is_string($handle) ? [$handle] : $handle->cutters($spec),
+                    $spec->handles,
+                )),
                 'castors' => $spec->castors?->toArray(),
             ],
             'rigging' => [

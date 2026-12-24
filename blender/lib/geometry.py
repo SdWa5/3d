@@ -351,6 +351,13 @@ def _subtract(body, cutter, name):
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
+def _cut_between(plan, body, rings, name):
+    """Cut the solid between two rings of corners that face each other out of the shell."""
+    first, second = rings
+    cutter = _mesh_object("%s-%s" % (plan["id"], name), [*first, *second], _loft_faces(len(first)), None)
+    _subtract(body, cutter, name)
+
+
 def cut_front_recess(plan, body, front_y):
     """Cut the space in front of a recessed baffle out of the shell. Returns the y the baffle stands at.
 
@@ -362,16 +369,17 @@ def cut_front_recess(plan, body, front_y):
     if not frame:
         return front_y
 
-    first, second = frame["recess_m"]
-    corners = [*first, *second]
-    cutter = _mesh_object("%s-front-recess" % plan["id"], corners, _loft_faces(len(first)), None)
-    _subtract(body, cutter, "front-recess")
+    _cut_between(plan, body, frame["recess_m"], "front-recess")
 
-    return max(corner[1] for corner in corners)
+    return max(corner[1] for ring in frame["recess_m"] for corner in ring)
 
 
 def cut_handles(plan, body, front_height):
-    """Cut handle recesses into the shell for every side listed in the spec."""
+    """Cut the handle recesses into the shell.
+
+    A plain name gets the default slot below. A recess the spec states with its size and places arrives as two rings of
+    corners that already stand on the wall, so it is only cut.
+    """
     handles = plan["physical"]["handles"]
     if not handles:
         return
@@ -391,6 +399,9 @@ def cut_handles(plan, body, front_height):
     }
 
     for side in handles:
+        if not isinstance(side, str):
+            _cut_between(plan, body, side, "handle")
+            continue
         placement = placements.get(side)
         if placement is None:
             print("sdwa5-3d: ignoring unknown handle side %r" % side)

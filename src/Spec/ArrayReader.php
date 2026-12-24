@@ -235,7 +235,7 @@ final class ArrayReader
     }
 
     /**
-     * List of plain strings (e.g. `handles: [left, right]`).
+     * List of plain strings (e.g. `faces: [left, right]`).
      *
      * @return list<string>
      */

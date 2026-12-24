@@ -228,6 +228,11 @@ final class SpecValidator
                 $add($message);
             }
         }
+        foreach ($spec->handles as $handle) {
+            foreach ($this->physical->validateHandle($handle, $spec) as $message) {
+                $add($message);
+            }
+        }
         if (null !== $spec->frontColor) {
             if (1 !== preg_match(ValidationRules::COLOR_PATTERN, $spec->frontColor)) {
                 $add("appearance.front_color '{$spec->frontColor}' must be a #rrggbb hex colour");

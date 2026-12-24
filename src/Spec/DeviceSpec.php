@@ -21,7 +21,7 @@ final class DeviceSpec
     public const DEFAULT_OWNER = 'sdwa5';
 
     /**
-     * @param list<string> $handles
+     * @param list<string|HandleRecess> $handles a plain name is a face that gets a default slot
      * @param list<RiggingPoint> $riggingPoints
      * @param list<Driver> $drivers
      */
@@ -176,7 +176,10 @@ final class DeviceSpec
             grilleColor: $grille?->optionalString('color'),
             weightKg: $physical->requireFloat('weight_kg'),
             maxLoadKg: $physical->optionalFloat('max_load_kg'),
-            handles: $physical->stringList('handles'),
+            handles: array_map(
+                static fn (string|ArrayReader $handle): string|HandleRecess => is_string($handle) ? $handle : HandleRecess::fromReader($handle),
+                $physical->entryList('handles'),
+            ),
             flyable: $rigging?->optionalBool('flyable') ?? false,
             riggingPoints: array_map(
                 static fn (ArrayReader $point): RiggingPoint => RiggingPoint::fromReader($point),
@@ -379,6 +382,27 @@ final class DeviceSpec
             'min' => [-$halfWidth, -$halfDepth, 0.0],
             'max' => [$halfWidth, $halfDepth, $this->dimensions->height],
         ];
+    }
+
+    /** How far each side wall comes in per metre towards the back, which is nothing on a box. */
+    public function taper(): float
+    {
+        // The validator refuses a front set back as far as the cabinet is deep, and it still has to get here to say so.
+        $run = max($this->dimensions->depth / 2 - $this->wallFrontY(), 1e-9);
+
+        return ($this->dimensions->width - ($this->backWidth ?? $this->dimensions->width)) / 2 / $run;
+    }
+
+    /** Half the cabinet's outer width at `$y` in the measuring frame. */
+    public function halfWidthAt(float $y): float
+    {
+        return $this->dimensions->width / 2 - ($y - $this->wallFrontY()) * $this->taper();
+    }
+
+    /** Where the side walls start to come in: behind the bow of a {@see FrontFrame} or the frame of a grille. */
+    private function wallFrontY(): float
+    {
+        return ($this->frontFrame->bowM ?? $this->grilleInset ?? 0.0) - $this->dimensions->depth / 2;
     }
 
     /**

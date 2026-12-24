@@ -30,7 +30,13 @@ appearance:
 
 physical:
   weight_kg: 68.0
-  handles: [ left, right, top ] # star-shaped cut-outs, two in the back of each side and one in the lid
+  # CONCAVE SQUARES, as the owner described them on 2026-12-24: two towards the back of each side, and one in the lid.
+  # Read off a photo of 2026-09-24 through a camera fitted to the outer dimensions, as one shape for all of them: the
+  # size and the depth to about 3 mm and the places to about 5. The photo shows the lid and one side, and the other
+  # side is taken as its mirror image.
+  handles:
+    - { faces: [ left, right ], at_m: [ [ 0.161, 0.203 ], [ 0.161, 0.760 ] ], size_m: [ 0.112, 0.112 ], radius_m: 0.013, dent_m: 0.013, depth_m: 0.015 }
+    - { faces: [ top ], at_m: [ [ 0.0, 0.158 ] ], size_m: [ 0.112, 0.112 ], radius_m: 0.013, dent_m: 0.013, depth_m: 0.015 }
 
 rigging:
   flyable: false # its photographs show no fly point
@@ -55,9 +61,9 @@ audio:
     # THE HF HORNS ARE 3D PRINTS. Their newest drawing states 140 x 70 mm over the outer edges of the mouth and 75 mm of
     # depth. Each driver sits on a wooden cross behind its horn.
     #
-    # WHAT STANDS BEHIND THE MOUTHS IS TAKEN FROM tecnare-m2122.yaml, because no photo of this top shows it. The LF
-    # throats, the HF horns and the wooden cross keep their distance to the frontmost wood, which is 12 mm less from
-    # this insert. The divider, the mid horn's depth and the flare laws are the same estimates as there.
+    # WHAT STANDS BEHIND THE MOUTHS IS TAKEN FROM tecnare-m2122.yaml, because no photo of this top shows its depth. The
+    # LF throats, the HF horns, the wooden cross and the lip of the divider keep their distance to the frontmost wood,
+    # which is 12 mm less from this insert. The mid horn's depth and the flare laws are the same estimates as there.
     provenance: estimated
     inset_m: 0.057
     features:
@@ -69,7 +75,7 @@ audio:
           profile: pyramid, sides: 4, throat_profile: elliptical }
       - { id: lf-lo, kind: horn, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.42, 0.314 ], throat_in: 8.6, driver_in: 12, depth_m: 0.243,
           profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential, throat_blend_m: 0.04,
-          join: { with: lf-up, depth_m: 0.120 } }
+          join: { with: lf-up, depth_m: 0.172 } }
       - { id: hf-lo, kind: horn, inside: lf-lo,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.093,
           profile: pyramid, sides: 4, throat_profile: elliptical }
       # The wooden cross, and behind it the two HF drivers. The PRV D280Ti-B is 115 mm across and 50 mm deep by its

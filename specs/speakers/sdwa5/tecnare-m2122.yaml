@@ -40,7 +40,10 @@ appearance:
 
 physical:
   weight_kg: 68.0
-  handles: [ left, right ] # left side and right side each have two handles (at the bottom and top in the back of the side)
+  # TWO UPRIGHT OVALS IN EACH SIDE, one low and one high towards the back, read off the side view in the L2122LT
+  # datasheet to about 3 mm. Their depth is on no drawing, so 15 mm is an estimate.
+  handles:
+    - { faces: [ left, right ], at_m: [ [ 0.162, 0.219 ], [ 0.162, 0.744 ] ], size_m: [ 0.046, 0.111 ], radius_m: 0.023, depth_m: 0.015 }
 
 rigging:
   flyable: true
@@ -119,11 +122,12 @@ audio:
           profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential, throat_blend_m: 0.04 }
       - { id: hf-up, kind: horn, inside: lf-up,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.105,
           profile: pyramid, sides: 4, throat_profile: elliptical }
-      # The owner confirmed that the two 12" horns share one mouth. The divider between them starts 120 mm
-      # behind it, an estimate, so the paths separate for the last 135 mm.
+      # The owner confirmed that the two 12" horns share one mouth. The lip of the divider between them stands almost
+      # flush with the wooden cross, as the owner stated on 2026-12-24, and the photos of 2026-12-16 show the cross
+      # ending on it. So it starts a millimetre behind the upright bar, and the paths separate for the last 71 mm.
       - { id: lf-lo, kind: horn, at_m: [ 0.0, -0.251 ], mouth_m: [ 0.42, 0.314 ], throat_in: 8.6, driver_in: 12, depth_m: 0.255,
           profile: pyramid, sides: 4, throat_profile: elliptical, flare: exponential, throat_blend_m: 0.04,
-          join: { with: lf-up, depth_m: 0.120 } }
+          join: { with: lf-up, depth_m: 0.184 } }
       - { id: hf-lo, kind: horn, inside: lf-lo,       mouth_m: [ 0.14, 0.07 ], throat_in: 1.0, depth_m: 0.075, setback_m: 0.105,
           profile: pyramid, sides: 4, throat_profile: elliptical }
       # THE HF DRIVERS AND THEIR BRACKET, read off the photos of 2026-12-16. Behind each HF horn sits a round wooden

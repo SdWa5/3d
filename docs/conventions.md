@@ -103,7 +103,7 @@ Models are accurate on the outside and empty on the inside:
   cannot be left live)
 * recessed grille panel behind a four-bar frame, when `appearance.grille.inset_m` is set
 * a lid, a floor and side walls ahead of a recessed baffle, when `geometry.front_frame` is set
-* handle recesses cut into the sides listed in `physical.handles`
+* handle recesses in the faces `physical.handles` names, as a default slot or with the places and shape it states
 * small markers at the rigging points
 * the openings on the front baffle, when the spec has an `audio.layout`: driver cones with a surround
   roll and a domed dust cap, horn flares with a configurable mouth shape and flare law, a driver
