@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
@@ -36,6 +37,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.160.0] - 2026-12-24
+
+### Added
+
+- `geometry.front_frame` for `box` and `trapezoid` cabinets: lid and floor reach past a baffle that sits
+  `audio.layout.inset_m` behind the front, and their front edge is an arc. See
+  [Front frame](docs/spec-format.md#front-frame). Build plan version 10.
+- A `fin` with `diameter_in` is a round plate.
+- `tecnare-m2122`: the HF drivers behind their horns, with the round plates of the bracket.
+- `docs/sources.md`: the source of every reading of the Tecnare's front, for the originals and the self-built cabinet.
+
+### Changed
+
+- `tecnare-m2122` has the originals' front: a curved lid and floor, straight side walls and a flat horn insert 35 mm
+  behind the frontmost wood. The HF horns' mouths stand 150 mm behind that wood, measured by the owner, instead of
+  110 mm. The mid mouth is 370 × 130 mm instead of 450 × 200 mm and the shared LF mouth 420 × 640 mm instead of
+  450 × 572 mm, both read off the self-built cabinet.
+- `tecnare-m2122`: the LF horns are 265 mm deep with a throat of 8.6″ instead of 200 mm and 10″, and the arms of the
+  HF bracket are 20 mm wide, all read off photographs of an original.
+- An arc of Tecnares closes on the corners of the curved front, at 17.83° instead of 16.95°.
+- TODO: SPEC-5 lists what to tape on an original and proposes a spec of its own for the self-built Tecnare, and SPEC-2
+  has a proposal for the handle recesses that tapered cabinets lack.
+
+### Fixed
+
+- `tecnare-m2122`: the arms of the HF bracket end inside the cabinet. They stood out of the side walls by up to 5 mm.
+- `specs:validate` refuses an `audio.layout.inset_m` above 0 on a generated cabinet without a front frame. The builder
+  cut the openings into the flat front and ignored it.
+- `docs/scenes.md`: the resolved positions of `full-rig-arc`, which were older than its Achenbach row.
 
 ## [0.159.2] - 2026-12-23
 

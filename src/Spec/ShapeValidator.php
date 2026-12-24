@@ -44,6 +44,7 @@ final class ShapeValidator
         return [
             ...$messages,
             ...$this->validateShapeBlocks($spec),
+            ...$this->validateFrontFrame($spec),
             ...$this->validateTruss($spec),
             ...$this->validateMovingHead($spec),
             ...$this->validateScaffold($spec),
@@ -76,6 +77,67 @@ final class ShapeValidator
             } elseif ($spec->shape !== $requiredBy && null !== $value) {
                 $messages[] = "geometry.{$key} only applies to shape '{$requiredBy->value}', not '{$spec->shape->value}'";
             }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * A front frame has to stand ahead of a recessed baffle, and its edge has to be an arc between the corners.
+     *
+     * It is cut out of the generated shell, so an imported mesh would carry one that nothing draws, and a grille
+     * inset would set the same front back a second time.
+     *
+     * @return list<string>
+     */
+    private function validateFrontFrame(DeviceSpec $spec): array
+    {
+        $frame = $spec->frontFrame;
+        if (null === $frame) {
+            return [];
+        }
+
+        $messages = [];
+        if (!in_array($spec->shape, [Shape::Box, Shape::Trapezoid], true)) {
+            $messages[] = "geometry.front_frame only applies to shape 'box' or 'trapezoid', not '{$spec->shape->value}'";
+        }
+        if (null !== $spec->meshOverride) {
+            $messages[] = 'geometry.front_frame needs a generated shell, not a mesh_override';
+        }
+        if (($spec->grilleInset ?? 0.0) > 0.0) {
+            $messages[] = 'geometry.front_frame and appearance.grille.inset_m both set the front back, so state one';
+        }
+        foreach ($frame->toArray() as $key => $value) {
+            if ($value <= 0.0) {
+                $messages[] = "geometry.front_frame.{$key} must be greater than 0, got {$value}";
+            }
+        }
+        if ([] !== $messages) {
+            return $messages;
+        }
+
+        $inset = $spec->layout->insetM ?? 0.0;
+        if ($inset <= $frame->bowM || $inset >= $spec->dimensions->depth) {
+            $messages[] = sprintf(
+                'geometry.front_frame needs audio.layout.inset_m between its bow_m (%s) and the depth (%s), got %s',
+                $frame->bowM,
+                $spec->dimensions->depth,
+                $inset,
+            );
+        }
+        if ($frame->bowM >= $spec->dimensions->width / 2) {
+            $messages[] = sprintf(
+                'geometry.front_frame.bow_m (%s) must stay below half the width (%s), where its arc is a half circle',
+                $frame->bowM,
+                $spec->dimensions->width / 2,
+            );
+        }
+        if ($frame->lidM >= $spec->dimensions->height / 2) {
+            $messages[] = sprintf(
+                'geometry.front_frame.lid_m (%s) leaves nothing open between lid and floor of a cabinet %s high',
+                $frame->lidM,
+                $spec->dimensions->height,
+            );
         }
 
         return $messages;

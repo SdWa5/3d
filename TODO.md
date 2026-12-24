@@ -305,13 +305,11 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 
 #### SPEC-5 — the measurement queue, highest value first
 
-1. **The Tecnare baffle.** Start with the shared LF mouth. Record its width and height, the distances from its
-   front plane to the divider and to the mouth of an HF horn, and the heights of both LF centres above the base.
-   From the front edge of the lid, measure the side recess and the horn mouth setback separately. Label each
-   reading by cabinet and keep the unmeasured dimensions and flare laws marked as estimates. See [baffle layouts](docs/sources.md#baffle-layouts-per-device).
-   (proposal) Draw the HF bracket as the photos of 2026-12-16 show it, with arms about 20 mm wide and a round
-   plate of about 115 mm behind the horn, both scaled by the 1" throat. The model has bars of 13 and 15 mm and
-   no plate.
+1. **The Tecnare baffle.** Tape an original, because the mouths of its mid and LF horns in the spec are
+   [the self-built cabinet's](docs/sources.md#the-tecnares-front). Measure both mouths and their heights above the
+   base first, then the 35 mm from the frontmost wood back to the flat horn insert, the HF driver's diameter and
+   depth, the way from the shared LF mouth to the divider, and the throats and depths of the mid and LF horns. Label
+   each reading by cabinet and keep the rest marked as estimates.
 2. **The two estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg) and `achenbach-18` (50 kg). Neither
    exists in any source, and Eighteen Sound publishes no finished weight for a DIY kit.
 3. **The self-built Tecnare** against the two factory ones. All three share one spec at the factory's 68 kg. The
@@ -326,6 +324,9 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    (1.75 Ω series, 5.14 Ω shunt, 20 W wirewound). Whether the built board matches the design needs one look at
    its parts. The hall takes of 2026-12-17/18 put its horn way 1.4 to 7.7 dB below the factory pair from 2.5 to
    16 kHz, with the same D4400Ti-Nd in all three (sdwa5-dsp TODO, Tecnare 3: treble deficit).
+   (proposal) Give the self-build a spec of its own again, `tecnare-m2122-clone`, at quantity 1 beside the
+   originals' 2, because [its front differs](docs/sources.md#the-tecnares-front). Commit `b7a079fe` draws its
+   three-piece edge and its stepped side walls. 35 hand-written and 3314 generated scenes name the shared id.
 4. **The Tecnare's three fly points.** All are derived from the nominal box, two on the top face at x ±0.185, y −0.100,
    and a pull-back at the centre of the rear face 0.120 m up. They exist so `flyable: true` validates. The schema has no
    provenance field for rigging, so the estimate lives in a comment.
@@ -345,7 +346,10 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 1. **2-way top**: find or model the actual horn, or at least close the gap between horn and cabinet. The 18Sound's two
    Ø100 mm ports come from its CAD, nothing sits behind them, and a generated cabinet cannot declare a port at all.
 2. **Handle recesses** are a plain rectangular cut. A rounded dish would read better, which wants a general handle
-   model.
+   model. (proposal) Cut them from the side wall where a cabinet tapers. `cut_handles` in `blender/lib/geometry.py`
+   sets the cutter at half the front width and 20 mm deep, which ends short of the wall on `tecnare-m2122`,
+   `concert-audio-ef6` and `concert-audio-esf`, so all three show none (probed on the built models, 2026-12-24). The
+   Tecnare has two handles on each side, at the top and the bottom towards the back, and the spec can only name a side.
 3. **Castors on the PSL subs.** `physical.castors` draws the Flexy's since 0.135.0. The ESX and the TP118 both have four
    100 mm castors, but on which face of the upright frame they sit depends on how PSL stands them, and the photo shows
    them lying on a side. One question to the owner settles it.
@@ -388,6 +392,7 @@ on the Symfony ruleset and Ruff over `blender/` and `tools/` run in the `static`
 | TOOL-30 | **A `--solid` scale export can fail its own size check on an open accessory at the outer bounds.** `reconstruct()` in `blender/export_print.py` gives every open mesh but the cabinet a 1.2 mm wall (`SOLIDIFY`, offset 0, so 0.6 mm outward), while `expected` is measured before the wall and the tolerance is two voxels, which is 0.4 mm for any model up to 102.4 mm. An open part at the bounds, such as a castor drawn as one surface, then ends in "Wrong export size". Read from the code in the review of #1 on 2026-12-18 and not run, so `--solid` exports of the Flexy and the SKRAM settle it. Fix by measuring `expected` after the wall or widening the tolerance by 0.6 mm. | P3 | solid prints of models with open accessories | — | proposal |
 | TOOL-31 | **The exporter's "leave the cabinet alone" guard never matches a mesh.** `reconstruct()` skips the wall for a mesh whose `sdwa5_id` is the device (`blender/export_print.py:98`), but a model from `blender/standalone/` carries that id on its root empty (`common.py:57`, `:101`), and `export()` accepts only one object with it, so no mesh has it and an open cabinet mesh gets the 1.2 mm wall as well. Read from the code in the review of #1 on 2026-12-18. Fix by treating a mesh as the cabinet when it or a parent carries the id, read before `obj.parent = None`, with a case in `.github/tests/test_export_print.py`. | P3 | cabinet shape unchanged in solid prints | — | proposal |
 | TOOL-32 | **`ddev start` stops at a sudo prompt on a workstation whose global `project_tld` is not `ddev.site`.** On 2026-12-22 it asked for sudo to write the hosts entry of the project's host name and failed without a terminal, so no `ddev exec` could run, and a scene was solved in a read-only `php:8.3-cli` container instead. `.ddev/config.yaml` sets no `project_tld`, while `*.ddev.site` resolves without a hosts entry there. Set `project_tld: ddev.site`; no file names the project's current host | P3 | `ddev start` and `ddev exec` without a sudo prompt | — | proposal |
+| TOOL-33 | **`scene:render` draws an outdated scene without a warning.** It only checks that the scene's `.blend` exists, while `SceneBuildCommand::needsAssembling()` knows whether that file is older than the scene file, the assembly script or the model of a cabinet in it. On 2026-12-24 `scene:build` stopped because a new plan version had put the models out of date, and the `scene:render --force` after it drew the scene of the day before. Move the check to where both commands reach it, and let the render name `scene:build`, with a test | P3 | no picture shows an older model than its spec | — | proposal |
 | TOOL-26 | **Six files are past 1000 lines.** Measured on 2026-10-17: `src/Command/SceneStackCommand.php` 1994, `tests/Scene/StackSolverTest.php` 1759, `src/Scene/SceneCompiler.php` 1577, `blender/lib/drivers.py` 1317, `src/Scene/StackSolver.php` 1283 and `tests/Spec/SpecValidatorTest.php` 1058. `SceneStackCommand` is closest to the 2000-line mark and goes first. Nothing is broken by the size, so this is done when an area is next opened for other work | P4 | files a reader can hold in their head | — | open |
 | TOOL-27 | **Design our own merch case for the Flexy print.** The current case is esy's Thingiverse thing 3381901 under CC BY-NC-ND, which forbids commercial use and derivatives, so neither selling it nor SdWa5's `body_sdwa5.stl` and `lid_sdwa5.stl` variants of it are covered. Our own design would take the Flexy's committed `cad/flexy-1to10.stl` and could be published under CC BY-SA in this repository | P4 | a merch case we may sell and publish | — | open |
 | TOOL-28 | **A published preview needs a throwaway scene.** `scene:render` renders scenes only, so each `published/<id>/preview-closed.png` is rendered from a one-cabinet scene file that is written before and deleted after, as `published/README.md` shows. The Flexy, the Achenbach 18 and the Eighteen Sound 2-way were rendered that way by 2026-10-17. Proposal: a `--device=<id>` option on `scene:render` that builds the one-cabinet scene itself, with tests and the README recipe replaced | P3 | a preview in one command, the same for every package | — | open |

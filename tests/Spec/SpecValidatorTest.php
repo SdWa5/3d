@@ -63,11 +63,65 @@ final class SpecValidatorTest extends TestCase
         self::assertSame([], $this->validate($spec));
     }
 
+    public function testABaffleSetBackBehindAFrontFrameIsValid(): void
+    {
+        self::assertSame([], $this->validate(SpecFactory::spec(self::framed())));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function rejectionCases(): iterable
     {
+        yield 'baffle set back into a generated cabinet with no front frame' => [
+            ['audio' => ['layout' => [...self::layout([]), 'inset_m' => 0.018]]],
+            'audio.layout.inset_m (0.018) needs a geometry.front_frame or a mesh_override',
+        ];
+        yield 'front frame on a wedge' => [
+            array_replace_recursive(self::framed(), ['geometry' => ['shape' => 'wedge', 'front_height_m' => 0.5]]),
+            "geometry.front_frame only applies to shape 'box' or 'trapezoid', not 'wedge'",
+        ];
+        yield 'front frame on a mesh override' => [
+            [...self::framed(), 'mesh_override' => ['path' => 'meshes/x.obj']],
+            'geometry.front_frame needs a generated shell, not a mesh_override',
+        ];
+        yield 'front frame behind a grille frame' => [
+            [...self::framed(), 'appearance' => ['grille' => ['inset_m' => 0.012, 'color' => '#0a0a0a']]],
+            'geometry.front_frame and appearance.grille.inset_m both set the front back',
+        ];
+        yield 'front frame with no lid' => [
+            self::framed(['lid_m' => 0.0]),
+            'geometry.front_frame.lid_m must be greater than 0, got 0',
+        ];
+        yield 'front frame bowed past its baffle' => [
+            self::framed(['bow_m' => 0.05]),
+            'geometry.front_frame needs audio.layout.inset_m between its bow_m (0.05) and the depth (0.45), got 0.05',
+        ];
+        yield 'front frame around nothing' => [
+            ['audio' => ['layout' => null]] + self::framed(),
+            'geometry.front_frame needs audio.layout.inset_m between its bow_m (0.02) and the depth (0.45), got 0',
+        ];
+        yield 'front frame as deep as its cabinet' => [
+            self::framed(['bow_m' => 0.45]),
+            'geometry.front_frame needs audio.layout.inset_m between its bow_m (0.45) and the depth (0.45), got 0.05',
+        ];
+        yield 'front frame bowed past a half circle' => [
+            array_replace_recursive(self::framed(['bow_m' => 0.4]), ['audio' => ['layout' => ['inset_m' => 0.42]]]),
+            'geometry.front_frame.bow_m (0.4) must stay below half the width (0.4)',
+        ];
+        yield 'front frame whose lid meets its floor' => [
+            self::framed(['lid_m' => 0.3]),
+            'geometry.front_frame.lid_m (0.3) leaves nothing open between lid and floor of a cabinet 0.6 high',
+        ];
+        yield 'mouth wider than a front frame leaves open' => [
+            array_replace_recursive(self::framed(), ['geometry' => ['shape' => 'trapezoid', 'back_width_m' => 0.6],
+                'audio' => ['layout' => ['features' => [['mouth_m' => [0.79, 0.3]]]]]]),
+            "'lf': reaches past the baffle on x",
+        ];
+        yield 'mouth taller than a front frame leaves open' => [
+            array_replace_recursive(self::framed(), ['audio' => ['layout' => ['features' => [['mouth_m' => [0.5, 0.57]]]]]]),
+            "'lf': reaches past the baffle on z",
+        ];
         yield 'feature colour that is not hex' => [
             ['audio' => ['layout' => self::layout([
                 ['id' => 'slot', 'kind' => 'cell', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.2,
@@ -696,7 +750,26 @@ final class SpecValidatorTest extends TestCase
      */
     private static function layout(array $features): array
     {
-        return ['provenance' => 'estimated', 'inset_m' => 0.012, 'features' => $features];
+        return ['provenance' => 'estimated', 'inset_m' => 0.0, 'features' => $features];
+    }
+
+    /**
+     * The factory's 0.8 x 0.6 x 0.45 box with its baffle 50 mm behind a valid front frame, for cases that break one
+     * thing.
+     *
+     * @param array<string, float> $frame
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function framed(array $frame = []): array
+    {
+        return [
+            'geometry' => ['front_frame' => ['lid_m' => 0.02, 'bow_m' => 0.02, ...$frame]],
+            'appearance' => ['grille' => null],
+            'audio' => ['layout' => [...self::layout([
+                ['id' => 'lf', 'kind' => 'horn', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.5, 0.3], 'throat_in' => 8.0, 'depth_m' => 0.2],
+            ]), 'inset_m' => 0.05]],
+        ];
     }
 
     /**
