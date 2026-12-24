@@ -251,7 +251,7 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 | SKRAM                    | sdwa5 | 2   | 0.610 × 0.914 × 0.813                       | 90               | CAD — vent array         |
 | Tecnare M2122            | sdwa5 | 2   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + curved front, 5 horns, HF drivers (off photos, HF horns measured) |
 | Self-built 2×12″ top     | sdwa5 | 1   | the M2122's, not taped yet                  | 68 (est.)        | generated + stepped front, 5 horns, HF drivers (off photos) |
-| Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 41 (est.)        | CAD + horn and cone      |
+| Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 41 (est.)        | CAD + horn, cone, ports  |
 | Achenbach 18             | sepp  | 6   | 0.600 × 0.600 × 0.700                       | 50 (est.)        | CAD + 18″ cone, grille   |
 
 That is 25 cabinets and 1786 kg, and it is the inventory a bare `scene:stack` builds. The other 3239 kg belongs to

@@ -54,6 +54,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.164.0] - 2026-12-24
+
+### Added
+
+- `kind: tube` in `audio.layout`: the open pipe of a reflex port with its wall and a bend of up to 90°, in generated
+  cabinets and in CAD shells. See [Port tubes and flanges](docs/spec-format.md#port-tubes-and-flanges).
+- `flange` on a horn or a cone: the plate a bought part is screwed on with, its size, corners, height and screws.
+- `eighteensound-2way-15`: two green port tubes that bend by 45° towards the middle, the rounded flange, the screws and the
+  throat mesh of the XT1464 horn, and the woofer's frame with its screws.
+- `docs/sources.md`: what the horn, the woofer and the ports of the 2-way are drawn from.
+- TODO: SPEC-5 adds the diameter of the port tubes. SPEC-24, a dust cap of its own for each cone, and TOOL-35,
+  `mesh_override.paint` without a user (proposals).
+
+### Changed
+
+- `eighteensound-2way-15`: the horn has the XT1464's mouth of 356 × 280 mm and reaches 243 mm behind the baffle instead of
+  180. The woofer's cone is 50 mm deep instead of 100.
+- `published/eighteensound-2way-15/`: the `.glb` and the preview show the new parts.
+- Build plan version 13.
+- TODO: SPEC-5 notes that the calculated weight of the 2-way is ca. 2 kg too low, and TOOL-26 is measured again.
+
+### Fixed
+
+- `docs/sources.md`: the 1 kg in the 2 Ways Kit belongs to a smaller horn and not to the ND1460, which weighs 2.9 kg.
+- `blender/export_print.py`: `--solid` drops loose specks of less than eight voxels instead of refusing the model, and
+  the walls it gives open parts stay inside the model's box. The Achenbach 18, the SdWa5 2×12″ top and the detailed
+  2-way now export at every scale of `docs/print.md`.
+
+### Removed
+
+- TODO: SPEC-16, the XT1464 horn, the ports of SPEC-2, and TOOL-30 and TOOL-34, the refused solid prints.
+
 ## [0.163.0] - 2026-12-24
 
 ### Added

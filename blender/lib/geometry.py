@@ -299,7 +299,7 @@ def build_grille(plan, material_set, front_y, front_height):
 def _side_handle_depth(plan, z):
     """How deep a side handle cup at height `z` may go before it breaks into an opening of the baffle layout.
 
-    A cell, horn or cone that reaches back past the cup's front edge and overlaps it in height leaves only the
+    A cell, horn, cone or tube that reaches back past the cup's front edge and overlaps it in height leaves only the
     wall between its mouth and the side of the cabinet, and the cup takes that wall less 6 mm. Cut to the full
     20 mm, the SBH's and the kicker's cups showed as holes in the side walls of their mouths, which sit 15 mm
     inside the cabinet's sides. Returns 0 when no usable cup is left.
@@ -313,7 +313,7 @@ def _side_handle_depth(plan, z):
         if feature.get("inside") or feature["kind"] in ("fin", "grille", "plug"):
             continue
         # Counted from the front like `cup_front`, and a front frame has set the baffle back from it.
-        reach = layout["inset_m"] + feature["depth_m"]
+        reach = layout["inset_m"] + (feature.get("reach_m") or feature["depth_m"])
         if feature["kind"] == "horn" and feature.get("cone_diameter_m"):
             # The driver's chamber behind the throat, as `drivers.build_features()` bores it.
             reach += 0.13

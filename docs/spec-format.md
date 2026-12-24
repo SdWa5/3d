@@ -237,7 +237,8 @@ from the drivers, spread across the baffle and crossing over at different distan
 "roughly where does this cabinet throw", not "what does the summed response do".
 
 `audio.layout` is what turns a cabinet from a box with holes in it into one you can see into. Everything
-it describes is recessed **behind** the baffle, so it never changes a model's outer bounding box.
+it describes is recessed **behind** the baffle, so it never changes a model's outer bounding box. The one part
+that stands in front of a baffle is a [flange](#port-tubes-and-flanges), and it stays within `inset_m`.
 
 Positions are in the **baffle frame**: origin at the centre of the front face, `at_m: [x, z]`, +X right
 and +Z up — the frame a tape measure across a baffle actually gives you, and one that does not move when
@@ -248,13 +249,13 @@ the cabinet's `origin` does.
 | `provenance` | the layout | `measured`, `plans`, `datasheet` or `estimated`. Required — the numbers in a layout are the easiest in the whole spec to invent |
 | `inset_m` | the layout | how far the baffle sits behind the outer front face. A CAD cabinet often recesses it well back. A generated front is flat, so it takes a value above 0 only with a [front frame](#front-frame) |
 | `id` | every feature | referenced by `inside`, and used to name the geometry |
-| `kind` | every feature | `cone` (a driver), `horn` (a flare), `cell` (an open rectangular recess), `fin` (a thin plate behind the baffle), `grille` (a see-through sheet) or `plug` (a dome in front of a horn's throat). See [Cells and fins](#cells-and-fins) and [Grilles and plugs](#grilles-and-plugs) |
+| `kind` | every feature | `cone` (a driver), `horn` (a flare), `cell` (an open rectangular recess), `fin` (a thin plate behind the baffle), `grille` (a see-through sheet), `plug` (a dome in front of a horn's throat) or `tube` (a reflex port's open pipe). See [Cells and fins](#cells-and-fins), [Grilles and plugs](#grilles-and-plugs) and [Port tubes and flanges](#port-tubes-and-flanges) |
 | `at_m` | unnested features, nested horns with `setback_m` | `[x, z]` centre in the baffle frame. A set-back nested horn may use it to stand off its host's centre |
-| `depth_m` | every feature | how deep it reaches into the cabinet |
+| `depth_m` | every feature | how deep it reaches into the cabinet, on a tube without its bend |
 | `mouth_m` | horns, cells, rectangular fins, square grilles | `[width, height]` of the opening at the baffle, of a fin's front edge or of a grille |
 | `throat_in` | horns | throat size in inches, as the audio world names it |
 | `driver_in` | horns | puts a driver cone at the throat and bores the chamber through to it, which is what a horn-loaded driver looks like |
-| `diameter_in` | cones, plugs, round grilles, round fins | the diameter of a plug, a round grille or a round fin, or the cone's diameter — usually the baffle cut-out rather than the driver's nominal size, since the frame hides behind the panel |
+| `diameter_in` | cones, plugs, tubes, round grilles, round fins | the diameter of a plug, a round grille or a round fin, a tube's outside, or the cone's diameter — usually the baffle cut-out rather than the driver's nominal size, since the frame hides behind the panel or is a `flange` |
 | `inside` | nested features | nests this feature at the named horn's throat, facing forward, or puts a cone or a grille on a cell's back wall. This is how "the HF horn sits inside the LF horn as a phase plug" stays in the data instead of in two hand-matched sets of coordinates |
 | `profile` | horns | the **mouth's** cross-section: `pyramid` (default) or `elliptical` |
 | `throat_profile` | horns | the **throat's** cross-section, defaulting to the mouth's. `profile: pyramid` with `throat_profile: elliptical` is a horn with straight edges outside and a round throat, which is what a compression-driver horn is — the throat is a round bolt flange. The flare morphs between the two |
@@ -263,14 +264,19 @@ the cabinet's `origin` does.
 | `join.with` | horns | an **earlier** horn this one shares its mouth with. Both must sit on the baffle, be apart on one axis and line up on the other — two horns side by side or stacked |
 | `join.depth_m` | horns | how much of the wall between the two is missing, measured from the baffle inwards. Less than either horn's own `depth_m`, so some of the wall survives |
 | `throat_blend_m` | horns | how far in front of the throat the mouth's shape starts turning into the throat's. Unstated, it blends over the whole depth. A short blend keeps a straight-edged horn's walls flat, which is how the Tecnare's joined LF pair reads as one piece |
-| `angle_deg` | rectangular fins, cells | turns a fin's plate about its front edge, or tilts a cell's back wall, default 0 |
-| `turn` | rectangular fins, cells | `yaw` (about a vertical line) or `pitch` (about a horizontal one). Unstated, it is the longer front edge |
+| `angle_deg` | rectangular fins, cells, tubes | turns a fin's plate about its front edge, tilts a cell's back wall, or bends a tube's end, default 0 |
+| `turn` | rectangular fins, cells, tubes | `yaw` (about a vertical line) or `pitch` (about a horizontal one). Unstated, it is the longer front edge, and a tube's `yaw` |
 | `mitre` | turned fins | cuts the plate's front and back edges parallel to the depth axis, so mirrored neighbours share one cut face |
 | `setback_m` | fins, grilles, nested horns | how far behind the baffle plane a fin starts, default 0. A grille's is measured from the cabinet's front face. A nested horn's puts its mouth that far behind its host's, instead of ending it at the host's throat |
 | `dome_m` | round grilles | how far the sheet's middle bulges forward of its edge, above 0 and at most 0.03 m. Unstated, the sheet is flat |
 | `rim_m` | round grilles | the width of a solid ring round the sheet's edge, standing 8 mm proud of it. Above 0 and below the grille's radius |
 | `rim_color` | round grilles with `rim_m` | `#rrggbb` for the ring. Unstated, it takes the grille's own colour |
-| `color` | every feature | `#rrggbb` for what the feature shows of its own. That is a cone's paper, a cell's back wall, a fin's plate, or the driver at a horn's throat, which is why a horn needs `driver_in` to take one. Without it the feature takes `appearance.color` |
+| `wall_m` | tubes | how thick the pipe's wall is, which is the rim it shows at the baffle |
+| `flange.size_m` | horns and cones on the baffle of a `mesh_override` | `[width, height]` of the plate the part is screwed on with |
+| `flange.radius_m` | flanges | the radius of its four corners, half the shorter side for a round one |
+| `flange.proud_m` | flanges | how far it stands in front of the baffle, at most `inset_m` |
+| `flange.screws_m` | flanges | `[x, z]` of its screws from its middle. Each one is mirrored into all four quarters |
+| `color` | every feature | `#rrggbb` for what the feature shows of its own. That is a cone's paper, a cell's back wall, a fin's plate, a tube, or the driver at a horn's throat, which is why a horn needs `driver_in` to take one. Without it the feature takes `appearance.color` |
 
 Both flare laws meet the declared `mouth_m` and `throat_in` exactly, so switching between them changes
 the walls and never the sizes. The defaults are chosen so a layout written without these fields builds
@@ -361,6 +367,33 @@ horn it sits `inside`. It is the phase plug in front of a cone driver, as on the
 
 ```yaml
 - { id: mid-plug, kind: plug, inside: mid, diameter_in: 7, depth_m: 0.08 }
+```
+
+### Port tubes and flanges
+
+A **tube** is the pipe of a reflex port, open at its end. `diameter_in` is its outside and `wall_m` its wall. It runs
+`depth_m` straight back from the baffle, and with `angle_deg` its end then bends, by at most 90°. A positive angle
+bends it towards +x on a `yaw`, which is the default, and towards +z on a `pitch`. The bend turns about the inside of
+its corner, so the end reaches `depth_m` plus the diameter times the sine of the angle behind the baffle and stays
+within the pipe's own width. The validator checks that reach with `BaffleFeature::tubeReachM()`. In a generated cabinet
+the tube is let into a bore of its own, and a CAD shell brings the hole it stands in.
+
+```yaml
+- { id: port-left, kind: tube, at_m: [ -0.140, -0.340 ], diameter_in: 3.9, wall_m: 0.0035, depth_m: 0.071,
+    angle_deg: 45, color: "#509b38" }
+```
+
+A **flange** is the plate a bought horn or driver is screwed to the baffle with. It lies on the baffle and stands
+`proud_m` in front of it, and the part's opening starts at its front. A horn's flange and its flare are one moulded
+piece with rolled edges. A cone's is the flat frame round the driver. Because it stands in front, a flange needs an
+inset baffle at least as deep as it is proud. It also needs a `mesh_override`, because the horns of a generated cabinet
+are carved out of its own wood.
+
+```yaml
+- { id: horn, kind: horn, at_m: [ 0.0, 0.235 ], mouth_m: [ 0.356, 0.280 ], throat_in: 1.4, depth_m: 0.243,
+    profile: elliptical, flare: exponential,
+    flange: { size_m: [ 0.380, 0.304 ], radius_m: 0.069, proud_m: 0.014,
+              screws_m: [ [ 0.100, 0.140 ], [ 0.178, 0.075 ] ] } }
 ```
 
 ### Two horns on one mouth
@@ -919,7 +952,7 @@ the origin and licence in [sources.md](sources.md).
   is not a horn; a nested feature wider or deeper than the horn hosting it; a feature whose mouth
   reaches past the edge of the baffle or of the front frame's opening; an unknown key on a feature
 * on a cell or fin: `throat_in`, `driver_in` or `inside`, and `diameter_in` on a cell. A fin with both `mouth_m` and
-  `diameter_in` or with neither. On anything but a rectangular fin or a cell:
+  `diameter_in` or with neither. On anything but a rectangular fin, a cell or a tube:
   `angle_deg` or `turn`. A `turn` other than `yaw` or `pitch`, a `mitre` on anything but a turned fin, and a
   tilted cell whose back wall comes out of the front or reaches past the back. `setback_m` on anything but a
   fin, a grille on the baffle or a horn nested in another, a negative one, and a nested horn set back so far
@@ -933,6 +966,12 @@ the origin and licence in [sources.md](sources.md).
   `driver_in` or `join`. `dome_m`, `rim_m` or `rim_color` on anything but a round grille, a dome not above 0
   and at most 0.03 m, a rim not above 0 and below the grille's radius, a `rim_color` without `rim_m`, or one
   that is not `#rrggbb`
+* on a tube: no `diameter_in` or no `wall_m`, a wall not above 0 and below the tube's radius, a bend of more than 90°,
+  an end that reaches past the cabinet with its bend counted, and `mouth_m`, `throat_in`, `driver_in` or `inside`. On
+  anything else: a `wall_m`
+* on a `flange`: an unknown key, anything but a horn or a cone on the baffle, a spec without a `mesh_override`, a size
+  that does not cover the opening or that reaches past the baffle, a radius not above 0 and at most half the shorter
+  side, a `proud_m` not above 0 and at most `inset_m`, and a screw outside the flange
 * `appearance.front_color` that is not `#rrggbb`, on a spec with a `mesh_override`, or beside a `front_image`,
   which covers the same face
 * in `physical.handles`: a face other than `left`, `right`, `back` or `top`. On a stated recess: an unknown key, a

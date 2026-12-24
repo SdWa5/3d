@@ -8,9 +8,9 @@ namespace App\Spec;
  * A box on an imported mesh whose surfaces take their own colour.
  *
  * A CAD shell arrives as one object in one material, so a part of it that is a different thing in the real
- * cabinet — the steel cross in a Flexy's horn mouth, the painted port tubes of the 18Sound — renders as more of
- * the wooden cabinet. The builder cuts the mesh at the six faces of this box and paints whatever surface lies
- * inside it, which colours that part without inventing geometry the CAD does not have.
+ * cabinet, such as a steel brace in a wooden mouth, renders as more of the wooden cabinet. The builder cuts the mesh
+ * at the six faces of this box and paints whatever surface lies inside it, which colours that part without inventing
+ * geometry the CAD does not have.
  *
  * `at_m` is `[x, z]` from the centre of the bounding box's front face, as a {@see BaffleFeature}'s is. The box runs
  * from `setback_m` behind that front plane to `depth_m` further back. The plane is the bounding box's and not the

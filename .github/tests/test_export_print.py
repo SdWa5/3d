@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from blender.export_print import arguments, inspect_stl, source
+from blender.export_print import arguments, held_in, inspect_stl, source, specks
 
 
 class PrintExportTest(unittest.TestCase):
@@ -50,6 +50,18 @@ class PrintExportTest(unittest.TestCase):
         plan.write_text(json.dumps(data), encoding="utf-8")
         glb.touch()
         self.assertEqual(source(self.root, "skram", False), glb)
+
+    def test_drops_specks_and_refuses_a_loose_part(self):
+        cabinet = 90000.0
+        self.assertEqual(specks([cabinet], 0.2), [])
+        self.assertEqual(specks([0.003, cabinet, -0.002], 0.2), [0, 2])
+        with self.assertRaisesRegex(ValueError, "separate shells"):
+            specks([cabinet, 0.003, 0.5**3], 0.2)
+
+    def test_holds_a_wall_inside_the_model(self):
+        box = [[-2, -1, 0], [2, 1, 8]]
+        self.assertEqual(held_in(box, (0.5, -1.6, 8.6)), [0.5, -1, 8])
+        self.assertEqual(held_in(box, (2, 1, 0)), [2, 1, 0])
 
     def tetrahedron(self, *, faces=4, floor=0):
         points = [(0, 0, floor), (2, 0, floor), (0, 3, floor), (0, 0, floor + 4)]

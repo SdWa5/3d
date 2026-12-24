@@ -66,6 +66,9 @@ final class LayoutValidator
             foreach ($this->validateGrilleShape($feature, $label) as $message) {
                 $messages[] = $message;
             }
+            foreach ($this->validateTube($feature, $label, $dimensions->depth - $layout->insetM) as $message) {
+                $messages[] = $message;
+            }
 
             foreach ($this->validateHornShape($feature, $label) as $message) {
                 $messages[] = $message;
@@ -89,7 +92,7 @@ final class LayoutValidator
 
             $opening = $feature->openingM();
             if (null === $opening) {
-                $messages[] = "{$label}: needs mouth_m, or diameter_in on a cone, a plug, a round grille or a round fin";
+                $messages[] = "{$label}: needs mouth_m, or diameter_in on a cone, a plug, a tube, a round grille or a round fin";
             } else {
                 foreach (['width' => $opening[0], 'height' => $opening[1]] as $axis => $value) {
                     if ($value <= 0) {
@@ -109,7 +112,10 @@ final class LayoutValidator
                 }
             }
 
-            foreach ($this->validateFeaturePlacement($feature, $layout, $seen, $label, $baffleWidth, $baffleHeight, $opening) as $message) {
+            foreach ($this->validateFlange($feature, $layout, $label, null !== $spec->meshOverride, $opening) as $message) {
+                $messages[] = $message;
+            }
+            foreach ($this->validateFeaturePlacement($feature, $layout, $seen, $label, $baffleWidth, $baffleHeight, $feature->flange->sizeM ?? $opening) as $message) {
                 $messages[] = $message;
             }
             foreach ($this->validateFeatureJoin($feature, $layout, $seen, $label, null !== $spec->meshOverride, $opening) as $message) {
@@ -211,13 +217,13 @@ final class LayoutValidator
     {
         $messages = [];
 
-        $turns = $feature->isFin() || $feature->isCell();
+        $turns = $feature->takesAngle();
         if (!$turns) {
             if (null !== $feature->angleDeg) {
-                $messages[] = "{$label}: angle_deg only applies to a fin or a cell";
+                $messages[] = "{$label}: angle_deg only applies to a fin, a cell or a tube";
             }
             if (null !== $feature->turn) {
-                $messages[] = "{$label}: turn only applies to a fin or a cell";
+                $messages[] = "{$label}: turn only applies to a fin, a cell or a tube";
             }
         }
         if (null !== $feature->setbackM && !$feature->takesSetback()) {
@@ -375,7 +381,7 @@ final class LayoutValidator
         if (null !== $feature->domeM && ($feature->domeM <= 0.0 || $feature->domeM > BaffleFeature::GRILLE_MAX_DOME_M)) {
             $messages[] = sprintf('%s: dome_m must be above 0 and at most %s m, got %s', $label, BaffleFeature::GRILLE_MAX_DOME_M, $feature->domeM);
         }
-        $radius = $feature->diameterIn * 0.0254 / 2.0;
+        $radius = $feature->diameterIn * BaffleFeature::INCH_M / 2.0;
         if (null !== $feature->rimM && ($feature->rimM <= 0.0 || $feature->rimM >= $radius)) {
             $messages[] = sprintf('%s: rim_m must be above 0 and below the grille\'s radius of %.3f m, got %s', $label, $radius, $feature->rimM);
         }
@@ -385,6 +391,81 @@ final class LayoutValidator
             }
             if (1 !== preg_match(ValidationRules::COLOR_PATTERN, $feature->rimColor)) {
                 $messages[] = "{$label}: rim_color '{$feature->rimColor}' must be a #rrggbb hex colour";
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * A reflex port's pipe, which has to end inside the cabinet with its bend counted.
+     *
+     * @return list<string>
+     */
+    private function validateTube(BaffleFeature $feature, string $label, float $depthBehindBaffle): array
+    {
+        if (!$feature->isTube()) {
+            return null === $feature->wallM ? [] : ["{$label}: wall_m only applies to a tube"];
+        }
+
+        $messages = [];
+        foreach (['mouth_m' => $feature->mouth, 'throat_in' => $feature->throatIn, 'driver_in' => $feature->driverIn, 'inside' => $feature->inside] as $field => $value) {
+            if (null !== $value) {
+                $messages[] = "{$label}: {$field} has no meaning on a {$feature->kind}";
+            }
+        }
+        if (null === $feature->diameterIn || null === $feature->wallM) {
+            return [...$messages, "{$label}: a tube needs diameter_in and wall_m"];
+        }
+
+        $radius = $feature->diameterIn * BaffleFeature::INCH_M / 2.0;
+        if ($feature->wallM <= 0.0 || $feature->wallM >= $radius) {
+            $messages[] = sprintf('%s: wall_m must be above 0 and below the tube\'s radius of %.3f m, got %s', $label, $radius, $feature->wallM);
+        }
+        if (abs($feature->angleDeg ?? 0.0) > 90.0) {
+            $messages[] = "{$label}: a tube bends by at most 90 degrees either way, got angle_deg {$feature->angleDeg}";
+        } elseif ($feature->tubeReachM() > $depthBehindBaffle + 1e-9) {
+            $messages[] = sprintf('%s: with its bend it reaches %s m behind the baffle, past the cabinet (%s)', $label, round($feature->tubeReachM(), 4), round($depthBehindBaffle, 4));
+        }
+
+        return $messages;
+    }
+
+    /**
+     * The plate round a bought horn or driver. It covers the opening and stays within the front the layout's
+     * `inset_m` leaves free, which is what keeps the bounding box equal to the declared dimensions.
+     *
+     * @param array{float, float}|null $opening
+     *
+     * @return list<string>
+     */
+    private function validateFlange(BaffleFeature $feature, BaffleLayout $layout, string $label, bool $hasMeshOverride, ?array $opening): array
+    {
+        $flange = $feature->flange;
+        if (null === $flange) {
+            return [];
+        }
+        if ((!$feature->isHorn() && !$feature->isCone()) || null !== $feature->inside) {
+            return ["{$label}: flange only applies to a horn or a cone on the baffle"];
+        }
+
+        $messages = [];
+        if (!$hasMeshOverride) {
+            $messages[] = "{$label}: flange needs a mesh_override, because a generated cabinet's horns are carved out of its own wood";
+        }
+        [$width, $height] = $flange->sizeM;
+        if (null !== $opening && ($width < $opening[0] || $height < $opening[1])) {
+            $messages[] = sprintf('%s: flange.size_m (%s x %s m) must cover its opening (%s x %s m)', $label, $width, $height, round($opening[0], 4), round($opening[1], 4));
+        }
+        if ($flange->radiusM <= 0.0 || $flange->radiusM > min($width, $height) / 2 + 1e-9) {
+            $messages[] = sprintf('%s: flange.radius_m must be above 0 and at most half its shorter side, got %s', $label, $flange->radiusM);
+        }
+        if ($flange->proudM <= 0.0 || $flange->proudM > $layout->insetM) {
+            $messages[] = sprintf('%s: flange.proud_m must be above 0 and at most the layout\'s inset_m of %s m, or it stands out of the cabinet, got %s', $label, $layout->insetM, $flange->proudM);
+        }
+        foreach ($flange->screwsM as [$x, $z]) {
+            if (abs($x) > $width / 2 || abs($z) > $height / 2) {
+                $messages[] = "{$label}: flange.screws_m [{$x}, {$z}] lies outside the flange";
             }
         }
 
