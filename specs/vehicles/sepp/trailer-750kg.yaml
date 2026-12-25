@@ -1,9 +1,9 @@
-# The 750 kg trailer. NOT YET BOUGHT AS OF 2026-08-17 — it is on order, and it is in here because the owner asked
-# for it to be specced so the pack can be planned around it.
+# The 750 kg trailer. It was specced on 2026-08-17, before the purchase, so the pack could be planned around it. It has
+# arrived since, and every number here is still the one stated then.
 #
 # WHAT IS KNOWN, stated by the owner on 2026-08-17 before the purchase: **750 kg permitted gross, ca. 200 kg
 # unladen**. So 550 kg of payload. Nothing else about the machine has been supplied — no make, no model, no bed
-# dimensions — because there is no machine yet.
+# dimensions.
 #
 # **750 kg IS NOT AN ARBITRARY SIZE.** It is exactly O2, the *unbraked* towing limit printed on both vans' papers,
 # and it is the largest trailer class that raises no licence question on its own. That is very likely why it was
@@ -26,11 +26,11 @@
 # and this is the generous end of that. It feeds the cage model and nothing else — no pack decision reads it, since
 # there is no bay.
 #
-# WHAT SETTLES IT: the trailer arriving, and then its own plate. One photograph gives the make, the permitted gross,
-# the real unladen mass and the bed dimensions together. Until then every number here is the owner's intention
-# rather than a measurement. See docs/sources.md.
+# WHAT SETTLES IT: its own plate. One photograph gives the make, the permitted gross, the real unladen mass and the bed
+# dimensions together. Until then every number here is the owner's intention rather than a measurement. See
+# docs/sources.md.
 id: trailer-750kg
-name: "Trailer 750 kg — single axle, on order"
+name: "Trailer 750 kg — single axle"
 category: vehicle
 subtype: trailer
 quantity: 1
@@ -38,8 +38,8 @@ owner: sepp
 build: original
 
 provenance:
-  # Everything is estimated, including the masses: 750 kg is the class the owner intends to buy and 200 kg is a
-  # "ca." figure. Neither has been read off a plate, because there is no plate yet.
+  # Everything is estimated, including the masses: 750 kg is the class the owner intended to buy and 200 kg is a
+  # "ca." figure. Neither has been read off the plate.
   dimensions: estimated
   weight: estimated
 
@@ -65,16 +65,13 @@ rigging:
   points: [ ]
 
 vehicle:
-  # The class the owner intends to buy. 750 kg gross against 200 kg unladen derives 550 kg of payload.
+  # The class the owner intended to buy. 750 kg gross against 200 kg unladen derives 550 kg of payload.
   permitted_gross_kg: 750.0
   # No `load_bay_m` on purpose — see the note at the top of this file.
 
 notes: |
   PAYLOAD 550 kg, derived from 750 gross and 200 unladen, and both halves are the owner's intention rather than a
   plate. Of that, 465 kg is the generator, which leaves 85 kg.
-
-  NOT YET BOUGHT as of 2026-08-17. `quantity: 1` says the fleet has one because the planner needs it to be a bin,
-  and this line is where that overstatement is admitted. Correct it the day the trailer either arrives or does not.
 
   TOWING IS NOT CHECKED ANYWHERE. 750 kg is exactly O2, the unbraked limit on both vans' papers, so the combination
   is legal by construction today — but O1 and O2 are in no field of any spec and nothing pairs a trailer with the

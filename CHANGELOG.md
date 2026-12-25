@@ -55,6 +55,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.164.2] - 2026-12-25
+
+### Changed
+
+- `generator-25kva`, `opel-movano-l4h3`, `fiat-ducato-250-l3h2`: named by their model.
+- `trailer-750kg`: it has arrived, so its name, its notes and TODO LOAD-5 no longer say it is on order.
+- `scenes/_solo/solo-ours*.yaml`: the names of the six scenes say our gear.
+- TODO: SPEC-10 deletes `rack-power-12u`, because there is no such rack.
+
+### Fixed
+
+- `opel-movano-l4h3`: its owner is `member`, because the van is a member's own. The fleet test takes every vehicle
+  whoever owns it, as `load:plan` and `scene:pack` do.
+
 ## [0.164.1] - 2026-12-25
 
 ### Added

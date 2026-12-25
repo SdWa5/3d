@@ -43,7 +43,7 @@ arrive in their own vans, so the number is arithmetic about a convoy that does n
 Re-measured on 2026-12-25, with the generator on the load and the folding gear at its transport size:
 
 ```
-opel-movano-l4h3 (sdwa5) — 14 units
+opel-movano-l4h3 (member) — 14 units
   weight    1018.3 kg of 1024.0 kg payload  (5.7 kg spare)
   space      5.533 m³ of 15.843 m³ bay  (35 % by bounding box)
 

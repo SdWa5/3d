@@ -20,7 +20,7 @@ the specs in [`specs/`](../specs) — this page records where it came from and w
 
 | System | Owner | Cabinets | kg | Provenance | Where the numbers came from |
 |--------|-------|---------:|---:|-----------|------------------------------|
-| ours | `sdwa5` | 17 speakers | 1404 | `plans` / `cad` / `datasheet` | CAD, cut lists and one manufacturer's datasheet, plus racks, truss, stands and a van |
+| ours | `sdwa5` | 17 speakers | 1404 | `plans` / `cad` / `datasheet` | CAD, cut lists and one manufacturer's datasheet, plus racks, truss and stands |
 | Sepp's | `sepp` | 8 speakers | 386 | `plans`, weights `estimated` | The 18sound kit drawings and the Achenbach FreeCAD, plus a van, a trailer and the generator |
 | GMSS | `gmss` | 14 speakers | 994 | `estimated` | **The builder's own figures**, in centimetres, replacing a photo reconstruction. Plus truss, towers and four MAC 2000 |
 | PSL | `psl` | 22 speakers | 1281 | `datasheet` | **Pro Sound & Light publish their whole rental inventory**, so all ten specs are sourced on both axes |
@@ -30,8 +30,8 @@ Read [sources.md](sources.md) for the row-by-row provenance and [requests.md](re
 who to ask. Two things about this table are worth knowing before planning anything against it:
 
 * **Only ours and Sepp's travel in our vans.** GMSS, PSL and Innschleife arrive in their own, which is why
-  `load:plan` and the fleet test look at those two owners alone. The 4129.8 kg of borrowed gear in the total above is
-  not cargo.
+  `load:plan` and the fleet test look at the gear of those two owners alone. The 4129.8 kg of borrowed gear in the
+  total above is not cargo. The Movano is a member's own, so its owner is `member`.
 * **`sdwa5` + `sepp` is what a bare `scene:stack` builds**, one combined rig, stated by the owner. Every other
   inventory is one `--owner` away and lands in its own folder under `scenes/generated/`.
 

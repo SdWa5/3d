@@ -1,4 +1,4 @@
-# Stefan's transporter — Opel Movano B (X62), Kastenwagen L4H3, first registered 25.04.2016.
+# A member's transporter — Opel Movano B (X62), Kastenwagen L4H3, first registered 25.04.2016.
 #
 # THE MASSES AND THE OUTER BOX COME OFF THE ZULASSUNGSBESCHEINIGUNG, both parts of which the owner supplied on
 # 2026-08-16. That is the highest provenance any vehicle figure can have: each one is a numbered field on a document
@@ -40,11 +40,11 @@
 #
 # See docs/sources.md.
 id: opel-movano-l4h3
-name: "Opel Movano L4H3 — Stefan's transporter"
+name: "Opel Movano L4H3"
 category: vehicle
 subtype: van
 quantity: 1
-owner: sdwa5
+owner: member
 build: original
 
 provenance:

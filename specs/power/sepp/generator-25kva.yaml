@@ -24,7 +24,7 @@
 # together, exactly as the Zulassungsschein did for the Ducato, and a tape measure over the frame gives the box.
 # See docs/sources.md.
 id: generator-25kva
-name: "Generator 25 kVA — Hatz 3M41, Sepp's"
+name: "Generator 25 kVA — Hatz 3M41"
 category: other
 subtype: generator
 quantity: 1
