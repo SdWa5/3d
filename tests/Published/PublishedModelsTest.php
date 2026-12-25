@@ -13,7 +13,7 @@ use Symfony\Component\Yaml\Yaml;
  *
  * Printed build plans link to these files by URL, so a missing file, a renamed one or a model that lost its
  * metadata would break a QR code on paper without anything else noticing. Each folder's README is also the device's
- * page on docs.sdwa5.org.
+ * page on sdwa5.org/docs.
  */
 final class PublishedModelsTest extends TestCase
 {

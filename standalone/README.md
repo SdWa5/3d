@@ -16,7 +16,7 @@ these files are the deliverable itself, and somebody who wants one should not ne
 Inside each `.blend` a text block named `README` lists every dimension with its basis: **D** for a figure printed on
 the source, **S** for one scaled off its drawing, **E** for an estimate. The same table heads each build script.
 Each folder's `README.md` names the sources and the estimates, and is also the device's page on
-[docs.sdwa5.org](https://docs.sdwa5.org/build-plans/).
+[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/).
 
 ## Rebuilding
 
