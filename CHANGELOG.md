@@ -61,7 +61,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `tests/Catalog/DocumentedFiguresTest.php`: a changed weight fails the suite until the catalog, the packed convoy and
   the totals and load figures in `README.md`, `docs/inventory.md` and `docs/load.md` are today's.
 - `docs/measuring.md`: what to refresh after a new weight.
-- TODO: TOOL-37, a refused download that costs a whole test group in CI (proposal).
 
 ### Changed
 
@@ -72,6 +71,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `README.md`, `docs/inventory.md`, `docs/load.md`: the borrowed gear weighs 4129.8 kg, Innschleife's speakers 1570 kg,
   and one journey with every system is 4265.3 kg short.
+- CI: `.github/scripts/composer-install.sh` tries `composer install` up to four times. GitHub refused PHPStan's
+  archive with HTTP 429 in 2 of 8 jobs on 2026-12-25, and each was lost before its first check.
 
 ### Removed
 

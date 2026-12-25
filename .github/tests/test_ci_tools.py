@@ -1,4 +1,4 @@
-"""Exercise the real installer with local archives and controlled downloads."""
+"""Exercise the real install scripts with local archives and controlled downloads."""
 
 import hashlib
 import io
@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 INSTALLER = Path(__file__).resolve().parents[1] / "scripts/install-ci-tool.sh"
+COMPOSER_INSTALL = INSTALLER.with_name("composer-install.sh")
 
 
 class InstallerTest(unittest.TestCase):
@@ -106,6 +107,47 @@ exec "$REAL_TAR" "$@"
         self.env["DOWNLOAD_STATUS"] = "22"
         self.assert_rejected_before_extraction(self.install())
         self.assertFalse(self.destination.exists())
+
+
+class ComposerInstallTest(unittest.TestCase):
+    """A refused download is asked for again."""
+
+    COMPOSER = "composer install --prefer-dist --no-progress --no-interaction"
+
+    def install(self, refusals):
+        """Run the script against a Composer that fails this often. Return the exit code and the calls."""
+        with tempfile.TemporaryDirectory() as folder:
+            calls = Path(folder) / "calls"
+            stubs = {
+                "composer": f'echo "composer $*" >> "{calls}"\n[ "$(grep -c composer "{calls}")" -gt {refusals} ]\n',
+                "sleep": f'echo "sleep $*" >> "{calls}"\n',
+            }
+            for name, content in stubs.items():
+                stub = Path(folder) / name
+                stub.write_text(f"#!/bin/sh\n{content}")
+                stub.chmod(0o755)
+            result = subprocess.run(
+                ["bash", str(COMPOSER_INSTALL)],
+                env=dict(os.environ, PATH=f"{folder}:{os.environ['PATH']}"),
+                text=True, capture_output=True, check=False,
+            )
+            return result.returncode, calls.read_text().splitlines()
+
+    def test_a_first_success_is_the_only_try(self):
+        self.assertEqual((0, [self.COMPOSER]), self.install(refusals=0))
+
+    def test_a_refused_download_is_tried_again_after_a_pause(self):
+        self.assertEqual((0, [self.COMPOSER, "sleep 30", self.COMPOSER]), self.install(refusals=1))
+
+    def test_the_last_try_still_counts(self):
+        code, calls = self.install(refusals=3)
+        self.assertEqual(0, code)
+        self.assertEqual(4, calls.count(self.COMPOSER))
+
+    def test_a_lasting_failure_fails_the_job(self):
+        code, calls = self.install(refusals=9)
+        self.assertNotEqual(0, code)
+        self.assertEqual(4, calls.count(self.COMPOSER))
 
 
 if __name__ == "__main__":
