@@ -412,6 +412,13 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 2. **Castors on the PSL subs.** `physical.castors` draws the Flexy's since 0.135.0. The ESX and the TP118 both have four
    100 mm castors, but on which face of the upright frame they sit depends on how PSL stands them, and the photo shows
    them lying on a side. One question to the owner settles it.
+3. **Fronts for the plain blocks** (proposal). From a fresh checkout, `models:build` makes 20 of the 40 devices as a
+   bare block (2026-12-25). The SKRAM counts most, because it stands in 76 of the 90 scenes that are hand-written or in
+   `next-event-light`, and its mesh stays out of the repository (SPEC-19). A simple front, taped from the two built
+   ones and not read off the CAD, would stand in for it. It has to apply only while the mesh is missing, because an
+   `audio.layout` is also drawn into an imported mesh. Next are the five GMSS cabinets, in about 3,000 of the 4,406
+   scenes, from the owner's photo. The other nine speakers are `concert-audio-esf`, `hk-linear5-112x`, `sub-60x60` and
+   the six `thebox-*`, each in 662 to 834 generated scenes.
 
 #### SPEC-3 — lighting
 

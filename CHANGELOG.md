@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
 - TODO: TOOL-28 covers the previews of `standalone/`, which have a white ground (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
+- TODO: SPEC-2, fronts for the 20 devices that are plain blocks in a fresh checkout (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
