@@ -14,7 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-28 covers the previews of `standalone/`, which have a white ground (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
-- TODO: TOOL-32, `project_tld: ddev.site`, so `ddev start` needs no sudo prompt (proposal).
 - TODO: TOOL-30 and TOOL-31, two gaps of the `--solid` scale export from the review of #1 (proposal).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
@@ -31,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `.ddev/config.yaml`: `project_tld: ddev.site`, so the address does not depend on the global ddev configuration
 - `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
 - TODO: SIG-9 records the amplifiers' gain knobs fully up at Krampustek.
 - TODO: SCN-14, the builder in the browser, goes from P4 to P1 and first in the order, in a group of its own with its
