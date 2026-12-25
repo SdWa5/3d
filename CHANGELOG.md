@@ -61,6 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `tests/Catalog/DocumentedFiguresTest.php`: a changed weight fails the suite until the catalog, the packed convoy and
   the totals and load figures in `README.md`, `docs/inventory.md` and `docs/load.md` are today's.
 - `docs/measuring.md`: what to refresh after a new weight.
+- TODO: TOOL-37, a refused download that costs a whole test group in CI (proposal).
 
 ### Changed
 
