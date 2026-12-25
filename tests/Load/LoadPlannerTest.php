@@ -7,6 +7,7 @@ namespace App\Tests\Load;
 use App\Load\LoadPlan;
 use App\Load\LoadPlanner;
 use App\Scene\SweepAxes;
+use App\Spec\Category;
 use App\Spec\DeviceSpec;
 use App\Spec\SpecLoader;
 use App\Tests\Support\SpecFactory;
@@ -228,15 +229,17 @@ final class LoadPlannerTest extends TestCase
         // Innschleife were specced, at which point 36 borrowed cabinets and 2.2 tonnes of somebody else's gear
         // silently joined the load — and the test still passed, because a fleet that is already short stays short.
         // A borrowed system arrives in its own vans; the reason GMSS was excluded was never that it is GMSS.
-        // {@see \App\Scene\SweepAxes::DEFAULT_OWNERS} is the same list for the same reason.
+        // {@see \App\Scene\SweepAxes::DEFAULT_OWNERS} is the same list for the same reason. A vehicle joins whoever
+        // owns it, as in `load:plan`.
         $travelling = array_values(array_filter(
             $specs,
-            static fn (DeviceSpec $spec): bool => in_array($spec->owner, SweepAxes::DEFAULT_OWNERS, true),
+            static fn (DeviceSpec $spec): bool => Category::Vehicle === $spec->category
+                || in_array($spec->owner, SweepAxes::DEFAULT_OWNERS, true),
         ));
 
         ['plans' => $plans, 'leftovers' => $leftovers] = (new LoadPlanner())->plan($travelling);
 
-        // Three bins now: two vans and the 750 kg trailer Sepp is buying, which the generator is pinned to.
+        // Three bins now: two vans and the 750 kg trailer, which the generator is pinned to.
         self::assertCount(3, $plans, 'every transporter should be a bin');
         foreach ($plans as $plan) {
             self::assertFalse($plan->isOverloaded(), $plan->vehicle->id.' was planned over its legal payload');

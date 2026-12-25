@@ -19,7 +19,7 @@ name: "Top A"                 # human label, shown in the catalog and asset brow
 category: speaker             # speaker | truss | rack | stand | vehicle | other
 subtype: top                  # see the category table below
 quantity: 2                   # how many of these exist — see events/ for how many turn up
-owner: sdwa5                  # default sdwa5; lowercase-dashes. Borrowed gear names its owner
+owner: sdwa5                  # default sdwa5; lowercase-dashes. Borrowed gear names its owner or says `member`
 build: self-built             # self-built | own-design | original
 carried_on: null              # optional: the id of the ONE transporter this may ride on. See below
 stands_in_for: null           # optional: the id of the speaker whose place this one can take. See below

@@ -44,7 +44,7 @@
 # the paper and the actual mass from the scale.
 #
 # THE 75 KG DRIVER, WHICH STILL MATTERS FOR THE COMPARISON. The Austrian **Eigengewicht** is the vehicle without a
-# driver; the German field G on Stefan's Movano is the *mass in service* and includes one by EU definition. The
+# driver; the German field G on the Movano is the *mass in service* and includes one by EU definition. The
 # weighed figure here has the driver aboard, so it is already on the Movano's definition and needs no adjustment.
 # The 2135 kg it replaces was 2060 + 75 for exactly that reason.
 #
@@ -67,7 +67,7 @@
 # Nothing identifying is recorded: no VIN, no plate, no address, no keeper's name. None of them is a packing input.
 # See docs/sources.md.
 id: fiat-ducato-250-l3h2
-name: "Fiat Ducato 250 L3H2 — Sepp's transporter"
+name: "Fiat Ducato 250 L3H2"
 category: vehicle
 subtype: van
 quantity: 1
@@ -96,9 +96,9 @@ appearance:
   color: "#e8e8e8"
 
 physical:
-  # WEIGHED: 2.5 t with a full tank and the driver aboard, which is already the mass-in-service definition Stefan's
-  # field G uses. The document's 2060 + 75 = 2135 is what this replaces, and it was 365 kg light — see the top of
-  # this file for where that went.
+  # WEIGHED: 2.5 t with a full tank and the driver aboard, which is already the mass-in-service definition the
+  # Movano's field G uses. The document's 2060 + 75 = 2135 is what this replaces, and it was 365 kg light — see the
+  # top of this file for where that went.
   weight_kg: 2500.0
   handles: [ ]
 
