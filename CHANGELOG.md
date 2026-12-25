@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-7, scene settings in the builder: day and night with a cycle between them, the background and more.
 - TODO: WEB-8, several items in the builder selected, grouped and moved together.
 - TODO: WEB-9, group types in the builder: arc, line array, end fire and others.
+- TODO: WEB-10, locks for across, back and height of an item in the builder.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
