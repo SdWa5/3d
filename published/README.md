@@ -7,7 +7,7 @@ repository points at it, for example a QR code on a build plan, when its design 
 may be published, because it is SdWa5's own drawing or its rights are recorded.
 
 Each folder's `README.md` is also the device's page on
-[docs.sdwa5.org](https://docs.sdwa5.org/build-plans/). A new folder gets its page with a line in
+[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/). A new folder gets its page with a line in
 [`scripts/site/catalog.mjs`](https://github.com/SdWa5/docs/blob/main/scripts/site/catalog.mjs) of `SdWa5/docs`.
 
 Unlike [`standalone/`](../standalone/README.md), these models are not modelled by hand. Each `.glb` is the plain

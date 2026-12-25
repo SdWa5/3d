@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `published/`, `standalone/`: a `README.md` in every device folder with its files, its CAD and its rights. It is also
-  the device's page on docs.sdwa5.org.
+  the device's page on sdwa5.org/docs.
 - TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
 - TODO: TOOL-28 covers the previews of `standalone/`, which have a white ground (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-29 re-measured.
 - `docs/room-scanning.md`: single-phone room capture and a 30 mm validation protocol, linked from the README.
 - `published/`: the pages of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top say what was measured and link the
-  curves on docs.sdwa5.org.
+  curves on sdwa5.org/docs.
 - `docs/print.md`: 13 common model scales with what each goes with, the height of two cabinets and the panel thickness.
 - TODO: TOOL-34, specks stop the `--solid` export of the SdWa5 2×12″ top at four scales (proposal).
 - `composer.json`: licence field

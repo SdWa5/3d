@@ -22,7 +22,7 @@ matches the panel sizes Achenbach publishes on lsv-achenbach.de.
 
 One cabinet, measured indoors on 2026-09-29 with the mic about 1 m in front of it and played full range, stays within
 about 4 dB of flat from 40 to 125 Hz and is 10 dB down at 31.5 Hz. One mic position in a room can move a band below
-300 Hz by several dB. The [frequency response](https://docs.sdwa5.org/dsp/measurements.html#s2-subs) stands beside the
+300 Hz by several dB. The [frequency response](https://sdwa5.org/docs/dsp/measurements.html#s2-subs) stands beside the
 Flexy and the SKRAM.
 
 ## Licence
