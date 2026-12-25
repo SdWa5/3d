@@ -25,22 +25,22 @@ way to tell the truth about what the vans carry.
 **The trailer is specced and it is not the answer.** 750 kg permitted gross against ca. 200 kg unladen is 550 kg of
 payload, of which the generator is 465 — **85 kg** spare. It is a generator trailer rather than spare space.
 
-The whole load in one journey comes to 2698.5 kg against 2574 kg of capacity. Re-measured on 2026-09-02 the
-planner leaves three devices behind and reports **134.9 kg short** — more than the 124 kg the two totals differ by,
+The whole load in one journey comes to 2702.5 kg against 2574 kg of capacity. Re-measured on 2026-12-25 the
+planner leaves three devices behind and reports **138.9 kg short** — more than the 128 kg the two totals differ by,
 because a bin pack cannot fill every bin to the last kilogramme. **Without the generator the same plan fits
-everything with 340.5 kg spare**, so the generator is the shortfall rather than the gear. The
+everything with 336.5 kg spare**, so the generator is the shortfall rather than the gear. The
 trailer is a net gain of only 85 kg, because it brings 550 kg of capacity and 465 kg of new load with it. Closing the
-rest would need a payload near 680 kg — roughly 900 to 1000 kg gross and braked, which both vans tow easily but which
+rest would need a payload near 690 kg — roughly 900 to 1000 kg gross and braked, which both vans tow easily but which
 takes the combination to 4500 kg and has licence implications worth checking first. **750 kg is exactly O2, the
 unbraked limit on both sets of papers.** See LOAD-5.
 
 Without the owner filter the planner is asked to carry every cabinet in the library, four borrowed systems
-included, and reports itself **3629.9 kg short**. That is not a question anybody has: GMSS, PSL and Innschleife
+included, and reports itself **4265.3 kg short**. That is not a question anybody has: GMSS, PSL and Innschleife
 arrive in their own vans, so the number is arithmetic about a convoy that does not exist.
 
 ## The answer, today
 
-Re-measured on 2026-12-24, with the generator on the load and the folding gear at its transport size:
+Re-measured on 2026-12-25, with the generator on the load and the folding gear at its transport size:
 
 ```
 opel-movano-l4h3 (sdwa5) — 14 units
@@ -56,8 +56,8 @@ trailer-750kg (sepp) — 4 units
   space        bay not measured, so no space answer can be given
      1 × generator-25kva               465.0 kg
 
-NOT CARRIED — short by 134.9 kg
-     2 × eighteensound-2way-15               82.0 kg
+NOT CARRIED — short by 138.9 kg
+     2 × eighteensound-2way-15               86.0 kg
      1 × truss-tower-4m                      25.0 kg
      3 × truss-f33-2m                        27.9 kg
 ```
@@ -66,10 +66,10 @@ NOT CARRIED — short by 134.9 kg
 5 m boxes and now count as two bundles of 0.65 m³. Weight did not move, since a folded stand weighs what an erected
 one does.
 
-**Three bins, all three within six kilogrammes of their limit, and 134.9 kg still at home.** Every one of them
+**Three bins, all three within six kilogrammes of their limit, and 138.9 kg still at home.** Every one of them
 reports `UNDECIDED` for that reason: a margin that small, off masses good to tens of kilogrammes, is not a decision.
 
-**Leave the generator behind and the same plan fits everything with 340.5 kg spare.** That is the sentence worth
+**Leave the generator behind and the same plan fits everything with 336.5 kg spare.** That is the sentence worth
 taking away from this page: the fleet carries the gear, and what it cannot also carry is one 465 kg generator on a
 trailer that has 550 kg of payload. Two journeys or a bigger trailer are the only two answers, and LOAD-5 costs the
 second one.
@@ -108,7 +108,7 @@ plan looked complete.
 | **a weighbridge — full tank, driver aboard** | **1000 kg** | **214.5 kg short** |
 
 Those three are the **two vans** against the gear, which is the comparison that was available when the number
-moved. With the trailer counted as a third bin the same load fits with 340.5 kg spare, and it is the generator that
+moved. With the trailer counted as a third bin the same load fits with 336.5 kg spare, and it is the generator that
 does not — see above. The lesson below is about the sources rather than about the total.
 
 **The estimate was pessimistic and the document was optimistic**, which is not the order anybody expects. The

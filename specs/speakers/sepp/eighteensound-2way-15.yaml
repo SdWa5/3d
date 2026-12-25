@@ -36,11 +36,10 @@ appearance:
 
 physical:
   # ESTIMATE, calculated not guessed: ~1.89 m2 of 18 mm ply at ~680 kg/m3 = 23.1 kg, plus ~5 kg
-  # internal baffles and braces, plus drivers (15W700 8.6 kg + ND1460 1.0 kg + XT1464 horn ~1.5 kg),
-  # plus ~2 kg hardware. Recomputed for the CAD's larger box and 18 mm panels. Eighteen Sound
-  # publishes no finished-cabinet weight — it is a DIY kit. Not weighed; see docs/measuring.md.
-  # The ND1460's own sheet states 2.9 kg instead of the 1.0 kg above, so this is ca. 2 kg too low.
-  weight_kg: 41.0
+  # internal baffles and braces, plus the parts by their makers' sheets (15W700 8.5 kg + ND1460 2.9 kg +
+  # XT1464 horn 1.4 kg), plus ~2 kg hardware = 42.9 kg. For the CAD's larger box and 18 mm panels. Eighteen
+  # Sound publishes no finished-cabinet weight — it is a DIY kit. Not weighed; see docs/measuring.md.
+  weight_kg: 43.0
   handles: [ left, right ]
 
 rigging:

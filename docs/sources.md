@@ -117,7 +117,7 @@ The overhanging front lip is confirmed by the owner at about 56 mm, which is ind
 CAD over the drawings on the depth axis specifically — see above.
 
 The CAD also uses 18 mm panels where the note specifies 15 mm Baltic birch, so this build is both
-larger and heavier than the published kit. The weight estimate was recomputed accordingly: 41 kg.
+larger and heavier than the published kit. The weight is calculated for this box: 43 kg.
 
 ### Still unsourced
 
@@ -125,7 +125,7 @@ Three weights are **estimates**, not measurements or published figures:
 
 | Device | kg | Basis |
 |--------|----|-------|
-| `eighteensound-2way-15` | 41 | Calculated: 1.89 m² of 18 mm ply at ~680 kg/m³ + braces + drivers + hardware. It counts the ND1460 with 1.0 kg where its sheet states 2.9, so it is ca. 2 kg too low |
+| `eighteensound-2way-15` | 43 | Calculated: 1.89 m² of 18 mm ply at ~680 kg/m³ + braces + woofer, driver and horn by their makers' sheets + hardware |
 | `achenbach-18` | 50 | Calculated: 2.4 m² of 18 mm ply + internal horn panels + B&C 18TBW100 + hardware |
 | `self-built-top-2x12` | 68 | Placeholder: the Tecnare M2122's figure, which another cabinet rarely matches |
 

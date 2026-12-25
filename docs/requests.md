@@ -133,4 +133,4 @@ a request rather than a measurement and it is the largest single number in the r
 
 | Ask | Now | Why it matters |
 |---|---|---|
-| **Put the Movano on a weighbridge** | Payload 1024 kg, derived `F.2 − G` from its registration document | Sepp's van was documented at 1365 kg and **weighed at 1000**, because a fit-out added after type approval appears in no field of the paper. The Movano's figure is the same class of number and has never been checked. One ticket settles whether the fleet is short by 134.9 kg with the generator aboard, as measured, or by well over 250. LOAD-2 in [`../TODO.md`](../TODO.md) |
+| **Put the Movano on a weighbridge** | Payload 1024 kg, derived `F.2 − G` from its registration document | Sepp's van was documented at 1365 kg and **weighed at 1000**, because a fit-out added after type approval appears in no field of the paper. The Movano's figure is the same class of number and has never been checked. One ticket settles whether the fleet is short by 138.9 kg with the generator aboard, as measured, or by well over 250. LOAD-2 in [`../TODO.md`](../TODO.md) |

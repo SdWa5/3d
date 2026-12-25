@@ -54,6 +54,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.164.1] - 2026-12-25
+
+### Added
+
+- `tests/Catalog/DocumentedFiguresTest.php`: a changed weight fails the suite until the catalog, the packed convoy and
+  the totals and load figures in `README.md`, `docs/inventory.md` and `docs/load.md` are today's.
+- `docs/measuring.md`: what to refresh after a new weight.
+
+### Changed
+
+- `eighteensound-2way-15`: 43 kg instead of 41, with the 15W700, the ND1460 and the XT1464 at the weights of their own
+  sheets. The published `.glb`, the catalog, the load figures and the packed convoy follow.
+
+### Fixed
+
+- `README.md`, `docs/inventory.md`, `docs/load.md`: the borrowed gear weighs 4129.8 kg, Innschleife's speakers 1570 kg,
+  and one journey with every system is 4265.3 kg short.
+
+### Removed
+
+- TODO: the note in SPEC-5 that the calculated weight of the 2-way is too low.
+
 ## [0.164.0] - 2026-12-24
 
 ### Added

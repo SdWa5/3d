@@ -285,7 +285,7 @@ scale, a tape measure, the trailer's own plate, and letting a pack turn things o
 
 | ID     | Item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Prio | Buys                                                                          | Needs                   | State           |
 |--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------|-------------------------|-----------------|
-| LOAD-5 | **The trailer is specced and is a third bin.** 750 kg gross and ca. 200 kg unladen, so 550 kg of payload, of which the generator takes 465. Re-measured on 2026-09-02, the plan is **134.9 kg short** of one journey with the generator aboard and leaves three devices behind. Without the generator it fits everything with 340.5 kg spare, so what the fleet cannot carry is the generator rather than the gear. What is left is the schema's side of towing, see the section                                                                                                                                                   | P2   | a towing check, which nothing performs                                        | the trailer's own plate | partial         |
+| LOAD-5 | **The trailer is specced and is a third bin.** 750 kg gross and ca. 200 kg unladen, so 550 kg of payload, of which the generator takes 465. Re-measured on 2026-12-25, the plan is **138.9 kg short** of one journey with the generator aboard and leaves three devices behind. Without the generator it fits everything with 336.5 kg spare, so what the fleet cannot carry is the generator rather than the gear. What is left is the schema's side of towing, see the section                                                                                                                                                   | P2   | a towing check, which nothing performs                                        | the trailer's own plate | partial         |
 | LOAD-2 | **Postponed by the owner on 2026-10-04**, because it takes real effort and several things it needs are not set yet. Specs for the **two transporters**. Sepp's Fiat Ducato is **weighed** at 2500 kg with a full tank and driver, so 1000 kg of payload, which is **365 kg less than its own Zulassungsschein implies**. **Stefan's Movano has not been weighed**, and its 1024 kg is the same class of paper figure. What is left is the Movano on a scale, a tape measure inside both bays, and one look at Sepp's roof for L3H2 against L3H3                                                                                                                                                                                                        | P4   | the difference between a load plan and a fine                                 | —                       | needs the owner |
 
 #### LOAD-2 — both vans documented, neither measured inside
@@ -316,8 +316,8 @@ else.
 #### LOAD-5 — the trailer, and why 750 kg is not enough
 
 Stated by the owner on 2026-08-17, before the purchase. **It is a generator trailer, not spare space**, because it
-brings 550 kg of capacity and 465 kg of new load with it. Closing the remaining 134.9 kg needs a trailer payload near
-680 kg, so roughly 900 to 1000 kg gross and braked. Both vans tow that, with O1 at 3000 kg braked on the Ducato and 2500
+brings 550 kg of capacity and 465 kg of new load with it. Closing the remaining 138.9 kg needs a trailer payload near
+690 kg, so roughly 900 to 1000 kg gross and braked. Both vans tow that, with O1 at 3000 kg braked on the Ducato and 2500
 on the Movano, but a combination above 3500 + 750 kg has licence implications worth checking before buying. 750 kg is
 exactly O2, the unbraked limit on both sets of papers, so today the trailer is legal by construction rather than by
 check.
@@ -378,8 +378,7 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    depth of the mid horn, the way from the frontmost wood to the divider's lip and that lip's thickness, the HF
    driver's diameter and depth, the throats of the mid and LF horns, and the place and the depth of the handle
    recesses. Label each reading by cabinet and keep the rest marked as estimates.
-2. **The three estimated weights**, by hanging scale: `eighteensound-2way-15` (41 kg, ca. 2 kg too low by the
-   [ND1460's own sheet](docs/sources.md#still-unsourced)), `achenbach-18` (50 kg) and
+2. **The three estimated weights**, by hanging scale: `eighteensound-2way-15` (43 kg), `achenbach-18` (50 kg) and
    `self-built-top-2x12` (68 kg, the Tecnare M2122's). None exists in any source, and Eighteen Sound publishes no
    finished weight for a DIY kit.
 3. **The self-built top.** Its [spec](specs/speakers/sdwa5/self-built-top-2x12.yaml) takes the outer dimensions of the

@@ -64,6 +64,9 @@ Then in the spec file:
 - [ ] note anything surprising under `deviations` — that is what tells the next person the numbers
       are not the original's
 - [ ] `ddev exec bin/console specs:validate && ddev exec bin/console models:build --id=<id>`
+- [ ] after a new weight, `ddev exec bin/console catalog --write` and
+      `ddev exec bin/console scene:pack --owner=sdwa5 --owner=sepp --write`, then the totals and load figures in
+      the pages `DocumentedFiguresTest` names
 
 ## Sanity checks
 
