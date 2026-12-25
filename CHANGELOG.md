@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
 - TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.
 - TODO: WEB-6, a person for scale in the builder that can be moved and walked.
+- TODO: WEB-7, scene settings in the builder: day and night with a cycle between them, the background and more.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
