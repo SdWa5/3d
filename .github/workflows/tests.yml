@@ -154,7 +154,7 @@ jobs:
       # more on a cold one, and it adds a key that has to track `composer.lock` plus a silent staleness failure.
       # There is no `vendor/` build step, no `node_modules` and no compiled artifact. This job's minutes are CPU
       # in the solver, so caching is the wrong lever for it.
-      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: bash .github/scripts/composer-install.sh
 
       # A missing key makes `jq` print `null`, which PHPUnit would take as a filter matching nothing and pass
       # with zero tests, so an unknown shard is a hard failure instead.
@@ -188,7 +188,7 @@ jobs:
           # PHPStan is the reason this job wants the JIT too; see the note in `phpunit`.
           ini-values: opcache.enable_cli=1, opcache.jit_buffer_size=64M, opcache.jit=tracing
 
-      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: bash .github/scripts/composer-install.sh
 
       - name: PHPStan
         run: composer stan
@@ -286,7 +286,7 @@ jobs:
             printf("JIT on: mode=%s buffer=%s\n", ini_get("opcache.jit"), ini_get("opcache.jit_buffer_size"));
           '
 
-      - run: composer install --prefer-dist --no-progress --no-interaction
+      - run: bash .github/scripts/composer-install.sh
 
       - run: composer test
         env:

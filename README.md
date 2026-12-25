@@ -171,12 +171,12 @@ as a fleet beside the library and keeps them out of the weight and volume totals
 never the load.
 
 **The fleet carries our two systems' gear in one trip and cannot also carry the generator.** Re-measured on
-2026-09-02, both figures:
+2026-12-25, both figures:
 `bin/console load:plan --owner=sdwa5 --owner=sepp --exclude=generator-25kva` assigns all 37 units across the
-two vans and the trailer with **340.5 kg spare**, while the same plan **including** the 465 kg generator is
-**134.9 kg short** and leaves three devices behind. So the generator is the shortfall, not the gear. Both verdicts
+two vans and the trailer with **336.5 kg spare**, while the same plan **including** the 465 kg generator is
+**138.9 kg short** and leaves three devices behind. So the generator is the shortfall, not the gear. Both verdicts
 come out as weight *and* space, and all three bins land close enough to their limits that the planner calls the
-margin `UNDECIDED` — 6 kg, 3.7 kg and 0.7 kg of headroom is inside the error of the estimates it is computed from,
+margin `UNDECIDED` — 5.7 kg, 4 kg and 0.7 kg of headroom is inside the error of the estimates it is computed from,
 which is neither a pass nor a refusal.
 **Sepp's payload has been three different numbers in a day** — estimated at 1200 kg, documented at 1365 in his
 Zulassungsschein, and **weighed at 1000** on a scale with a full tank and a driver. The van is 365 kg heavier than
@@ -242,7 +242,7 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 
 ## Current state
 
-**Five systems, 40 devices, 102 units, 6828.3 kg, 36.3 m³.** `bin/console catalog` is the authority and
+**Five systems, 40 devices, 102 units, 6832.3 kg, 36.3 m³.** `bin/console catalog` is the authority and
 [docs/catalog.md](docs/catalog.md) is its written form. What we own ourselves is the first two rows:
 
 | Device                   | Owner | Qty | W × H × D (m)                               | kg each          | Model                    |
@@ -251,10 +251,10 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 | SKRAM                    | sdwa5 | 2   | 0.610 × 0.914 × 0.813                       | 90               | CAD — vent array         |
 | Tecnare M2122            | sdwa5 | 2   | 0.500 × 0.960 × 0.520 (tapered, 0.345 rear) | 68               | generated + curved front, 5 horns, HF drivers (off photos, HF horns measured) |
 | Self-built 2×12″ top     | sdwa5 | 1   | the M2122's, not taped yet                  | 68 (est.)        | generated + stepped front, 5 horns, HF drivers (off photos) |
-| Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 41 (est.)        | CAD + horn, cone, ports  |
+| Eighteensound 2-Way 15″  | sepp  | 2   | 0.466 × 0.836 × 0.427                       | 43 (est.)        | CAD + horn, cone, ports  |
 | Achenbach 18             | sepp  | 6   | 0.600 × 0.600 × 0.700                       | 50 (est.)        | CAD + 18″ cone, grille   |
 
-That is 25 cabinets and 1786 kg, and it is the inventory a bare `scene:stack` builds. The other 3239 kg belongs to
+That is 25 cabinets and 1790 kg, and it is the inventory a bare `scene:stack` builds. Another 4129.8 kg belongs to
 GMSS, PSL and Innschleife and arrives in their own vans — see the four borrowed systems above, and
 [docs/inventory.md](docs/inventory.md) for the system-by-system state.
 

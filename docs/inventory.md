@@ -15,22 +15,22 @@ the specs in [`specs/`](../specs) — this page records where it came from and w
 
 ## What is in the specs
 
-**Five systems, 40 devices, 102 units, 6828.3 kg.** `bin/console catalog` is the authority and
+**Five systems, 40 devices, 102 units, 6832.3 kg.** `bin/console catalog` is the authority and
 [catalog.md](catalog.md) is its written form; this table is the shape of the library rather than its contents.
 
 | System | Owner | Cabinets | kg | Provenance | Where the numbers came from |
 |--------|-------|---------:|---:|-----------|------------------------------|
 | ours | `sdwa5` | 17 speakers | 1404 | `plans` / `cad` / `datasheet` | CAD, cut lists and one manufacturer's datasheet, plus racks, truss, stands and a van |
-| Sepp's | `sepp` | 8 speakers | 382 | `plans`, weights `estimated` | The 18sound kit drawings and the Achenbach FreeCAD, plus a van, a trailer and the generator |
+| Sepp's | `sepp` | 8 speakers | 386 | `plans`, weights `estimated` | The 18sound kit drawings and the Achenbach FreeCAD, plus a van, a trailer and the generator |
 | GMSS | `gmss` | 14 speakers | 994 | `estimated` | **The builder's own figures**, in centimetres, replacing a photo reconstruction. Plus truss, towers and four MAC 2000 |
 | PSL | `psl` | 22 speakers | 1281 | `datasheet` | **Pro Sound & Light publish their whole rental inventory**, so all ten specs are sourced on both axes |
-| Innschleife | `innschleife` | 20 speakers | 1506 | `estimated` | Two setup drawings at 1 px = 1 cm, plus what Innschleife said on 2026-09-02 and corrected on 2026-09-03. **Front width and height only** from the drawings, with depth and weight derived. The SBH is the exception and the best-sourced cabinet of the six: all three edges are the builders' own figures |
+| Innschleife | `innschleife` | 20 speakers | 1570 | `estimated` | Two setup drawings at 1 px = 1 cm, plus what Innschleife said on 2026-09-02 and corrected on 2026-09-03. **Front width and height only** from the drawings, with depth and weight derived. The SBH is the exception and the best-sourced cabinet of the six: all three edges are the builders' own figures |
 
 Read [sources.md](sources.md) for the row-by-row provenance and [requests.md](requests.md) for what is missing and
 who to ask. Two things about this table are worth knowing before planning anything against it:
 
 * **Only ours and Sepp's travel in our vans.** GMSS, PSL and Innschleife arrive in their own, which is why
-  `load:plan` and the fleet test look at those two owners alone. The 3239 kg of borrowed gear in the total above is
+  `load:plan` and the fleet test look at those two owners alone. The 4129.8 kg of borrowed gear in the total above is
   not cargo.
 * **`sdwa5` + `sepp` is what a bare `scene:stack` builds**, one combined rig, stated by the owner. Every other
   inventory is one `--owner` away and lands in its own folder under `scenes/generated/`.
@@ -39,7 +39,7 @@ who to ask. Two things about this table are worth knowing before planning anythi
 
 1. **Every weight and dimension is still un-measured** apart from one weight, a van's on a weighbridge. Every spec
    describes a design, a datasheet or a drawing rather than the object we have. See [measuring.md](measuring.md).
-2. **Three estimated weights of our own and Sepp's** — `eighteensound-2way-15` (41 kg), `achenbach-18` (50 kg) and
+2. **Three estimated weights of our own and Sepp's** — `eighteensound-2way-15` (43 kg), `achenbach-18` (50 kg) and
    `self-built-top-2x12` (68 kg, the Tecnare M2122's figure as a placeholder). Not in Drive, not published anywhere: all
    1166 files in the Shared Drive were searched. **A hanging scale is the only source.**
 3. **Twelve figures across the two new systems** — every Innschleife depth and weight, and every PSL quantity.

@@ -16,6 +16,10 @@ The regression suite covers valid and nested archives, corruption, failed downlo
 of an existing installation after failed verification. Run it with
 `python3 -B -m unittest discover -s .github/tests -v`; Ruff covers the test file too.
 
+The PHP packages are installed through `.github/scripts/composer-install.sh`, with up to four tries in
+four minutes, because GitHub refuses an archive with HTTP 429 now and then and Composer does not ask
+again. The same suite covers it.
+
 The normal push workflow keeps PHP 8.3, its JIT checks and the existing three sampled PHPUnit shards.
 The exhaustive `full` job remains restricted to non-push events. Validate routine CI hardening with a
 push rather than dispatching the exhaustive job. Pinning dependencies does not expand test coverage
