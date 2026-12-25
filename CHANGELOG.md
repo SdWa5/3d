@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-17, a person for scale in the renders.
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
+- TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
