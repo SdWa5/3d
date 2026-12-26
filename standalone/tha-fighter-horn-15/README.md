@@ -18,6 +18,10 @@ clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
 - [`tha-fighter-horn-15.glb`](tha-fighter-horn-15.glb) is the same model for every other program. See it in the
   [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/standalone/tha-fighter-horn-15/tha-fighter-horn-15.glb).
 
+## Measurements
+
+SdWa5 has not measured this cabinet yet.
+
 ## Licence
 
 The design belongs to its plan's author. The modelling is SdWa5's own, published under CC BY-SA 4.0.

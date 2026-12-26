@@ -21,6 +21,10 @@ shelf position or the depths behind the faceplate are somewhat off. The outside 
 - [`community-rs660.glb`](community-rs660.glb) is the same model for every other program. See it in the
   [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/standalone/community-rs660/community-rs660.glb).
 
+## Measurements
+
+SdWa5 has not measured this cabinet yet.
+
 ## Licence
 
 The design is Community Professional Loudspeakers'. The modelling is SdWa5's own, published under CC BY-SA 4.0.

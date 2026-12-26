@@ -32,10 +32,24 @@ The HF drivers are connected with reversed polarity. The cabinet has two NL4 soc
 
 ## Measurements
 
-On 2026-12-17 it stood in a hall on the same spot as a factory M2122, still without its printed HF horns. On average
-over the third-octave bands it matched the factory top from 250 Hz to 2.5 kHz and was 3 to 5 dB lower from 3.15 to
-16 kHz. The [comparison](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-full) and
-[its own curves](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-3) call it Tecnare 3.
+On 2026-12-17 it played in a hall on the same spot as two factory M2122 and through the same filters, still without
+its printed HF horns. Up to 2.5 kHz every third-octave band was within about 2 dB of the factory tops, and from 3.15 to
+16 kHz it was 2 to 7 dB lower.
+
+![Level of the SdWa5 2×12″ top and two factory tops on the same spot in a hall](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-hall.svg)
+
+0 dB is the mean of the first factory top from 250 Hz to 2.5 kHz. Each curve is the mean of three mics on the floor,
+2 and 4 m away. The hall sessions show [each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-full) and
+[each way of this top](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-3), which they call Tecnare 3.
+
+## Filters
+
+Our tops get these filters, one for the LF way and one for MF and HF together. The curves show the processing alone,
+without the cabinet.
+
+![Filters of the tops and the subs](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-filters.svg)
+
+[Settings](https://sdwa5.org/docs/dsp/stack.html#stages) lists every value.
 
 ## Files
 
