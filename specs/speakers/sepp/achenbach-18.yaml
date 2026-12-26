@@ -71,6 +71,9 @@ audio:
     # between the walls and the grille sits in that recess, 1 mm behind the walls' front edges. `inset_m` is
     # the recessed baffle's depth. Recess and grille thickness are ESTIMATED, the owner's account being that
     # the grille sits inside the walls rather than any measured depth.
+    # The cabinet stands open unless a scene asks for its grille, as the owner wants it (2026-12-26). The real sheet
+    # has square holes of 8 mm every 10 mm as the owner remembers it (2026-12-26), and a photo of one reads a pitch
+    # of ca. 10 mm. Drawn are the holes every grille of this library has, see docs/spec-format.md.
     provenance: plans
     inset_m: 0.004
     features:

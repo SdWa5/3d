@@ -77,6 +77,8 @@ placements:
 | `placements[].arc.gap_m` | working gap between neighbours, in metres. Default 0 — cabinets touching |
 | `aim_lines` *(scene level)* | `none` (default), `tops` or `all` — whether a render draws where cabinets point |
 | `placements[].aim_lines` | `true` or `false` to overrule that mode for this group |
+| `grilles` *(scene level)* | `true` puts the grille on every speaker that has one. Default `false`: they stand open. See [grilles](#grilles) |
+| `placements[].grille` | `true` or `false` to overrule that for this group |
 | `notes` | anything worth knowing |
 
 Coordinates follow [conventions.md](conventions.md): metres, X right, Y depth, Z up, cabinets face
@@ -1819,6 +1821,7 @@ ddev exec bin/console scene:fly-through --quick-preview scenes/generated/next-ev
 
 The default is six seconds at 24 fps, Full HD and 128 Cycles samples. `--quick-preview` uses 960×540 and 16 samples.
 `--lens=42` narrows the view with a 42 mm lens; the default is 24 mm.
+`--grilles` and `--no-grilles` put every [grille](#grilles) on or take it off.
 `--seconds`, `--fps`, `--samples`, `--resolution=WIDTHxHEIGHT` and `--lighting` set those values explicitly.
 `--camera-aim=perpendicular` keeps the camera looking along +Y, normal to the systems' front plane, throughout
 the move. It writes a separate `-fly-through-perpendicular.mp4` by default. `--camera-aim=rig-centre` is the default
@@ -1875,7 +1878,27 @@ nicely. A sun is left alone, since irradiance does not fall off.
 | `-r`, `--resolution` | `1600x900` | `WIDTHxHEIGHT` |
 | `--no-ground` | off | leave out the ground plane |
 | `-a`, `--aim-lines` | off | draw where cabinets point: `tops` (the default when the flag is given) or `all` |
+| `--grilles`, `--no-grilles` | as the scene says | every speaker with its [grille](#grilles), or every one open |
 | `-o`, `--out` | `build/renders/<scene>-<camera>.png` | single scene only |
+
+### Grilles
+
+A speaker whose spec has a [grille](spec-format.md#grilles-and-plugs) stands open, so its drivers are in view. A scene
+puts the grilles on, and a placement can disagree:
+
+```yaml
+grilles: true          # scene level, default false
+
+placements:
+  - id: left
+    device: achenbach-18
+  - id: right
+    device: concert-audio-esx
+    grille: false      # this one stays open
+```
+
+`--grilles` and `--no-grilles` beat both, for one picture or video. The scene's `.blend` holds both versions, so none of
+this needs a new `scene:build`.
 
 ### Aim lines
 

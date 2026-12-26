@@ -16,8 +16,11 @@ namespace App\Spec;
  *
  * A **grille** is a thin see-through sheet, rectangular with `mouth_m` or round with `diameter_in`, standing
  * `setback_m` behind the baffle or, with `inside` a cell, just in front of that cell's back wall and tilted
- * with it. A round one may bulge forward by `dome_m` and carry a solid ring `rim_m` wide round its edge. A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the
- * throat of the horn it sits `inside`, which is what a phase plug in front of a cone driver is.
+ * with it. A round one may bulge forward by `dome_m` and carry a solid ring `rim_m` wide round its edge. It is an
+ * option: the speaker stands open unless a scene or a render asks for its grille.
+ *
+ * A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the throat of the horn it
+ * sits `inside`, which is what a phase plug in front of a cone driver is.
  *
  * A **tube** is the open pipe of a reflex port, `diameter_in` across its outside with a wall `wall_m` thick. It
  * runs `depth_m` straight back from the baffle and may then bend by `angle_deg`.

@@ -45,6 +45,17 @@ final class PublishedModelsTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function glbFiles(): iterable
+    {
+        foreach (glob(self::root().'/*/*.glb') ?: [] as $path) {
+            $file = basename(\dirname($path)).'/'.basename($path);
+            yield $file => [$file];
+        }
+    }
+
     public function testThereAreModelsToCheck(): void
     {
         self::assertNotEmpty(iterator_to_array(self::models()), 'published/ holds no model folder');
@@ -90,16 +101,36 @@ final class PublishedModelsTest extends TestCase
         self::assertStringContainsString("($id/", (string) file_get_contents(self::root().'/README.md'));
     }
 
-    #[DataProvider('models')]
-    public function testTheGlbNamesItselfAfterItsFolder(string $id): void
+    #[DataProvider('glbFiles')]
+    public function testTheGlbNamesItselfAfterItsFolder(string $file): void
     {
-        self::assertSame($id, self::metadata(self::gltf($id))['id']);
+        self::assertSame(\dirname($file), self::metadata(self::gltf($file))['id']);
     }
 
-    #[DataProvider('models')]
-    public function testTheGlbCarriesNoImage(string $id): void
+    #[DataProvider('glbFiles')]
+    public function testTheGlbCarriesNoImage(string $file): void
     {
-        self::assertEmpty(self::gltf($id)['images'] ?? [], "$id carries an image, which may be a third-party photograph");
+        self::assertEmpty(self::gltf($file)['images'] ?? [], "$file carries an image, which may be a third-party photograph");
+    }
+
+    /**
+     * The page opens with the drivers in view. A speaker whose spec has a grille ships a second model and picture.
+     */
+    #[DataProvider('models')]
+    public function testASpeakerStandsOpenAndShipsItsGrilleBesideThat(string $id): void
+    {
+        $spec = Yaml::parseFile(glob(\dirname(self::root())."/specs/*/*/$id.yaml")[0]);
+        $hasGrille = \in_array('grille', array_column($spec['audio']['layout']['features'] ?? [], 'kind'), true);
+
+        self::assertSame([], self::grilleParts("$id/$id.glb"), "$id.glb wears its grille");
+        foreach (["$id-grille.glb", 'preview-grille.png'] as $file) {
+            self::assertSame($hasGrille, is_file(self::root()."/$id/$file"), $file);
+        }
+        if ($hasGrille) {
+            $parts = self::grilleParts("$id/$id-grille.glb");
+            self::assertNotEmpty($parts, "$id-grille.glb has no grille");
+            self::assertNotContains(false, $parts, 'some strips face backward and would vanish');
+        }
     }
 
     #[DataProvider('models')]
@@ -161,14 +192,33 @@ final class PublishedModelsTest extends TestCase
     }
 
     /**
+     * @return list<bool> for every part of a grille in the file, whether it is seen from both sides
+     */
+    private static function grilleParts(string $file): array
+    {
+        $gltf = self::gltf($file);
+        $parts = [];
+        foreach ($gltf['nodes'] as $node) {
+            if (!isset($node['extras']['sdwa5_grille'])) {
+                continue;
+            }
+            foreach ($gltf['meshes'][$node['mesh']]['primitives'] as $primitive) {
+                $parts[] = $gltf['materials'][$primitive['material']]['doubleSided'] ?? false;
+            }
+        }
+
+        return $parts;
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private static function gltf(string $id): array
+    private static function gltf(string $file): array
     {
-        $bytes = (string) file_get_contents(self::root()."/$id/$id.glb");
+        $bytes = (string) file_get_contents(self::root()."/$file");
         $header = unpack('Vmagic/Vversion/Vlength/VchunkLength/VchunkType', $bytes);
         self::assertIsArray($header);
-        self::assertSame(0x46546C67, $header['magic'], "$id.glb is not a GLB file");
+        self::assertSame(0x46546C67, $header['magic'], "$file is not a GLB file");
         self::assertSame(0x4E4F534A, $header['chunkType'], 'the first chunk is not JSON');
 
         return json_decode(substr($bytes, 20, $header['chunkLength']), true, flags: \JSON_THROW_ON_ERROR);

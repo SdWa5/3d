@@ -34,6 +34,12 @@ final class SceneFlyThroughCommand extends BaseCommand
             ->addOption('quick-preview', null, InputOption::VALUE_NONE, 'Render at 960x540 and 16 samples')
             ->addOption('samples', null, InputOption::VALUE_REQUIRED, 'Cycles samples')
             ->addOption('resolution', 'r', InputOption::VALUE_REQUIRED, 'WIDTHxHEIGHT')
+            ->addOption(
+                'grilles',
+                null,
+                InputOption::VALUE_NEGATABLE,
+                'Draw every speaker with or without its grille, whatever the scene says',
+            )
             ->addOption('out', 'o', InputOption::VALUE_REQUIRED, 'Output MP4 path')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Write the plan without building or rendering');
     }
@@ -80,6 +86,7 @@ final class SceneFlyThroughCommand extends BaseCommand
                 $lighting,
                 $samples,
                 [(int) $match[1], (int) $match[2]],
+                grilles: $input->getOption('grilles'),
             );
             $route = FlyThroughPlan::between(
                 $compiler->stackFocusPoints($scene),

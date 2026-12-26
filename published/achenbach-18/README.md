@@ -12,10 +12,16 @@ matches the panel sizes Achenbach publishes.
 | Credits | Design by [Achenbach](https://lsv-achenbach.de/), CAD by SdWa5 |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
 
+## With its grille
+
+![The Achenbach 18 with its grille](preview-grille.png)
+
+[Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18-grille.glb) · [GLB](achenbach-18-grille.glb)
+
 ## Files
 
-- [`achenbach-18.glb`](achenbach-18.glb) is the SdWa5 build of the cabinet, with the driver behind a grille across the
-  whole front.
+- [`achenbach-18.glb`](achenbach-18.glb) is the SdWa5 build of the cabinet. It stands open, so the driver is in view.
+- [`achenbach-18-grille.glb`](achenbach-18-grille.glb) is the same cabinet with a grille across the whole front.
 
 ## CAD
 

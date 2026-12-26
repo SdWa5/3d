@@ -399,6 +399,18 @@ final class DeviceSpec
         return $this->dimensions->width / 2 - ($y - $this->wallFrontY()) * $this->taper();
     }
 
+    /** Whether the device has a grille, which a scene or a picture can put on. It stands without one otherwise. */
+    public function hasGrille(): bool
+    {
+        foreach ($this->layout->features ?? [] as $feature) {
+            if ($feature->isGrille()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Where the side walls start to come in: behind the bow of a {@see FrontFrame} or the frame of a grille. */
     private function wallFrontY(): float
     {

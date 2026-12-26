@@ -75,7 +75,7 @@ audio:
     # 257 mm deep in all, 243 of it behind the baffle. Its outline and its screws match a photo of the front
     # (2026-09-24) to within 2 mm. `exponential` follows the wall drawn on the sheet within 5 mm. Its driver stands
     # inside the closed box and is not drawn. The fine wire mesh in the throat is a plain grey disc, because a
-    # grille's holes are 5 mm apart here and would turn a 36 mm mesh into a sieve.
+    # grille's holes are 12 mm apart here, which leaves three across a throat of 36 mm.
     #
     # THE WOOFER is screwed on from the front, so its frame shows: 387 mm wide with eight screws on a 370 mm circle, by
     # its sheet, that circle turned by 22.5 degrees on the photo. How far the frame stands in front of the baffle

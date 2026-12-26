@@ -67,6 +67,16 @@ final class BaffleFeatureKindsTest extends TestCase
         self::assertNull($square['rim_color']);
     }
 
+    public function testADeviceKnowsWhetherItHasAGrille(): void
+    {
+        $features = self::validFeatures();
+        $open = array_values(array_filter($features, static fn (array $feature): bool => 'grille' !== $feature['kind']));
+
+        self::assertTrue(self::spec($features)->hasGrille());
+        self::assertFalse(self::spec($open)->hasGrille());
+        self::assertFalse(SpecFactory::spec()->hasGrille(), 'a plain block has a panel of its own and nothing behind it');
+    }
+
     public function testASquareGrilleOnTheBaffleStandsAtItsSetback(): void
     {
         $grille = self::feature(self::spec(self::validFeatures()), 'grille-front');

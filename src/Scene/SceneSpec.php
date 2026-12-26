@@ -29,6 +29,8 @@ final class SceneSpec
         public readonly ?string $notes,
         /** One of RenderPlan's AIM_* modes: the scene's own default for drawing where cabinets point. */
         public readonly string $aimLines = \App\Render\RenderPlan::AIM_NONE,
+        /** Whether the scene's speakers wear their grilles. A placement may disagree, see {@see Placement::$grille}. */
+        public readonly bool $grilles = false,
     ) {
     }
 
@@ -53,6 +55,7 @@ final class SceneSpec
             notes: $reader->optionalString('notes'),
             aimLines: $reader->optionalString('aim_lines', \App\Render\RenderPlan::AIM_NONE)
                 ?? \App\Render\RenderPlan::AIM_NONE,
+            grilles: $reader->optionalBool('grilles'),
         );
     }
 

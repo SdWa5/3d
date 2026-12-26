@@ -359,8 +359,12 @@ A round grille may bulge forward by `dome_m` and carry a solid ring `rim_m` wide
 a pressed speaker grille looks like. A black sheet over a black cone vanishes at scene distance, and the ESX's
 dark grey dome inside a black rim reads as a grille from across the room.
 
-The holes are punched by the material, as a 5 mm square grid with half the sheet open. Scenes render from
-the .blend, which keeps them. A glTF export cannot carry the procedural alpha and shows the sheet solid.
+A speaker stands open unless a [scene or a render asks for its grille](scenes.md#grilles). So `models:build` writes
+two models for it, `<id>.glb` without the grille and `<id>-grille.glb` with it.
+
+Every grille has the same square holes, 10 mm wide every 12 mm. The owner chose them from pictures on 2026-12-26, and
+they are coarser than those of a real sheet. Both numbers stand once, as `GRILLE_HOLE_M` and `GRILLE_PITCH_M` in
+`blender/lib/drivers.py`. The sheet is drawn as crossing flat strips without thickness, so a `.glb` keeps the holes.
 
 A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the throat of the
 horn it sits `inside`. It is the phase plug in front of a cone driver, as on the TMS-2's TurboMid.

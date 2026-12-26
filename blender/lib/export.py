@@ -11,6 +11,9 @@ import os
 import addon_utils
 import bpy
 
+# The custom property on every part of a grille. It travels into the .glb's `extras`, so a viewer finds them too.
+GRILLE_MARK = "sdwa5_grille"
+
 
 def reset_scene():
     """Empty scene with metric units at 1 unit = 1 m.
@@ -61,6 +64,14 @@ def attach_metadata(obj, metadata):
 
     dims = metadata["dimensions_m"]
     obj["sdwa5_dimensions_m"] = [float(dims["width"]), float(dims["height"]), float(dims["depth"])]
+
+
+def show_grilles(objects, shown):
+    """Put the grille on or take it off. A model carries its grille hidden, so it stands open unless asked."""
+    for obj in objects:
+        if GRILLE_MARK in obj:
+            obj.hide_render = not shown
+            obj.hide_viewport = not shown
 
 
 def _ensure_dir(path):

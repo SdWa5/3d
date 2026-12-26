@@ -35,6 +35,7 @@ build/plans/top-a.json             flattened build plan (PHP → Python hand-off
         │  bin/console models:build        blender --background --python blender/build_model.py
         ▼
 build/glb/top-a.glb                canonical interchange model, metadata in glTF extras
+build/glb/top-a-grille.glb         the same with its grille on, when the spec's layout has one
 build/blend/top-a.blend            editable model, collection named `top-a`
                                    plus `top-a@packed` when the spec states a folded transport box
         │
@@ -90,7 +91,7 @@ output is stale when it is missing, or older than any of its inputs.
 
 | Stage | Output | Inputs it watches |
 |-------|--------|-------------------|
-| `models:build` | `build/glb/<id>.glb` + `build/blend/<id>.blend` | the spec, `blender/build_model.py`, all of `blender/lib`, any mesh override |
+| `models:build` | `build/glb/<id>.glb` + `build/blend/<id>.blend`, and `build/glb/<id>-grille.glb` for a speaker with a grille | the spec, `blender/build_model.py`, all of `blender/lib`, any mesh override |
 | `scene:build` | `build/scenes/<id>.blend` | the scene file, `blender/build_scene.py`, `blender/lib`, **and the model of every cabinet the scene places** |
 | `scene:build` | `build/plans/_compiled-<id>.json` | the scene file, every file under `specs/`, `events/` and `src/`, and `composer.lock` |
 | `scene:render` | the PNG | the scene's `.blend`, `blender/render_scene.py`, `blender/lib`, **and the settings it was drawn with** |
@@ -354,7 +355,7 @@ told — and the PHP side is unit-testable without Blender installed.
 
 ## Up-to-date checks
 
-`models:build` skips a model when its `.glb` and `.blend` are both newer than everything that
+`models:build` skips a model when its `.glb` files and its `.blend` are all newer than everything that
 shapes them: the spec file, all the scripts under `blender/`, and the `mesh_override` if there is
 one. Comparing against the scripts matters — a change to the geometry builder has to rebuild the
 whole library, not only the specs somebody edited. `--force` ignores all of it.

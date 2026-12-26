@@ -28,7 +28,7 @@ import math
 import bmesh
 import bpy
 
-from . import materials
+from . import export, materials
 
 # Mouth cross-sections. A pyramid takes `sides` (4 = the usual rectangular flare, 8 = an octagonal one);
 # an elliptical mouth is the same ring generator run at full resolution.
@@ -89,9 +89,17 @@ _LINING_THICKNESS_M = 0.002
 # the wall, and as close as a real grille sits.
 _GRILLE_STANDOFF_M = 0.012
 
-# How far a round grille's rim stands proud of the sheet's edge, and how many rings press a domed sheet.
+# Every grille is drawn as one sheet: square holes this wide, every so often. It is the owner's choice of 2026-12-26
+# from drawings of both speakers with a grille. A real sheet that differs is named in its spec's comments.
+GRILLE_HOLE_M = 0.010
+GRILLE_PITCH_M = 0.012
+
+# How far a sheet's level strips lie behind its upright ones. Two faces in one plane would flicker.
+_STRIP_LAYER_M = 0.0002
+
+# How far a round grille's rim stands proud of the sheet's edge, and how many steps press a strip into a dome.
 _GRILLE_RIM_DEPTH_M = 0.008
-_GRILLE_DOME_RINGS = 8
+_GRILLE_DOME_STEPS = 8
 
 # Rings along a tube's bend.
 _BEND_STEPS = 8
@@ -733,22 +741,6 @@ def _disc_rings(diameter, front_y, depth, centre):
     ]
 
 
-def _dome_rings(diameter, front_y, depth, dome, centre):
-    """A round sheet `depth` thick whose edge stands at `front_y` and whose middle bulges `dome` forward of it.
-
-    The bulge follows a parabola, which over a shallow dome is a sphere's cap to well under a millimetre.
-    """
-    radius = diameter / 2.0
-    front, back = [], []
-    for index in range(_GRILLE_DOME_RINGS + 1):
-        r = radius * index / _GRILLE_DOME_RINGS
-        y = front_y - dome * (1.0 - (r / radius) ** 2)
-        front.append(_ring(centre, r, r, y, None))
-        back.append(_ring(centre, r, r, y + depth, None))
-
-    return front + back[::-1]
-
-
 def _rim_rings(diameter, width, front_y, depth, centre):
     """A closed flat ring `width` wide round a round grille's edge, standing `_GRILLE_RIM_DEPTH_M` proud of it."""
     outer = diameter / 2.0
@@ -916,21 +908,39 @@ def _fin(name, feature, baffle_y, baffle_z0, material):
     return _mesh_object(name, verts, faces, material)
 
 
-def _grille(name, rings, material, pivot=None, tilt=None):
-    """A see-through sheet from a closed ring stack, with UVs in metres on its own plane for the mesh's holes.
+def _punched_sheet(name, centre, front_y, feature, material, pivot, tilt):
+    """A sheet with square holes, drawn as crossing flat strips, so every viewer shows the holes.
 
-    The UVs are laid out before `tilt` turns the sheet, so they stay square to it on a tilted cell wall and the
-    holes stay round.
+    The pitch gives way by less than half a hole over the whole sheet, so a strip closes each edge. On a round sheet
+    the strips end at the edge, and with `dome_m` they follow a parabola whose middle bulges that far forward.
+    `tilt` turns the sheet with the cell wall it covers.
     """
-    flat, faces = _shell_geometry(rings)
-    verts = _shell_geometry(_tilt_rings(rings, pivot, tilt))[0] if tilt else flat
-    obj = _mesh_object(name, verts, faces, material)
-    layer = obj.data.uv_layers.new(name="UVMap")
-    for loop in obj.data.loops:
-        x, _, z = flat[loop.vertex_index]
-        layer.data[loop.index].uv = (x, z)
+    mouth, dome = feature["mouth_m"], feature.get("dome_m") or 0.0
+    web = GRILLE_PITCH_M - GRILLE_HOLE_M
+    steps = _GRILLE_DOME_STEPS if dome else 1
+    verts, faces = [], []
+    for level, (across, along) in enumerate((mouth, mouth[::-1])):
+        holes = max(1, round((across - web) / GRILLE_PITCH_M))
+        for index in range(holes + 1):
+            near = -across / 2.0 + index * (across - web) / holes
+            half = along / 2.0
+            if feature.get("round"):
+                half = math.sqrt(max(0.0, half**2 - max(-near, near + web) ** 2))
+            if half == 0.0:
+                continue
+            first = len(verts)
+            for step in range(steps + 1):
+                run = half * (2.0 * step / steps - 1.0)
+                for side in (near, near + web):
+                    x, z = (run, side) if level else (side, run)
+                    bulge = dome * (1.0 - (x * x + z * z) * 4.0 / across**2)
+                    verts.append((centre[0] + x, front_y + level * _STRIP_LAYER_M - bulge, centre[1] + z))
+            faces += [(at, at + 1, at + 3, at + 2) for at in range(first, len(verts) - 2, 2)]
 
-    return obj
+    sheet = _mesh_object(name, _tilt_rings([verts], pivot, tilt)[0] if tilt else verts, faces, material)
+    sheet.data.shade_smooth()
+
+    return sheet
 
 
 def _plug(name, diameter, base_y, depth, centre, material):
@@ -1242,28 +1252,26 @@ def build_features(plan, material_set, baffle_y, carve_into=None):
             # Not cut either: a sheet in front of what it covers. On a cell's back wall it stands off the wall
             # by enough to clear the driver's surround and turns with the wall; on the baffle `setback_m` is
             # measured from the cabinet's front face, so a grille can stand in front of an inset baffle. Without a
-            # colour of its own it takes `appearance.grille.color`, which the plan resolves to the body's.
-            material = materials.mesh(feature.get("color") or plan["appearance"]["grille"]["color"])
+            # colour of its own it takes `appearance.grille.color`, which the plan resolves to the body's. Its parts
+            # carry a mark, by which `export.show_grilles()` puts them on and takes them off.
+            sheet_color = feature.get("color") or plan["appearance"]["grille"]["color"]
             pivot = None
             if on_wall:
                 front = parent["front_y"] + parent["depth"] - _GRILLE_STANDOFF_M - depth
                 pivot = (centre[0], parent["front_y"] + parent["depth"], centre[1])
             elif not nested:
                 front = -dims["depth"] / 2 + (feature.get("setback_m") or 0.0)
-            if feature.get("round") and feature.get("dome_m"):
-                rings = _dome_rings(feature["mouth_m"][0], front, depth, feature["dome_m"], centre)
-            elif feature.get("round"):
-                rings = _disc_rings(feature["mouth_m"][0], front, depth, centre)
-            else:
-                rings = _box_rings(centre, mouth[0] / 2.0, mouth[1] / 2.0, front, depth)
-            objects.append(_grille(name, rings, material, pivot, tilt))
+            material = materials.feature("sheet", sheet_color, 0.6)
+            parts = [_punched_sheet(name, centre, front, feature, material, pivot, tilt)]
             if feature.get("rim_m"):
                 # A solid ring round the sheet's edge, which is what makes a black grille read against a black cone.
                 rim = _rim_rings(feature["mouth_m"][0], feature["rim_m"], front, depth, centre)
                 verts, faces = _shell_geometry(_tilt_rings(rim, pivot, tilt) if tilt else rim)
-                rim_color = feature.get("rim_color") or feature.get("color") or plan["appearance"]["grille"]["color"]
-                rim_material = materials.feature("grille-rim", rim_color, 0.6)
-                objects.append(_mesh_object(name + "-rim", verts, faces, rim_material))
+                rim_material = materials.feature("grille-rim", feature.get("rim_color") or sheet_color, 0.6)
+                parts.append(_mesh_object(name + "-rim", verts, faces, rim_material))
+            for part in parts:
+                part[export.GRILLE_MARK] = True
+            objects += parts
             continue
 
         if feature["kind"] == "plug":

@@ -121,6 +121,36 @@ final class ModelBuilderTest extends TestCase
         $this->builder()->build($this->spec());
     }
 
+    /** A device with a grille has two models: the open one under its own name and one with the grille on. */
+    public function testADeviceWithAGrilleHasASecondModel(): void
+    {
+        $builder = $this->builder();
+        $spec = $this->specWithAGrille();
+        self::assertNull($builder->grilleGlbPath($this->spec()));
+        self::assertSame($this->project.'/build/glb/top-a-grille.glb', $builder->grilleGlbPath($spec));
+
+        $this->writeOutputs($spec, time() + 10);
+        self::assertTrue($builder->isStale($spec), 'the second model is missing');
+        touch($builder->grilleGlbPath($spec), time() + 10);
+        self::assertFalse($builder->isStale($spec));
+    }
+
+    public function testBuildAsksForTheSecondModelAndMissesIt(): void
+    {
+        $spec = $this->specWithAGrille();
+        $this->writeOutputs($spec, time() + 10);
+
+        try {
+            $this->builder()->build($spec);
+            self::fail('the fake Blender wrote no second model');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('did not write '.$this->project.'/build/glb/top-a-grille.glb', $e->getMessage());
+        }
+
+        $plan = json_decode((string) file_get_contents($this->project.'/build/plans/top-a.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($this->project.'/build/glb/top-a-grille.glb', $plan['outputs']['grille_glb']);
+    }
+
     public function testLibraryPlanListsEveryDeviceWithItsWidth(): void
     {
         $spec = $this->spec();
@@ -156,6 +186,15 @@ final class ModelBuilderTest extends TestCase
         $file = SpecFactory::writeYaml($this->project.'/specs/speakers');
 
         return SpecFactory::spec([], $file);
+    }
+
+    private function specWithAGrille(): DeviceSpec
+    {
+        $file = SpecFactory::writeYaml($this->project.'/specs/speakers');
+        $grille = ['id' => 'grille', 'kind' => 'grille', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.2], 'depth_m' => 0.0015];
+        $layout = ['provenance' => 'estimated', 'features' => [$grille]];
+
+        return SpecFactory::spec(['audio' => ['layout' => $layout]], $file);
     }
 
     private function writeOutputs(DeviceSpec $spec, int $mtime): void
