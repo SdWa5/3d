@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
 - TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.
-- TODO: WEB-6, a person for scale in the builder that can be moved and walked.
+- TODO: WEB-6, a person for scale in the builder that can be moved and walked, and jumps.
 - TODO: WEB-7, scene settings in the builder: day and night with a cycle between them, the background and more.
 - TODO: WEB-8, several items in the builder selected, grouped and moved together.
 - TODO: WEB-9, group types in the builder: arc, line array, end fire and others.
