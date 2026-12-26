@@ -630,7 +630,8 @@ Only relevant for `mesh_override`, and only ever for models we did **not** gener
 * Everything the builder produces is our own geometry, generated from measurements or published
   dimensions. Dimensions are facts about an object, not a creative work.
 * Third-party CAD, such as Josh Ricci's SKRAM STEP, is other people's work. Using it as a `mesh_override` means
-  checking its licence first and recording it here. It is fine as a *dimension reference* either way. The FreeCAD
+  checking its licence first and recording it here. It is fine as a *dimension reference* either way, and a render
+  of the cabinet may be shown while its model file stays out. The FreeCAD
   models of the Achenbach 18 and the Eighteen Sound 2-way are SdWa5's own drawings, and the Flexy CAD was bought
   with its rights, so all three are committed under `published/`.
 * Nothing binary is committed to this repository — `build/` is ignored — so a `mesh_override` mesh
