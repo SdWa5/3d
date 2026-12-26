@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: CVR-10 and WEB-12, solver settings, generated rigs and the builder's list independent of one event.
 - TODO: WEB-13, placing and removing speakers while walking, and WEB-8 names the undo it needs.
 - TODO: WEB-14, the person in the builder hangs on edges, climbs, crouches and lies down.
+- TODO: WEB-15, every view of the builder with or without perspective.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
