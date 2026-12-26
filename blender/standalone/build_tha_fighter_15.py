@@ -301,19 +301,19 @@ def describe(obj, lo, hi, volume):
 parts = [*panels.values(), driver]
 common.check_parts(parts, 0.450, 0.873, 0.630, describe)
 
-# --- Previews (Cycles CPU, the container has no GPU) ----------------------------------------
+# --- Previews (Cycles CPU, the container has no GPU), and the files between them -------------
 
-previews = common.Previews(MODEL, OUT, samples=32)
+previews = common.Previews(MODEL, OUT)
 walls = [panels["Side wall -X"], panels["Side wall +X"]]
 if REF:
     # Side ortho at the plan crop's scale, both walls off so air shows white like the plan.
     previews.ortho("model-side-ortho.png", (CROP[2], CROP[3]), CROP[3] / PX_PER_CM / 100.0,
                    (-2.0, centre.y, centre.z), (math.radians(90), 0, math.radians(-90)), [*walls, driver], REF)
-previews.perspective("preview-closed.png", (900, 1000), (-1.15, -1.45, 1.10), (0, 0, 0.42))
-previews.perspective("preview-cutaway.png", (900, 1000), (-1.65, -0.85, 1.05), (0, 0, 0.40),
-                     [panels["Side wall -X"], panels["Hatch lid"]])
-
-# --- Save -----------------------------------------------------------------------------------
 
 common.bake_transforms(parts)
 common.save(MODEL, OUT)
+
+previews.studio({
+    "preview-closed": ((-1.15, -1.45, 0.68), []),
+    "preview-cutaway": ((-1.65, -0.85, 0.65), [panels["Side wall -X"], panels["Hatch lid"]]),
+})

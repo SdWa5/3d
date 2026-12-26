@@ -41,6 +41,18 @@ final class PublishedModelsTest extends TestCase
     }
 
     #[DataProvider('models')]
+    public function testEveryPreviewStandsOnADarkAndOnALightGround(string $id): void
+    {
+        foreach (glob(self::root()."/$id/preview-*.png") ?: [] as $file) {
+            $name = basename($file, '.png');
+            $dark = str_ends_with($name, '-light') ? substr($name, 0, -\strlen('-light')) : $name;
+            foreach (["$dark.png", "$dark-light.png"] as $twin) {
+                self::assertFileExists(self::root()."/$id/$twin");
+            }
+        }
+    }
+
+    #[DataProvider('models')]
     public function testEachModelHasASpec(string $id): void
     {
         self::assertNotEmpty(glob(\dirname(self::root())."/specs/*/*/$id.yaml"), "$id has no spec");

@@ -597,13 +597,13 @@ final class BuildAllCommandTest extends TestCase
     }
 
     /**
-     * And the eight are still one flag away, because comparing lightings side by side is what they are for.
+     * And the sweep is still one flag away, because comparing lightings side by side is what they are for.
      */
     public function testEveryVariantIsRenderedWhenItIsAskedFor(): void
     {
         $display = $this->dryRun(['--dry-run' => true, '--every-variant' => true]);
 
-        self::assertStringContainsString('8 render passes', $display);
+        self::assertStringContainsString('10 render passes', $display);
         self::assertStringContainsString('build/renders/studio-aim', $display);
         self::assertStringContainsString('build/renders/flat', $display);
     }
@@ -625,8 +625,8 @@ final class BuildAllCommandTest extends TestCase
     {
         $display = $this->dryRun(['--dry-run' => true, '--every-variant' => true, '--aim-lines' => 'none']);
 
-        self::assertStringContainsString('4 render passes', $display);
-        foreach (['studio', 'stage', 'daylight', 'flat'] as $preset) {
+        self::assertStringContainsString('5 render passes', $display);
+        foreach (['studio', 'studio-light', 'stage', 'daylight', 'flat'] as $preset) {
             self::assertStringContainsString('build/renders/'.$preset, $display);
         }
     }
@@ -663,7 +663,7 @@ final class BuildAllCommandTest extends TestCase
     {
         $display = $this->dryRun(['--dry-run' => true, '--every-variant' => true, '--quick-preview' => true]);
 
-        self::assertSame(8, substr_count($display, '--quick-preview'));
+        self::assertSame(10, substr_count($display, '--quick-preview'));
     }
 
     public function testSkipRenderLeavesTheRenderStageOut(): void

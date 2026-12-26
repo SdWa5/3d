@@ -247,6 +247,17 @@ final class RenderPlanTest extends TestCase
         self::assertTrue($studio['ground']['enabled']);
     }
 
+    public function testTheLightStudioDiffersFromTheStudioInItsGroundOnly(): void
+    {
+        self::assertSame(LightingPreset::Studio->lights(), LightingPreset::StudioLight->lights());
+        self::assertSame(LightingPreset::Studio->exposure(), LightingPreset::StudioLight->exposure());
+
+        $plan = RenderPlan::forScene([$this->at($this->cube(), [0.0, 0.0, 0.0])], lighting: LightingPreset::StudioLight);
+
+        self::assertSame([0.8, 0.8, 0.8], $plan['ground']['color']);
+        self::assertSame([0.8, 0.8, 0.8], $plan['world']['color']);
+    }
+
     public function testGroundCanBeTurnedOffAndRenderSettingsPassThrough(): void
     {
         $plan = RenderPlan::forScene(

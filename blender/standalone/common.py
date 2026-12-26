@@ -23,7 +23,13 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from lib import export, materials  # noqa: E402  (after sys.path)
+import render_scene  # noqa: E402  (after sys.path)
+from lib import export, materials  # noqa: E402
+
+# The studio of the project's other previews: LightingPreset::Studio and its light twin, places and sizes in radii of
+# the model. A script here cannot ask PHP for them, so StandaloneModelsTest compares both.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio.json"), encoding="utf-8") as _file:
+    STUDIO = json.load(_file)
 
 
 def parse_args(argv):
@@ -196,15 +202,16 @@ def check_parts(parts, width, height, depth, describe=None):
 
 
 class Previews:
-    """Cycles on the CPU against a white world, one sun, one camera that each render moves."""
+    """Cycles on the CPU with one camera that each render moves. The white world and the sun are for the ortho views and
+    stay in the .blend, and `studio` replaces them for the pictures."""
 
-    def __init__(self, model, out_dir, samples=48):
+    def __init__(self, model, out_dir):
         self.model = model
         self.out_dir = out_dir
         scene = model.scene
         scene.render.engine = "CYCLES"
         scene.cycles.device = "CPU"
-        scene.cycles.samples = samples
+        scene.cycles.samples = 48
         scene.cycles.use_denoising = True
         scene.view_settings.view_transform = "Standard"
         world = scene.world or bpy.data.worlds.new("World")
@@ -216,13 +223,15 @@ class Previews:
         sun_data = bpy.data.lights.new("Sun", "SUN")
         sun_data.energy = 3.0
         sun_data.angle = math.radians(15)
-        sun = bpy.data.objects.new("Sun", sun_data)
-        model.collections["Preview setup"].objects.link(sun)
-        sun.location = (-1.0, -1.5, 2.0)
-        self.look_at(sun, (0, 0, 0.4))
+        self.sun = bpy.data.objects.new("Sun", sun_data)
+        model.collections["Preview setup"].objects.link(self.sun)
+        self.sun.location = (-1.0, -1.5, 2.0)
+        self.look_at(self.sun, (0, 0, 0.4))
 
         self.camera = bpy.data.objects.new("Preview camera", bpy.data.cameras.new("Preview camera"))
         model.collections["Preview setup"].objects.link(self.camera)
+        self.camera.location = (-1.65, -0.85, 1.05)
+        self.look_at(self.camera, (0, 0, 0.42))
         scene.camera = self.camera
 
     @staticmethod
@@ -236,12 +245,42 @@ class Previews:
         self.camera.rotation_euler = rotation
         self._render(path, res, hidden, out_dir)
 
-    def perspective(self, path, res, location, target, hidden=(), lens=50):
+    def studio(self, views):
+        """Draw every view in the studio of the project's other previews: `<name>.png` on its dark ground, and
+        `<name>-light.png` on its light one for pages in light mode. `views` maps the name to the direction the camera
+        stands in and the parts to hide. Call it after `save`, because it replaces the light of the scene.
+        """
+        width, height, depth = self.model.root["sdwa5_dimensions_m"]
+        centre = Vector((0, 0, height / 2))
+        radius = math.hypot(width, height, depth) / 2
+
+        scene = self.model.scene
+        scene.cycles.samples = 128
+        scene.view_settings.view_transform = "AgX"
+        scene.view_settings.exposure = STUDIO["exposure"]
+        scene.render.image_settings.color_mode = "RGB"
+        scene.render.image_settings.compression = 100
+        bpy.data.objects.remove(self.sun)
+        render_scene._add_lights({"lights": [{
+            **light,
+            "name": "studio",
+            "location": centre + Vector(light["at"]) * radius,
+            "target": centre,
+            "energy": light["energy"] * radius ** 2,
+            "size": light["size"] * radius,
+        } for light in STUDIO["lights"]]})
         self.camera.data.type = "PERSP"
-        self.camera.data.lens = lens
-        self.camera.location = location
-        self.look_at(self.camera, target)
-        self._render(path, res, hidden)
+        self.camera.data.lens = STUDIO["lens_mm"]
+
+        for suffix, stage in STUDIO["stages"].items():
+            render_scene._set_world({"color": stage["world"]})
+            render_scene._add_ground({"enabled": True, "size": 20.0, "color": stage["ground"]})
+            for name, (direction, hidden) in views.items():
+                # As far as RenderPlan's three-quarter camera stands from a single cabinet.
+                self.camera.location = centre + Vector(direction).normalized() * radius * 3.8
+                self.look_at(self.camera, centre)
+                self._render(name + suffix + ".png", (1200, 900), hidden)
+            bpy.data.objects.remove(bpy.data.objects["ground"])
 
     def _render(self, path, res, hidden, out_dir=None):
         scene = self.model.scene
