@@ -18,6 +18,10 @@ avoid generating a scene, ignore the ceiling, or use fewer speakers if there is 
 puts the tops below or above head height is a miss written on the file and never a refusal (CVR-7). And how wide a scene
 comes out limits nothing unless a width is explicitly passed (CVR-8). Both are built.
 
+**For any stage and any event.** The owner called it a big goal with high priority on 2026-12-26 that the project stops
+hanging on the dimensions of one event, in the solver's settings, in the generated rigs, and in the rigs and pictures
+the builder offers (CVR-10, WEB-12).
+
 The committed inventories hold **2219 scenes** as of 0.124.0. Every stack's sub/top transition is aimed at a target
 height, 2.5 m unless the command or an event states another, and the miss is written on the file. Every refusal is named
 and every shape rule is stated in metres rather than in cabinet counts. What is still refused is geometry and
@@ -61,19 +65,21 @@ Settled with the owner on 2026-10-04, so a new session can act on it without re-
 first on 2026-12-24. Each open decision stands right before the work it unblocks.
 
 1. **SCN-14, the builder in the browser**, as the owner decided it on 2026-12-24.
-2. **GEO-17, a riser under the outer tops**, checked against the three `_solo/` examples. The riser is stated
+2. **CVR-10 and WEB-12, independent of one event**, a big goal with high priority of the owner since 2026-12-26.
+   Which rigs the builder lists is decided with its first version. That the rest stands right behind it is a proposal.
+3. **GEO-17, a riser under the outer tops**, checked against the three `_solo/` examples. The riser is stated
    per system in the event file and reaches the generator as `--system-riser=<system>:<device>`, decided by the owner
    on 2026-10-04.
-3. **Decide ALN-4** (owner), whether per-tier `align` stays limited to the top tier.
-4. **Decide where GEO-14's weights live** (owner), then **GEO-14's quarter 4**, the deepest cabinets in the
+4. **Decide ALN-4** (owner), whether per-tier `align` stays limited to the top tier.
+5. **Decide where GEO-14's weights live** (owner), then **GEO-14's quarter 4**, the deepest cabinets in the
    inner stacks.
-5. **Agree or reject GEO-20** (owner), then build it.
-6. **Decide SIG-3** (owner), whether an amp channel lives on the amp or on the speaker. It unblocks SIG-1.
-7. **SCN-2, SCN-8 and SCN-1**, the scene fixes in renders the owner named.
-8. **TOOL-12**, `scene:stack` compiling each candidate twice, the sibling of TOOL-11.
-9. **Decide CVR-2** (owner), whether the sweep keeps offering `free` where the pyramid solves.
-10. **Decide TOOL-20, then TOOL-21** (owner). TOOL-21's path filter waits on TOOL-20.
-11. **Decide TOOL-19 and GEO-15** (owner).
+6. **Agree or reject GEO-20** (owner), then build it.
+7. **Decide SIG-3** (owner), whether an amp channel lives on the amp or on the speaker. It unblocks SIG-1.
+8. **SCN-2, SCN-8 and SCN-1**, the scene fixes in renders the owner named.
+9. **TOOL-12**, `scene:stack` compiling each candidate twice, the sibling of TOOL-11.
+10. **Decide CVR-2** (owner), whether the sweep keeps offering `free` where the pyramid solves.
+11. **Decide TOOL-20, then TOOL-21** (owner). TOOL-21's path filter waits on TOOL-20.
+12. **Decide TOOL-19 and GEO-15** (owner).
 
 **Parked at P4 and outside this order** are CVR-1 (deferred by the owner), SIG-8, LOAD-2, TOOL-26 and TOOL-27. The owner
 postponed LOAD-2, the Movano on a scale, on 2026-10-04, because it takes real effort and several things it needs are
@@ -99,6 +105,7 @@ for planning a sound system. SCN-14 moved here from SCN and keeps its id.
 | WEB-9  | **Groups of different types in the builder: arc, line array, end fire and others.** Requested by the owner on 2026-12-25. A type arranges the items of a group. An arc fans them out, a line array hangs them below one another, and an end fire steps them front to back. The scene format has these arrangements for one device each (`arc`, `line_array`, and a `lattice` with a stated step for an end fire), and the PHP in the page solves them when it opens a rig. The page then holds and saves every item on its own, so the arrangement is lost. (proposal) A group of equal items gets a type with its few values, such as count, angle or spacing. A changed value solves the group again, and the saved file keeps it as one placement. The spacing of an end fire also shows the frequency it is a quarter wavelength of | P3 | an arrangement built from its values instead of cabinet by cabinet | SCN-14, WEB-8 | open |
 | WEB-10 | **Across, back and height of an item can each be locked in the builder.** Requested by the owner on 2026-12-25. Dragging and the grid leave a locked value alone. (proposal) A lock beside each of the three fields, and the room shows which axes of the selected item are locked. A group with a locked item does not move along that axis, so its gaps stay. An item with a locked height does not fall when its support goes, and the check then reports it as floating. A scene file has no key for a lock, so it lasts until the page is left, or is saved together with the groups of WEB-8 | P3 | an item that is lined up on one axis stays so while it moves on another | SCN-14 | open |
 | WEB-11 | **Several people edit one rig together in the builder and see each other in the room.** Requested by the owner on 2026-12-25 as collaborative editing and multiplayer, and a line of WEB-1 before. The page is planned as files only, and a wall lives in one browser until it is downloaded. (proposal) Whoever opens the same link works on the same wall. Every browser keeps solving for itself, so only the edits and the place of each person travel, through a small relay on the server or from browser to browser. The figures of WEB-6 stand where the others walk. Lobbies are wished for as well, an open one that everyone on the page can join, and private ones that open only by their link. Direct connections would show strangers each other's address, so the open lobby speaks for the relay, and without names and chat there is nothing to moderate. To clear first: who may open and change a wall, what happens when two people move the same item, and whether the server keeps the wall, which is the question of saving on the server as well | P4 | a rig planned with the crew at the same time | SCN-14, WEB-6 | open |
+| WEB-12 | **The ready-made rigs of the builder do not hang on one event.** Requested by the owner on 2026-12-26 together with CVR-10, for the choice of the rigs and for their pictures. The planned list holds the 41 rigs made by hand and the 49 of `next-event-light`. 54 of these 90 are solved for one room of 13 × 4 m and for the gear counts of that event. The other 4,316 rigs are found by their name only. (proposal) Rigs are picked by gear, width and height, and the same choice decides which ones get a picture (WEB-3) and are solved ahead (WEB-4) | P1 | a rig found by the stage it has to fit | SCN-14 | open |
 
 #### SCN-14 — the first version and its decisions
 
@@ -153,6 +160,72 @@ singled out the pretty mode the same day.
 
 **Own specs, models and code.** Build Your Soundsystem forbids reusing its 3D models and renders without written
 permission, and STM-D reserves its illustrations, so nothing is taken from either without a yes.
+
+## CVR · coverage, and the inputs that were secretly gates
+
+The height band (CVR-7) and the stage width (CVR-8) used to be preferences enforced as gates, and both are built. The
+reasoning lives in [docs/scenes.md](docs/scenes.md#the-sub-height-band-which-is-an-aim-rather-than-a-gate).
+
+| ID    | Item                                                                                                                                                                                                                                                                                                                       | Prio | Buys                                                                           | Needs    | State    |
+|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------|----------|----------|
+| CVR-10 | **The project does not hang on the dimensions of one event.** Requested by the owner on 2026-12-26 as a big goal with high priority. The solver itself knows no room unless `--event` or `--room-width` names one. What does hang on the Krampustek (`next-event-light`, 13 m wide, 4 m high, 0.24 m between stacks) is listed below | P1 | rigs for any stage, and an event file that can go once its event is over | — | open |
+| CVR-6 | **Derive a smaller rig from one that fails.** Drop cabinets until the same inventory stands up, and write that as its own scene beside the refusal                                                                                                                                                                         | P2   | a buildable scene for every rig that currently produces none, `all-1` included | —        | open     |
+| CVR-9 | **Labels and a legend on a render**, built in 0.95.0 as `scene:render --labels`. What is left is **overlap**, since eighteen labels on the packed convoy at 960 × 540 sit on each other. A real fix projects through the camera into screen space, and a cheap one nudges a label up when its anchor is close to another's | P3   | labels that never hide each other                                              | —        | partial  |
+| CVR-4 | Port the ~13 real event setups from Drive (`…/setups/`, 2D SVG) into scene files                                                                                                                                                                                                                                           | P3   | "actually used in praxis", which nothing covers today                          | —        | open     |
+| CVR-2 | Decide whether the sweep keeps offering `free` where the pyramid already solves. It misses the ceiling far more often, inherently                                                                                                                                                                                          | P3   | fewer named refusals, or more scenes                                           | decision | decision |
+| CVR-1 | **A top may stand on something that is not a cabinet**, such as a riser, a stand or a fly point. **Deferred by the owner**, and since CVR-7 a short wall is a miss rather than a refusal, so this is a modelling feature rather than a fix. It waits on what we actually own                                               | P4   | nothing it was written for, since CVR-7 took those refusals                    | decision | decision |
+
+#### CVR-10 — what hangs on one event
+
+Measured on 2026-12-26.
+
+| Where | What hangs on the event |
+|---|---|
+| Scenes | 114 of 4,406 are solved for 13 × 4 m, 109 of them generated. No scene is generated for any other room, the other 4,256 generated ones know none |
+| Set-up of a system | Orientation, low end, the 1.6 m interface and the 1.75 m aim of our own rig stand in the event file only. Without it `scene:stack` takes a 2.0 m interface and aims at 2.5 m. `next-event-light-achenbach` is a copy kept in step by hand |
+| Tests | `EventTest`, `SceneEventOptionsTest`, `SceneStackEventTest` and `SceneStackBringsTest` load the event file, and `FlyThroughPlanTest` loads one of its rigs. So the file can neither change nor go |
+| Builder | 54 of the 90 listed rigs (WEB-12) |
+| Tools and docs | `tools/combined-variants.py` starts from one of its rigs, and the README opens with it |
+| Weights | `LowEndBias::LOW_PRICE` was chosen, among other reasons, because two rigs of this event no longer fitted their room at the alternative |
+
+(proposal) In this order. Tests get an event of their own under `tests/`. The set-up of a system moves into a file of the
+system, and an event states only what differs. The sweep takes stage width and height as an axis with a few sizes instead
+of one room, and the width stays a limit only where one is stated (CVR-8). Then the `next-event` files and folders go, and
+the rigs worth keeping get names that say gear and size.
+
+#### CVR-6 — the same rig, small enough to stand
+
+Where: the sweep in `SceneStackCommand`.
+
+Walk the **cabinet count** down until the rig stands, and write that. `all-1` proves it is worth having, because 41
+cabinets in one stack cannot stand, and "here is the biggest one-stack rig those cabinets *can* build" is the answer
+somebody actually wanted. Which cabinets to drop is the question. Dropping the deepest loses the bottom row that carries
+everything, and dropping the tops changes what the rig is *for*. A first cut worth measuring drops whole rows from the
+top of the sub wall, as a crew does, and stops at the first arrangement that stands. Name what was left out, as
+`statedMix` and the `LEFT OUT` reporting already do. Since CVR-5 writes a failing rig rather than skipping it, the
+reduced one is its natural companion output.
+
+#### CVR-1 — tops that do not stand on the sub wall
+
+The measurement stays because it answers "what should we buy". It was taken across the 258 short walls counted at
+0.78.0, so the shape of the distribution is what to trust rather than the count. The shortfalls ran 60 mm to 1470 mm
+with a median of 818 mm, and a riser would cover them like this:
+
+| riser   | covers |
+|---------|--------|
+| 200 mm  | 30     |
+| 400 mm  | 111    |
+| 600 mm  | 117    |
+| 800 mm  | 123    |
+| 1000 mm | 204    |
+| 1400 mm | 237    |
+| 1600 mm | 267    |
+
+A **stage deck is a property of the venue** rather than gear we own, so it needs no invented spec and is the cheap
+option. A **speaker stand is gear**, and `specs/stands/` holds only the two Krause AH7 scaffold towers, so its
+figures would have to be invented, which the spec rules forbid. **Flying** is the most expensive answer. We own 2
+`truss-tower-4m`, 2 `tower-5m`, 5 `truss-f33-2m` and 1 `truss-9m`, SCN-1 wants the Tecnare tops flown, and INFO-1
+records that the 4 m towers cannot clear a combined rig.
 
 ## GEO · placement geometry
 
@@ -517,53 +590,6 @@ argument for moving the tree rests on reviewability rather than size.
   pairing becomes a convention in a commit message rather than something git enforces.
 
 The first two are compatible with each other and with either structural option.
-
-## CVR · coverage, and the inputs that were secretly gates
-
-The height band (CVR-7) and the stage width (CVR-8) used to be preferences enforced as gates, and both are built. The
-reasoning lives in [docs/scenes.md](docs/scenes.md#the-sub-height-band-which-is-an-aim-rather-than-a-gate).
-
-| ID    | Item                                                                                                                                                                                                                                                                                                                       | Prio | Buys                                                                           | Needs    | State    |
-|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------|----------|----------|
-| CVR-6 | **Derive a smaller rig from one that fails.** Drop cabinets until the same inventory stands up, and write that as its own scene beside the refusal                                                                                                                                                                         | P2   | a buildable scene for every rig that currently produces none, `all-1` included | —        | open     |
-| CVR-9 | **Labels and a legend on a render**, built in 0.95.0 as `scene:render --labels`. What is left is **overlap**, since eighteen labels on the packed convoy at 960 × 540 sit on each other. A real fix projects through the camera into screen space, and a cheap one nudges a label up when its anchor is close to another's | P3   | labels that never hide each other                                              | —        | partial  |
-| CVR-4 | Port the ~13 real event setups from Drive (`…/setups/`, 2D SVG) into scene files                                                                                                                                                                                                                                           | P3   | "actually used in praxis", which nothing covers today                          | —        | open     |
-| CVR-2 | Decide whether the sweep keeps offering `free` where the pyramid already solves. It misses the ceiling far more often, inherently                                                                                                                                                                                          | P3   | fewer named refusals, or more scenes                                           | decision | decision |
-| CVR-1 | **A top may stand on something that is not a cabinet**, such as a riser, a stand or a fly point. **Deferred by the owner**, and since CVR-7 a short wall is a miss rather than a refusal, so this is a modelling feature rather than a fix. It waits on what we actually own                                               | P4   | nothing it was written for, since CVR-7 took those refusals                    | decision | decision |
-
-#### CVR-6 — the same rig, small enough to stand
-
-Where: the sweep in `SceneStackCommand`.
-
-Walk the **cabinet count** down until the rig stands, and write that. `all-1` proves it is worth having, because 41
-cabinets in one stack cannot stand, and "here is the biggest one-stack rig those cabinets *can* build" is the answer
-somebody actually wanted. Which cabinets to drop is the question. Dropping the deepest loses the bottom row that carries
-everything, and dropping the tops changes what the rig is *for*. A first cut worth measuring drops whole rows from the
-top of the sub wall, as a crew does, and stops at the first arrangement that stands. Name what was left out, as
-`statedMix` and the `LEFT OUT` reporting already do. Since CVR-5 writes a failing rig rather than skipping it, the
-reduced one is its natural companion output.
-
-#### CVR-1 — tops that do not stand on the sub wall
-
-The measurement stays because it answers "what should we buy". It was taken across the 258 short walls counted at
-0.78.0, so the shape of the distribution is what to trust rather than the count. The shortfalls ran 60 mm to 1470 mm
-with a median of 818 mm, and a riser would cover them like this:
-
-| riser   | covers |
-|---------|--------|
-| 200 mm  | 30     |
-| 400 mm  | 111    |
-| 600 mm  | 117    |
-| 800 mm  | 123    |
-| 1000 mm | 204    |
-| 1400 mm | 237    |
-| 1600 mm | 267    |
-
-A **stage deck is a property of the venue** rather than gear we own, so it needs no invented spec and is the cheap
-option. A **speaker stand is gear**, and `specs/stands/` holds only the two Krause AH7 scaffold towers, so its
-figures would have to be invented, which the spec rules forbid. **Flying** is the most expensive answer. We own 2
-`truss-tower-4m`, 2 `tower-5m`, 5 `truss-f33-2m` and 1 `truss-9m`, SCN-1 wants the Tecnare tops flown, and INFO-1
-records that the 4 m towers cannot clear a combined rig.
 
 ## SIG · signal chain, amplifiers and DSP
 
