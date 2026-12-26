@@ -31,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-11, several people edit one rig together in the builder and see each other, in an open lobby or in private ones.
 - TODO: CVR-10 and WEB-12, solver settings, generated rigs and the builder's list independent of one event.
 - TODO: WEB-13, placing and removing speakers while walking, with an empty hand, and WEB-8 names the undo it needs.
-- TODO: WEB-14, the person in the builder hangs on edges, climbs, crouches and lies down.
+- TODO: WEB-14, the person in the builder hangs on edges, climbs, crouches and lies down, also with a game pad.
 - TODO: WEB-15, every view of the builder with or without perspective.
 - TODO: WEB-16, the builder as an app that can be installed.
 - TODO: WEB-17, the builder as a game.
