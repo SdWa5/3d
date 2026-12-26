@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `docs/sources.md`, TODO SPEC-19: a render of a cabinet may be shown while its model file stays unpublished.
 - `published/`, `standalone/`: a `README.md` in every device folder with its files, its CAD and its rights. It is also
   the device's page on sdwa5.org/docs.
 - TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
