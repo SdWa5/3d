@@ -83,6 +83,12 @@ final class SceneRenderCommand extends BaseCommand
             // twenty-five cabinets and said nowhere which was which. An annotation like `--aim-lines` rather than
             // geometry in the `.blend`, so the same assembled scene draws with or without and neither is canonical.
             ->addOption('labels', null, InputOption::VALUE_NONE, 'Name every device in the picture and add a colour legend')
+            ->addOption(
+                'grilles',
+                null,
+                InputOption::VALUE_NEGATABLE,
+                'Draw every speaker with or without its grille, whatever the scene says',
+            )
             ->addOption('out', 'o', InputOption::VALUE_REQUIRED, 'Output PNG path (single scene only)')
             ->addOption(
                 'out-dir',
@@ -210,6 +216,10 @@ final class SceneRenderCommand extends BaseCommand
             if ($settings['stand']->isStated()) {
                 $builtWith['stand'] = [$settings['stand']->distanceM, $settings['stand']->eyeHeightM];
             }
+            $grilles = $input->getOption('grilles');
+            if (null !== $grilles) {
+                $builtWith['grilles'] = $grilles;
+            }
 
             // Only redraw what has changed. A render is the most expensive thing in the pipeline — and `build:all`
             // now sweeps eight variants of every scene at Full HD by default — so a rig nobody has touched should
@@ -238,6 +248,7 @@ final class SceneRenderCommand extends BaseCommand
                 $aimLines,
                 (bool) $input->getOption('labels'),
                 $settings['stand'],
+                $grilles,
             ) + [
                 'scene_id' => $scene->id,
                 'camera_stand' => $settings['stand']->suffix(),
@@ -492,16 +503,17 @@ final class SceneRenderCommand extends BaseCommand
     private function renderPlan(array $plan, string $target, OutputInterface $output): void
     {
         $planFile = sprintf(
-            '%s/build/plans/_render-%s-%s%s-%s%s.json',
+            '%s/build/plans/_render-%s-%s%s-%s%s%s.json',
             $this->projectDir(),
             $plan['scene_id'],
             $plan['camera']['preset'],
             $plan['camera_stand'] ?? '',
-            // The lighting and the aim mode belong in the name: without them two variants of one scene
+            // The lighting, the aim mode and the grilles belong in the name: without them two variants of one scene
             // overwrite each other's plan, and a plan that does not match the picture beside it is worse
             // than no plan at all.
             $plan['lighting']['preset'],
             [] === $plan['aim_lines'] ? '' : '-aim',
+            [] === $plan['grilles'] ? '' : '-grilles',
         );
 
         $dir = dirname($planFile);

@@ -12,7 +12,8 @@ Each folder's `README.md` is also the device's page on
 [`scripts/site/catalog.mjs`](https://github.com/SdWa5/docs/blob/main/scripts/site/catalog.mjs) of `SdWa5/docs`.
 
 Unlike [`standalone/`](../standalone/README.md), these models are not modelled by hand. Each `.glb` is the plain
-output of `models:build` for the spec of the same id. Source CAD sits in a `cad/` subfolder, and only CAD whose
+output of `models:build` for the spec of the same id. A speaker with a grille stands open in `<id>.glb` and wears it
+in `<id>-grille.glb`. Source CAD sits in a `cad/` subfolder, and only CAD whose
 licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is committed.
 
 | Model | Spec | W × H × D (m) | Files |
@@ -20,7 +21,7 @@ licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is comm
 | [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, preview, build plan EN and DE, cut plan, cut list CSV, CAD |
 | [SKRAM](skram/) | [`skram.yaml`](../specs/speakers/sdwa5/skram.yaml) | 0.610 × 0.914 × 0.813 | preview |
 | [SdWa5 2×12″ Top](self-built-top-2x12/) | [`self-built-top-2x12.yaml`](../specs/speakers/sdwa5/self-built-top-2x12.yaml) | 0.500 × 0.960 × 0.520, not measured | `.glb`, preview |
-| [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb`, preview, CAD |
+| [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb` and preview, both also with the grille, CAD |
 | [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, preview, CAD |
 
 The cover of the Flexy's build plan carries two QR codes. One opens the `.glb` in
@@ -57,6 +58,9 @@ The preview is a one-cabinet scene rendered at 1200 × 900 with the default came
 a light ground, for pages in light mode. It has the same name with `-light` behind it, and
 [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. The scene file is only needed for the
 renders and is deleted afterwards.
+
+For a speaker whose spec has a grille, copy `build/glb/<id>-grille.glb` as well, and draw both pictures once more with
+`--grilles` as `preview-grille.png` and `preview-grille-light.png`.
 
 ```bash
 printf 'id: preview-%s\nname: "Preview"\n\nplacements:\n  - id: one\n    device: %s\n    at: [ 0.0, 0.0 ]\n' <id> <id> \

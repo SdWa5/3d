@@ -56,6 +56,8 @@ final class Placement
         public readonly GroupStack $group,
         /** true or false to overrule the scene's aim-line mode for this group; null to follow it. */
         public readonly ?bool $aimLines = null,
+        /** true or false to put this group's grilles on or leave them off; null to follow the scene. */
+        public readonly ?bool $grille = null,
         /** How this tier is distributed across a stated width; null is the natural spacing. */
         public readonly ?Alignment $align = null,
         /** A rig stated as constraints instead of tiers; expanded into real placements before compiling. */
@@ -125,6 +127,7 @@ final class Placement
             fly: $this->fly,
             group: $this->group,
             aimLines: $this->aimLines,
+            grille: $this->grille,
             align: $this->align,
             stack: $this->stack,
             focusByName: $this->focusByName,
@@ -173,7 +176,7 @@ final class Placement
     /** Everything a placement may say that is not a group. {@see GroupReader::keys} supplies the rest. */
     private const KEYS = [
         'id', 'device', 'at', 'yaw_deg', 'pitch_deg', 'roll_deg',
-        'aim_at', 'aim', 'on', 'fly', 'aim_lines', 'align', 'stack', 'focus', 'extend_to_m', 'packed',
+        'aim_at', 'aim', 'on', 'fly', 'aim_lines', 'grille', 'align', 'stack', 'focus', 'extend_to_m', 'packed',
     ];
 
     public static function fromReader(ArrayReader $reader, int $index): self
@@ -212,6 +215,7 @@ final class Placement
             fly: ($fly = $reader->optionalSection('fly')) === null ? null : Fly::fromReader($fly),
             group: GroupReader::read($reader),
             aimLines: $reader->has('aim_lines') ? $reader->requireBool('aim_lines') : null,
+            grille: $reader->has('grille') ? $reader->requireBool('grille') : null,
             align: ($align = $reader->optionalSection('align')) === null ? null : Alignment::fromReader($align),
             stack: null === $stack ? null : Stack::fromReader($stack),
             extendToM: $reader->optionalFloat('extend_to_m'),

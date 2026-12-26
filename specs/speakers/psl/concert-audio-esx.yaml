@@ -72,9 +72,11 @@ audio:
   # side, at about 655 px/m and turned back upright. Every size is a reading off one photo taken at an angle,
   # so the layout is `estimated`.
   #
-  # EACH CONE HAS A ROUND GRILLE, as the owner stated on 2026-10-01. The datasheet's "2 mm plastic-coated
-  # mesh" agrees, and the photo is too small and too far off to show it. The grilles are the cones' own 17"
-  # across and stand 12 mm off the sloping wall. Each is a dark grey sheet pressed 20 mm forward in the middle
+  # EACH CONE HAS A ROUND GRILLE, as the owner stated on 2026-10-01. The photo is too small and too far off to
+  # show it, and its holes are on no record. The datasheet's 2 mm mesh over acoustic foam is the maker's own grille,
+  # which covers the whole front on the maker's photo. The cabinet stands open unless a scene asks for its grilles, as
+  # the owner wants it (2026-12-26). The grilles are the cones' own 17" across and stand 12 mm off the sloping wall.
+  # Each is a dark grey sheet pressed 20 mm forward in the middle
   # inside a 15 mm black rim, as the owner chose on 2026-10-01, because black mesh over a black cone vanished at
   # scene distance. Both the grey and the rim are ESTIMATED. Between the cones runs a slot the full width. A green cross of two bars braces the slot
   # at its back end, where the port is, as the owner stated on 2026-10-01. The upright bar is drawn 2 mm
@@ -113,8 +115,9 @@ notes: |
   Hybrid-expo bass-reflex enclosure, 18 mm birch plywood, developed as the high-power sub extension to the
   EVOLUTION EF-6 fullrange system. 2x 18" with 100 mm voice coils and passive cooling. Power 2800 W programme /
   14000 W peak. Resonance 39 Hz. Impedance 2x 8 Ohm nominal. Sensitivity 99 dB at 1 W / 1 m from 40 Hz,
-  102 dB at 45 Hz, 138 dB peak at 1 m from 40 Hz. Connectors 2x Speakon NL-4, pins 1 and 2. Grille is 2 mm
-  plastic-coated mesh at 70 % transmission over black acoustic foam. Four 100 mm castors.
+  102 dB at 45 Hz, 138 dB peak at 1 m from 40 Hz. Connectors 2x Speakon NL-4, pins 1 and 2. The maker's
+  own grille over the whole front is 2 mm plastic-coated mesh at 70 % transmission over black acoustic foam. Four
+  100 mm castors.
 
   It reaches 33 Hz with the controller and has the most power per square metre of front of any sub here, so it
   ranks second only to the SKRAM, which reaches 15 Hz. In a joint rig it goes under the Flexy by 0.4 dB in the

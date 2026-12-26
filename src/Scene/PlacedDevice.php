@@ -42,6 +42,8 @@ final class PlacedDevice
          * instances the one model built at full extension, needs the ratio.
          */
         public readonly float $scaleZ = 1.0,
+        /** Whether its scene shows it with its grille on. A device without one looks the same either way. */
+        public readonly bool $grille = false,
     ) {
     }
 
@@ -57,6 +59,7 @@ final class PlacedDevice
             $this->aimLines,
             $this->flyPoint,
             $this->scaleZ,
+            $this->grille,
         );
     }
 

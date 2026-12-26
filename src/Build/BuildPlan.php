@@ -23,6 +23,7 @@ final class BuildPlan
      * @param string|null $frontImagePath absolute path to the front photograph, resolved by the
      *                                    caller and null whenever the feature is off for this run,
      *                                    so the bpy side needs no switch of its own
+     * @param string|null $grilleGlbPath the second model file, with the grille on, or null for a device without one
      *
      * @return array<string, mixed>
      */
@@ -32,6 +33,7 @@ final class BuildPlan
         string $blendPath,
         ?string $meshOverridePath = null,
         ?string $frontImagePath = null,
+        ?string $grilleGlbPath = null,
     ): array {
         return [
             // Bumped when the plan's shape changes in a way the bpy side must react to. 2 added
@@ -46,8 +48,9 @@ final class BuildPlan
             // 10 added `front_frame`, which bows the shell's front and sets the baffle back behind it, and the round
             // `fin`, which is drawn as a disc; 11 made the recess of a `front_frame` two rings of corners instead of a
             // box, because its side walls reach past the baffle; 12 lets an entry of `handles` be such a pair of rings;
-            // 13 added the `tube` and the `flange` of a horn or a cone.
-            'plan_version' => 13,
+            // 13 added the `tube` and the `flange` of a horn or a cone; 14 added `outputs.grille_glb`, the model with
+            // its grille on.
+            'plan_version' => 14,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,
@@ -136,6 +139,7 @@ final class BuildPlan
             'metadata' => $spec->toMetadataArray(),
             'outputs' => [
                 'glb' => $glbPath,
+                'grille_glb' => $grilleGlbPath,
                 'blend' => $blendPath,
             ],
         ];

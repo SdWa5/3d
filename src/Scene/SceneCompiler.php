@@ -281,6 +281,7 @@ final class SceneCompiler
                     $placement->fly?->label($placement->id),
                     // A packed device is a different model, not a shorter one, so it is never stretched.
                     $device->folded ? 1.0 : $device->dimensions->height / $model->dimensions->height,
+                    $placement->grille ?? $scene->grilles,
                 );
 
                 $placed[] = $entry;
@@ -716,6 +717,7 @@ final class SceneCompiler
                 fly: $copy->fly,
                 group: $copy->group,
                 aimLines: $copy->aimLines,
+                grille: $copy->grille,
                 align: $copy->align,
                 stack: $copy->stack,
                 focusByName: $copy->focusByName,

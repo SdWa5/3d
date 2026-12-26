@@ -77,6 +77,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.167.0] - 2026-12-26
+
+### Added
+
+- A grille is an option. `grilles` in a scene puts it on every speaker that has one, `grille` on a placement overrules
+  that, and `scene:render` and `scene:fly-through` take `--grilles` and `--no-grilles`. See
+  [Grilles](docs/scenes.md#grilles)
+- `models:build` writes a second model for a speaker with a grille, `build/glb/<id>-grille.glb`. Its grille parts carry
+  `sdwa5_grille` in their extras
+- `published/achenbach-18/`: `achenbach-18-grille.glb` and `preview-grille.png` on both grounds, with a section on the
+  page
+- TODO: TOOL-37, aim lines in videos, TOOL-38, one plan file for two renders, and SCN-22, dark cabinets in the 3D links
+  (proposals)
+
+### Changed
+
+- `achenbach-18`, `concert-audio-esx`: the cabinets stand open unless a scene or a render asks for the grille
+- Every grille has square holes, 10 mm wide every 12 mm, drawn as flat strips instead of a pattern in the material
+- `published/achenbach-18/`: `achenbach-18.glb` and `preview-closed.png` show the cabinet open
+- Build plan version 14
+- TODO: WEB-2 names the file and the mark, SCN-20 the cabinets with textured paint, and SPEC-3 what is known of our
+  lights
+
+### Fixed
+
+- A grille was a solid plate in every `.glb`, so the 3D view of the Achenbach 18 hid its driver
+
+### Removed
+
+- TODO: SPEC-25 and SCN-19, both built
+
 ## [0.166.1] - 2026-12-26
 
 ### Added

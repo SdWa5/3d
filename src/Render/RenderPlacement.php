@@ -38,6 +38,8 @@ final class RenderPlacement
         public readonly array $frontDirection,
         /** Whether the placement asked for an aim line either way, or null to leave it to the mode. */
         public readonly ?bool $aimLines = null,
+        /** Whether the scene shows it with its grille on. */
+        public readonly bool $grille = false,
     ) {
     }
 
@@ -52,6 +54,7 @@ final class RenderPlacement
             $placed->frontFaceCentre(),
             $placed->frontDirection(),
             $placed->aimLines,
+            $placed->grille,
         );
     }
 
@@ -72,7 +75,7 @@ final class RenderPlacement
     }
 
     /**
-     * @return array{placement_id: string, device: string, category: string, subtype: string, world_box: array{min: array{float, float, float}, max: array{float, float, float}}, front_face_centre: array{float, float, float}, front_direction: array{float, float, float}, aim_lines: bool|null}
+     * @return array{placement_id: string, device: string, category: string, subtype: string, world_box: array{min: array{float, float, float}, max: array{float, float, float}}, front_face_centre: array{float, float, float}, front_direction: array{float, float, float}, aim_lines: bool|null, grille: bool}
      */
     public function toArray(): array
     {
@@ -85,6 +88,7 @@ final class RenderPlacement
             'front_face_centre' => $this->frontFaceCentre,
             'front_direction' => $this->frontDirection,
             'aim_lines' => $this->aimLines,
+            'grille' => $this->grille,
         ];
     }
 
@@ -119,6 +123,9 @@ final class RenderPlacement
         if (null !== $aimLines && !is_bool($aimLines)) {
             throw new \UnexpectedValueException("render placement has a non-boolean 'aim_lines'");
         }
+        if (!is_bool($data['grille'] ?? null)) {
+            throw new \UnexpectedValueException("render placement has no boolean 'grille'");
+        }
 
         return new self(
             $string('placement_id'),
@@ -129,6 +136,7 @@ final class RenderPlacement
             self::vector($data['front_face_centre'] ?? null, 'front_face_centre'),
             self::vector($data['front_direction'] ?? null, 'front_direction'),
             $aimLines,
+            $data['grille'],
         );
     }
 

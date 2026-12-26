@@ -410,6 +410,7 @@ final class Stack
                         new Lattice([$run['count'], 1, 1], [$tier->gapFor($this->gapM), 0.0, 0.0], cycleAxis: Axis::X),
                     ]),
                     aimLines: $placement->aimLines,
+                    grille: $placement->grille,
                     // Only the **top** tier is spread, and only as wide as what holds it up. Both halves of
                     // that matter, and each was learned the hard way:
                     //

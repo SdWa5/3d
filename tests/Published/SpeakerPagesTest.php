@@ -55,6 +55,21 @@ final class SpeakerPagesTest extends TestCase
     }
 
     /**
+     * A speaker with a grille has a picture of it and a model to turn with it on.
+     */
+    #[DataProvider('pages')]
+    public function testThePageShowsTheGrilleOfASpeakerThatHasOne(string $page): void
+    {
+        $folder = \dirname($page);
+        $id = basename($folder);
+        $text = (string) file_get_contents($page);
+
+        foreach (['](preview-grille.png)', "]($id-grille.glb)", '/main/'.basename(\dirname($folder))."/$id/$id-grille.glb)"] as $link) {
+            self::assertSame(is_file("$folder/$id-grille.glb"), str_contains($text, $link), $link);
+        }
+    }
+
+    /**
      * @return array<string, string> second column by first, of the table without a header above the first heading
      */
     private static function table(string $page): array

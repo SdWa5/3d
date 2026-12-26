@@ -44,6 +44,12 @@ final class ModelBuilder
         return $this->buildDir().'/glb/'.$spec->id.'.glb';
     }
 
+    /** The same model with its grille on, or null for a device that has none. {@see glbPath} is the open one. */
+    public function grilleGlbPath(DeviceSpec $spec): ?string
+    {
+        return $spec->hasGrille() ? $this->buildDir().'/glb/'.$spec->id.'-grille.glb' : null;
+    }
+
     public function blendPath(DeviceSpec $spec): string
     {
         return $this->buildDir().'/blend/'.$spec->id.'.blend';
@@ -83,7 +89,15 @@ final class ModelBuilder
         }
 
         // One rule for the whole pipeline; see {@see Staleness} for why it is mtimes rather than hashes.
-        return Staleness::outOfDate([$this->glbPath($spec), $this->blendPath($spec)], $inputs);
+        return Staleness::outOfDate($this->outputs($spec), $inputs);
+    }
+
+    /** @return list<string> every file one build of this device writes */
+    private function outputs(DeviceSpec $spec): array
+    {
+        $outputs = [$this->glbPath($spec), $this->grilleGlbPath($spec), $this->blendPath($spec)];
+
+        return array_values(array_filter($outputs));
     }
 
     /**
@@ -109,7 +123,7 @@ final class ModelBuilder
         $startedAt = time();
         $this->blender->run($this->resolve(self::MODEL_SCRIPT), $planFile, $onOutput);
 
-        foreach ([$glb, $blend] as $expected) {
+        foreach ($this->outputs($spec) as $expected) {
             if (!is_file($expected)) {
                 throw new \RuntimeException(sprintf('Blender reported success but did not write %s — see the build log above', $expected));
             }
@@ -177,7 +191,14 @@ final class ModelBuilder
             $candidate = $this->resolve($spec->meshOverride->path);
             $overridePath = is_file($candidate) ? $candidate : null;
         }
-        $this->writeJson($planFile, BuildPlan::forSpec($spec, $glb, $blend, $overridePath, $this->frontImagePath($spec)));
+        $this->writeJson($planFile, BuildPlan::forSpec(
+            $spec,
+            $glb,
+            $blend,
+            $overridePath,
+            $this->frontImagePath($spec),
+            $this->grilleGlbPath($spec),
+        ));
 
         return $planFile;
     }

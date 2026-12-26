@@ -189,6 +189,9 @@ def build(plan):
 
     export.attach_metadata(body, plan["metadata"])
 
+    if plan["outputs"]["grille_glb"]:
+        export.export_glb(plan["outputs"]["grille_glb"])
+    export.show_grilles(extras, False)
     export.export_glb(plan["outputs"]["glb"])
     _build_packed(plan, material_set)
     export.save_blend(plan["outputs"]["blend"])

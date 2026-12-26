@@ -75,7 +75,8 @@ a colour scheme can be changed in one place:
 | `sdwa5-hardware` | a mast's legs, collars and winch, and castor plates and forks |
 | `sdwa5-<role>-<hex>` | a baffle feature's own `color`, shared by every feature of one role and colour |
 | `sdwa5-front-<hex>` | `appearance.front_color` on the front face and every opening carved into it, except a driver's bore |
-| `sdwa5-mesh-<hex>` | a layout grille, with round holes punched into its alpha |
+| `sdwa5-sheet-<hex>` | a layout grille, drawn as flat strips |
+| `sdwa5-grille-rim-<hex>` | the solid ring round a round layout grille |
 | `sdwa5-coverage` | the coverage cone |
 | `sdwa5-estimated` | the orange tag on guessed cabinets |
 
@@ -186,6 +187,9 @@ Id, category, provenance, dimensions, weight, rigging points and coverage are at
 object as custom properties and exported into the glTF `extras` block, as both a JSON string and a
 handful of flat scalars. A `.glb` from this repo is therefore still self-describing after it leaves
 it — whoever opens it can see what it is, what it weighs and whether anyone ever measured it.
+
+The parts of a layout grille carry `sdwa5_grille` in their extras. A program that loads `<id>-grille.glb` can take the
+grille off by hiding them.
 
 ## Why glTF 2.0
 

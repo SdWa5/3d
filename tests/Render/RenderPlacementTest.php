@@ -30,6 +30,7 @@ final class RenderPlacementTest extends TestCase
         self::assertSame($placed->frontFaceCentre(), $record->frontFaceCentre);
         self::assertSame($placed->frontDirection(), $record->frontDirection);
         self::assertTrue($record->aimLines);
+        self::assertTrue($record->grille);
     }
 
     /**
@@ -90,6 +91,7 @@ final class RenderPlacementTest extends TestCase
         yield 'text in a vector' => [['front_face_centre' => [0.0, 'x', 1.0]]];
         yield 'no box' => [['world_box' => null]];
         yield 'aim lines as text' => [['aim_lines' => 'yes']];
+        yield 'grille as text' => [['grille' => 'yes']];
     }
 
     private function tilted(?bool $aimLines = null): PlacedDevice
@@ -100,6 +102,7 @@ final class RenderPlacementTest extends TestCase
             [1.25, -0.4, 0.62],
             new Orientation(-7.5, 0.0, 13.0),
             aimLines: $aimLines,
+            grille: true,
         );
     }
 }

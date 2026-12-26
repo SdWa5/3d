@@ -95,6 +95,7 @@ final class RenderPlan
 
     /**
      * Takes a fresh solve's placed devices or the render placements `scene:build` stored, see {@see RenderPlacement}.
+     * `$grilles` puts every grille on or takes every one off, and null leaves each speaker as its scene has it.
      *
      * @param list<PlacedDevice|RenderPlacement> $placed
      * @param array{int, int} $resolution
@@ -111,8 +112,13 @@ final class RenderPlan
         string $aimLines = self::AIM_NONE,
         bool $labels = false,
         CameraStand $stand = new CameraStand(),
+        ?bool $grilles = null,
     ): array {
         $placed = RenderPlacement::listOf($placed);
+        $grilled = array_values(array_filter(
+            $placed,
+            static fn (RenderPlacement $entry): bool => $grilles ?? $entry->grille,
+        ));
         ['min' => $min, 'max' => $max] = self::bounds($placed);
         $lines = self::aimLines($placed, $aimLines);
 
@@ -150,6 +156,7 @@ final class RenderPlan
                 'exposure' => $lighting->exposure(),
             ],
             'aim_lines' => $lines,
+            'grilles' => array_column($grilled, 'placementId'),
             'labels' => $labels ? self::labels($placed, $min, $max, $radius) : [],
             'scene_bounds' => ['min' => $min, 'max' => $max, 'radius' => $radius],
         ];

@@ -164,6 +164,8 @@ def build(plan):
         # bottom stays on the slot.
         instance.scale = (1.0, 1.0, scale_z)
         instance["sdwa5_device"] = placement["device"]
+        # Its name does not tell: Blender cuts it at 63 bytes and counts it up when a part already has it.
+        instance["sdwa5_placement"] = placement["placement_id"]
         scene_collection.objects.link(instance)
 
     _fault_cages(plan, scene_collection)

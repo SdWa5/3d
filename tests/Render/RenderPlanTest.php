@@ -525,6 +525,20 @@ final class RenderPlanTest extends TestCase
         self::assertSame([], $plan['aim_lines']);
     }
 
+    /** Each speaker as its scene has it, unless the picture asks for every grille or for none. */
+    public function testAPictureTakesTheGrillesOfItsSceneUnlessAsked(): void
+    {
+        $sub = SpecFactory::spec(['id' => 'sub', 'subtype' => 'sub']);
+        $placed = [
+            new PlacedDevice('open', $sub, [0.0, 0.0, 0.0], new Orientation()),
+            new PlacedDevice('closed', $sub, [2.0, 0.0, 0.0], new Orientation(), grille: true),
+        ];
+
+        self::assertSame(['closed'], RenderPlan::forScene($placed)['grilles']);
+        self::assertSame(['open', 'closed'], RenderPlan::forScene($placed, grilles: true)['grilles']);
+        self::assertSame([], RenderPlan::forScene($placed, grilles: false)['grilles']);
+    }
+
     public function testAllStillDrawsEverythingWhateverTheSubtype(): void
     {
         $sub = SpecFactory::spec(['id' => 'sub', 'subtype' => 'sub']);

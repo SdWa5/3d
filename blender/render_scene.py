@@ -110,6 +110,22 @@ def _add_aim_lines(lines):
             spot.data.materials.append(material)
 
 
+def _put_grilles_on(placement_ids):
+    """Give these placements their grille: another collection per model, whose parts share the model's meshes."""
+    grilled = {}
+    for instance in bpy.context.scene.collection.objects:
+        if instance.get("sdwa5_placement") not in placement_ids:
+            continue
+        model = instance.instance_collection
+        if model not in grilled:
+            grilled[model] = bpy.data.collections.new("%s@grille" % model.name)
+            grilled[model].instance_offset = model.instance_offset
+            for part in list(model.all_objects):
+                grilled[model].objects.link(part.copy())
+            export.show_grilles(grilled[model].objects, True)
+        instance.instance_collection = grilled[model]
+
+
 def _set_world(config):
     scene = bpy.context.scene
     world = scene.world
@@ -175,6 +191,7 @@ def _add_labels(labels, camera):
 def render(plan):
     bpy.ops.wm.open_mainfile(filepath=plan["scene_blend"])
 
+    _put_grilles_on(plan.get("grilles") or [])
     _add_ground(plan["ground"])
     _add_camera(plan["camera"])
     _add_lights(plan["lighting"])

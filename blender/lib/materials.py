@@ -149,45 +149,6 @@ def feature(role, color, roughness, specular=SPECULAR):
     return _principled(name, hex_to_linear_rgba(color), roughness=roughness, specular=specular)
 
 
-# **A grille is mostly holes.** Perforated steel and plastic-coated mesh both pass about half the light, which
-# is what the 2 mm mesh's "70 % transmission" on the ESX datasheet means acoustically too. Holes on a square
-# grid of this pitch are below a pixel in any scene render, so there they average to that open fraction, and
-# in a close-up they read as the punched sheet a real grille is.
-MESH_PITCH_M = 0.005
-MESH_OPEN_FRACTION = 0.5
-
-
-def mesh(color):
-    """A see-through grille material: the colour, with round holes punched in it on a square grid.
-
-    The holes are cut in the alpha by a 2D Voronoi on the grille's own UVs, which `drivers._grille()` lays out in
-    metres on the sheet's plane, so the pattern stays round on a tilted grille. A glTF export cannot carry the
-    procedural alpha and shows the sheet solid, which is why scenes are rendered from the .blend.
-    """
-    name = "sdwa5-mesh-%s" % color.lstrip("#").lower()
-    material = _principled(name, hex_to_linear_rgba(color), roughness=0.6)
-    tree = material.node_tree
-    if tree.nodes.get("sdwa5-mesh-holes") is not None:
-        return material
-
-    bsdf = tree.nodes.get("Principled BSDF")
-    uv = tree.nodes.new("ShaderNodeTexCoord")
-    voronoi = tree.nodes.new("ShaderNodeTexVoronoi")
-    voronoi.voronoi_dimensions = "2D"
-    voronoi.inputs["Scale"].default_value = 1.0 / MESH_PITCH_M
-    voronoi.inputs["Randomness"].default_value = 0.0
-    holes = tree.nodes.new("ShaderNodeMath")
-    holes.name = "sdwa5-mesh-holes"
-    holes.operation = "GREATER_THAN"
-    # A hole of radius t pitches open pi t^2 of its cell.
-    holes.inputs[1].default_value = (MESH_OPEN_FRACTION / 3.141592653589793) ** 0.5
-    tree.links.new(uv.outputs["UV"], voronoi.inputs["Vector"])
-    tree.links.new(voronoi.outputs["Distance"], holes.inputs[0])
-    tree.links.new(holes.outputs["Value"], bsdf.inputs["Alpha"])
-
-    return material
-
-
 def front_image(path, cutout=False):
     """A photograph of the cabinet's front, as an image texture on its own material.
 
