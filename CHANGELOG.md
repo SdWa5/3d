@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-15, every view of the builder with or without perspective.
 - TODO: WEB-16, the builder as an app that can be installed.
 - TODO: WEB-17, the builder as a game.
+- TODO: WEB-18, copying and pasting a whole selection in the builder, and blueprints.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
