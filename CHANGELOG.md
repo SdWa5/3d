@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-9, group types in the builder: arc, line array, end fire and others.
 - TODO: WEB-10, locks for across, back and height of an item in the builder.
 - TODO: WEB-11, several people edit one rig together in the builder and see each other, in an open lobby or in private ones.
+- TODO: CVR-10 and WEB-12, solver settings, generated rigs and the builder's list independent of one event.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
 - TODO: TOOL-29 re-measured.
