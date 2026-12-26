@@ -19,6 +19,10 @@ overhanging top and bottom panels.
 | [`eighteensound-2way-15.FCStd`](cad/eighteensound-2way-15.FCStd) | The FreeCAD model with the octagonal horn cut-out, the Ø353 mm driver hole and two Ø100 mm ports | SdWa5 |
 | [`eighteensound-2way-15.stl`](cad/eighteensound-2way-15.stl) | Its solids meshed with `ddev mesh-convert`, in millimetres. The spec's `mesh_override` | SdWa5 |
 
+## Measurements
+
+SdWa5 has not measured this cabinet yet.
+
 ## Licence
 
 The design is Eighteen Sound's. The FreeCAD model and the mesh derived from it are SdWa5's own drawings, published under

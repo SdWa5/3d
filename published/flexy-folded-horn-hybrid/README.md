@@ -40,9 +40,27 @@ One cabinet, measured indoors on 2026-09-29 with the mic about 1 m in front of i
 about 4 dB of flat from 40 to 125 Hz and is 19 dB down at 31.5 Hz. One mic position in a room can move a band below
 300 Hz by several dB.
 
-- [Frequency response](https://sdwa5.org/docs/dsp/measurements.html#s2-subs) beside the SKRAM and the Achenbach 18
-- [Two of our cabinets on the same spot in a hall](https://sdwa5.org/docs/dsp/hall-sessions.html#flexy), 0.1 dB apart
-  on average
+![Level of the Flexy, the SKRAM and the Achenbach 18 at 1 m](https://sdwa5.org/docs/dsp/speakers/flexy-folded-horn-hybrid-level.svg)
+
+0 dB is each curve's own mean from 40 to 125 Hz. The measurements page lists
+[the numbers](https://sdwa5.org/docs/dsp/measurements.html#s2-subs).
+
+On 2026-12-17 a Flexy and a SKRAM played one after the other on the same spot in a hall, with the same signal and
+without a low-pass. On average the Flexy was about 4 dB louder from 40 to 125 Hz, and it was 8 dB quieter at 31.5 Hz.
+
+![Level of a Flexy and a SKRAM on the same spot in a hall](https://sdwa5.org/docs/dsp/speakers/flexy-folded-horn-hybrid-hall.svg)
+
+0 dB is the Flexy's mean from 40 to 125 Hz. Each curve is the mean of three mics on the floor, 2 and 4 m away. The
+hall sessions show [each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#flexy) and a second Flexy on that
+spot, 0.1 dB apart from the first on average.
+
+## Filters
+
+The Flexy gets these filters in our system. The curves show the processing alone, without the cabinet.
+
+![Filters of the Flexy, the SKRAM and the tops](https://sdwa5.org/docs/dsp/speakers/flexy-folded-horn-hybrid-filters.svg)
+
+[Settings](https://sdwa5.org/docs/dsp/stack.html#stages) lists every value.
 
 ## Licence
 

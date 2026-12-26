@@ -49,6 +49,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `.ddev/config.yaml`: `project_tld: ddev.site`, so the address does not depend on the global ddev configuration
 - `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
+- `published/`, `standalone/`: the texts of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top show their measurements
+  and filters as graphs from sdwa5-dsp, and the others say that no measurement exists.
 - TODO: SIG-9 records the amplifiers' gain knobs fully up at Krampustek.
 - TODO: SCN-14, the builder in the browser, goes from P4 to P1 and first in the order, in a group of its own with its
   first version and the owner's four decisions.
