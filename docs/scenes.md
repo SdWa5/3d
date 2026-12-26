@@ -1858,6 +1858,7 @@ needs, and a fitted distance cannot give. The picture is named after its stand,
 | Preset | For |
 |--------|-----|
 | `studio` *(default)* | neutral three-point — readable and honest |
+| `studio-light` | the studio on a light ground, for a page in light mode |
 | `stage` | warm key with coloured rims, event-like |
 | `daylight` | sun and sky, for outdoor setups — which is most of them |
 | `flat` | even and shadowless, for inspecting geometry (a chamfer, a grille inset) |

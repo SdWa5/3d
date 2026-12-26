@@ -30,6 +30,10 @@ Each build asserts that every part is a closed solid and that the union is the d
 same `sdwa5_metadata` a generated model carries, so `tools/check-glb.py` checks both alike. `StandaloneModelsTest`
 reads the committed `.glb` files on every `composer test`.
 
+It draws every preview twice in the studio of [the other previews](../published/README.md#rebuilding), on the dark
+ground and as `<name>-light.png` on the light one. The numbers of that studio are in
+[`studio.json`](../blender/standalone/studio.json), and the same test compares them with the lighting presets.
+
 ## Checking against the drawings
 
 The drawings the models were traced from are third-party and are not committed, neither as files nor packed into a

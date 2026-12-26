@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Standalone;
 
+use App\Render\CameraPreset;
+use App\Render\LightingPreset;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +40,35 @@ final class StandaloneModelsTest extends TestCase
     {
         foreach (["$id.blend", "$id.glb", 'preview-closed.png', 'README.md'] as $file) {
             self::assertFileExists(self::root()."/$id/$file");
+        }
+    }
+
+    #[DataProvider('models')]
+    public function testEveryPreviewStandsOnADarkAndOnALightGround(string $id): void
+    {
+        foreach (glob(self::root()."/$id/preview-*.png") ?: [] as $file) {
+            $name = basename($file, '.png');
+            $dark = str_ends_with($name, '-light') ? substr($name, 0, -\strlen('-light')) : $name;
+            foreach (["$dark.png", "$dark-light.png"] as $twin) {
+                self::assertFileExists(self::root()."/$id/$twin");
+            }
+        }
+    }
+
+    /**
+     * The build scripts draw their previews without PHP, from a copy of the studio.
+     */
+    public function testTheBuildScriptsUseTheStudioOfTheOtherPreviews(): void
+    {
+        $file = \dirname(self::root()).'/blender/standalone/studio.json';
+        $studio = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertSame(LightingPreset::Studio->lights(), $studio['lights']);
+        self::assertSame(LightingPreset::Studio->exposure(), $studio['exposure']);
+        self::assertSame(CameraPreset::ThreeQuarter->lensMm(), $studio['lens_mm']);
+        foreach (['' => LightingPreset::Studio, '-light' => LightingPreset::StudioLight] as $suffix => $preset) {
+            self::assertSame($preset->ground(), $studio['stages'][$suffix]['ground']);
+            self::assertSame($preset->background(), $studio['stages'][$suffix]['world']);
         }
     }
 

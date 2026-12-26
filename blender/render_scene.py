@@ -193,6 +193,9 @@ def render(plan):
     # Stated by the lighting preset, see LightingPreset::exposure(). Older plans carry none and render as before.
     scene.view_settings.exposure = plan["render"].get("exposure", 0.0)
     scene.render.image_settings.file_format = "PNG"
+    # No picture here is transparent, and published previews are committed.
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.compression = 100
     scene.render.filepath = plan["output"]
 
     directory = os.path.dirname(plan["output"])

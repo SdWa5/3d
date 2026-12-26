@@ -12,7 +12,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `published/`, `standalone/`: a `README.md` in every device folder with its files, its CAD and its rights. It is also
   the device's page on sdwa5.org/docs.
 - TODO: TOOL-33, `scene:render` draws an outdated scene without a warning (proposal).
-- TODO: TOOL-28 covers the previews of `standalone/`, which have a white ground (proposal).
 - TODO: SPEC-23, SKRAM stand mouth down until their horns have a grill (proposal).
 - TODO: SPEC-2, fronts for the 20 devices that are plain blocks in a fresh checkout (proposal).
 - TODO: GEO-21, turned subs stack three across and two high where the owner turns a block two across and three high (proposal).
@@ -66,6 +65,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.165.0] - 2026-12-26
+
+### Added
+
+- `scene:render --lighting=studio-light`: the studio on a light ground, for pages in light mode
+- `published/`, `standalone/`: every preview once more on the light ground, as `<name>-light.png`
+- `blender/standalone/studio.json`: the numbers of the studio for the hand-made models
+
+### Changed
+
+- `standalone/`: the previews stand in the studio of the others, at 1200 × 900
+- `build:all --every-variant`: ten render passes, with the light studio
+- Renders are PNGs without an alpha channel and with the highest compression
+- TODO: TOOL-28 names the light twin of a preview
 
 ## [0.164.2] - 2026-12-25
 

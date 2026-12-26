@@ -51,14 +51,18 @@ cp build/glb/<id>.glb published/<id>/
 python3 tools/check-glb.py 'published/*/*.glb'
 ```
 
-The preview is a one-cabinet scene rendered at 1200 × 900 with the default camera and lighting. The scene file is
-only needed for the render and is deleted afterwards.
+The preview is a one-cabinet scene rendered at 1200 × 900 with the default camera and lighting. A second one stands on
+a light ground, for pages in light mode. It has the same name with `-light` behind it, and
+[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. The scene file is only needed for the
+renders and is deleted afterwards.
 
 ```bash
 printf 'id: preview-%s\nname: "Preview"\n\nplacements:\n  - id: one\n    device: %s\n    at: [ 0.0, 0.0 ]\n' <id> <id> \
   > scenes/preview-<id>.yaml
 ddev exec bin/console scene:build preview-<id>
 ddev exec bin/console scene:render preview-<id> -r 1200x900 --samples 128 -o published/<id>/preview-closed.png
+ddev exec bin/console scene:render preview-<id> -r 1200x900 --samples 128 -l studio-light \
+  -o published/<id>/preview-closed-light.png
 rm scenes/preview-<id>.yaml
 ```
 

@@ -183,7 +183,7 @@ final class SceneRenderCommand extends BaseCommand
                 );
 
             // One manifest for the whole render tree, at its root — never one per variant folder, so that
-            // `build:all`'s eight subfolders share a single record keyed `studio/full-rig-side.png` and so that
+            // `build:all`'s subfolders share a single record keyed `studio/full-rig-side.png` and so that
             // reading "what was everything drawn with" is opening one file.
             $manifest = Staleness::manifestIn($builder->buildDir().'/renders');
 

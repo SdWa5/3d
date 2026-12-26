@@ -14,6 +14,7 @@ namespace App\Render;
 enum LightingPreset: string
 {
     case Studio = 'studio';
+    case StudioLight = 'studio-light';
     case Stage = 'stage';
     case Daylight = 'daylight';
     case Flat = 'flat';
@@ -29,7 +30,7 @@ enum LightingPreset: string
     {
         return match ($this) {
             // Neutral three-point: readable, honest, no drama.
-            self::Studio => [
+            self::Studio, self::StudioLight => [
                 ['kind' => 'AREA', 'at' => [-1.3, -1.7, 1.5], 'energy' => 620.0, 'size' => 1.4, 'color' => [1.0, 0.98, 0.95]],
                 ['kind' => 'AREA', 'at' => [1.7, -1.1, 0.9], 'energy' => 190.0, 'size' => 1.4, 'color' => [0.95, 0.97, 1.0]],
                 ['kind' => 'AREA', 'at' => [-0.4, 1.5, 1.1], 'energy' => 250.0, 'size' => 1.4, 'color' => [1.0, 1.0, 1.0]],
@@ -64,7 +65,7 @@ enum LightingPreset: string
     public function exposure(): float
     {
         return match ($this) {
-            self::Studio => -1.25,
+            self::Studio, self::StudioLight => -1.25,
             self::Stage, self::Daylight, self::Flat => 0.0,
         };
     }
@@ -78,6 +79,7 @@ enum LightingPreset: string
     {
         return match ($this) {
             self::Studio => [0.021, 0.025, 0.035],
+            self::StudioLight => [0.800, 0.800, 0.800],
             self::Stage => [0.010, 0.010, 0.016],
             self::Daylight => [0.240, 0.330, 0.480],
             self::Flat => [0.180, 0.180, 0.190],
@@ -85,7 +87,8 @@ enum LightingPreset: string
     }
 
     /**
-     * Ground colour. Dark for indoor-ish presets, grass for daylight, mid grey for flat.
+     * Ground colour. Dark for indoor-ish presets, light grey for a page in light mode, grass for daylight, mid grey
+     * for flat.
      *
      * @return array{float, float, float}
      */
@@ -93,6 +96,7 @@ enum LightingPreset: string
     {
         return match ($this) {
             self::Studio => [0.045, 0.045, 0.050],
+            self::StudioLight => [0.800, 0.800, 0.800],
             self::Stage => [0.020, 0.020, 0.024],
             self::Daylight => [0.075, 0.115, 0.045],
             self::Flat => [0.220, 0.220, 0.225],
@@ -103,6 +107,7 @@ enum LightingPreset: string
     {
         return match ($this) {
             self::Studio => 'neutral three-point — the default',
+            self::StudioLight => 'the studio on a light ground, for pages in light mode',
             self::Stage => 'warm key with coloured rims, event-like',
             self::Daylight => 'sun and sky, for outdoor setups',
             self::Flat => 'even and shadowless, for inspecting geometry',

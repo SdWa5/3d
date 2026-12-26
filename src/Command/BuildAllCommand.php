@@ -57,11 +57,11 @@ final class BuildAllCommand extends BaseCommand
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'List the stages and variants without running any')
             ->addOption('keep-stale', null, InputOption::VALUE_NONE, 'Leave generated scene files the sweep no longer writes. Default: delete them')
             ->addOption('camera', 'c', InputOption::VALUE_REQUIRED, 'Camera preset to render with')
-            // Naming one picks it out; `--every-variant` asks for all eight. See {@see renderVariants} for why
+            // Naming one picks it out; `--every-variant` asks for all of them. See {@see renderVariants} for why
             // the sweep stopped being the default.
             ->addOption('lighting', 'l', InputOption::VALUE_REQUIRED, 'Render this lighting instead of the default preset')
             ->addOption('aim-lines', 'a', InputOption::VALUE_REQUIRED, 'Render this aim mode (none, tops) instead of none')
-            ->addOption('every-variant', null, InputOption::VALUE_NONE, 'Render all four lighting presets in both aim modes — eight pictures per scene')
+            ->addOption('every-variant', null, InputOption::VALUE_NONE, 'Render every lighting preset in both aim modes — ten pictures per scene')
             ->addOption('jobs', 'j', InputOption::VALUE_REQUIRED, 'Processes to regenerate the scenes in — 1 is serial, 0 is one per core', '0')
             ->addOption('samples', null, InputOption::VALUE_REQUIRED, 'Cycles samples')
             ->addOption('resolution', 'r', InputOption::VALUE_REQUIRED, 'WIDTHxHEIGHT')
@@ -182,7 +182,7 @@ final class BuildAllCommand extends BaseCommand
         // was the one nobody got by default. The argument was right about usefulness and wrong about arithmetic:
         // eight renders times 483 generated scenes is 3864 pictures for one `build:all`, and Blender is the
         // slowest thing in this repository by a wide margin. Stated by the owner, who asked for the lighting sweep
-        // to go if it was what held the pipeline up. It is. `--every-variant` asks for the eight back, and naming
+        // to go if it was what held the pipeline up. It is. `--every-variant` asks for the sweep back, and naming
         // a `--lighting` or an `--aim-lines` still picks one out.
         $everyVariant = (bool) $input->getOption('every-variant');
 

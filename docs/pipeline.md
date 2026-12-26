@@ -79,7 +79,7 @@ ddev exec bin/console catalog --write     # also write docs/catalog.md
 ddev exec bin/console build:all           # every stage above, in order
 ddev exec bin/console build:all --dry-run # ...list what it would run, and run nothing
 ddev exec bin/console build:all --lighting=studio       # ...that lighting instead of the default one
-ddev exec bin/console build:all --every-variant         # ...all four lightings in both aim modes
+ddev exec bin/console build:all --every-variant         # ...every lighting in both aim modes
 ddev exec bin/console build:all --quick-preview         # ...at preview quality
 ddev exec bin/console build:all --jobs=1  # ...regenerate the scenes in one process
 ```
@@ -200,9 +200,9 @@ changes: a broken replay is reported after the whole stage has run rather than s
 the one the serial order would have named first.
 
 The variant sweep is a **flag** rather than the default, and that is a reversal of 0.70.0. Every scene under each of
-the four lighting presets, each with and without aim lines, is eight passes into eight folders under `build/renders/`
-— which at 2688 generated scenes is 21 504 pictures out of the slowest tool in the repository. Stated by the owner:
-the lighting variants go if they are what holds `build:all` up. They were. `--every-variant` asks for the eight back,
+the five lighting presets, each with and without aim lines, is ten passes into ten folders under `build/renders/`
+— which at 2688 generated scenes is 26 880 pictures out of the slowest tool in the repository. Stated by the owner:
+the lighting variants go if they are what holds `build:all` up. They were. `--every-variant` asks for them back,
 and the useful-by-default argument still stands for everything cheap.
 
 With nothing asked for there is one pass, writing exactly where `scene:render` always put it rather than into a
@@ -261,8 +261,8 @@ Both on `scene:render` and on `build:all`, which forwards the level to every pas
 matters for the one thing a level cannot say, like a 4K frame at 16 samples to check framing. Asking for both
 levels at once is refused.
 
-The two compound, which is why the variant sweep is no longer the default: eight variants at 2.9× a frame is about
-**23×** one render of one scene, times 2688 scenes. `--every-variant --quick-preview` brings the whole of it back
+The two compound, which is why the variant sweep is no longer the default: ten variants at 2.9× a frame is about
+**29×** one render of one scene, times 2688 scenes. `--every-variant --quick-preview` brings the whole of it back
 under the cost of a single default pass.
 
 **Raising the default does make existing renders stale**, as of the settings stamp above — so the PNGs still on

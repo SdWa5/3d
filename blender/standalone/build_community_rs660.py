@@ -528,7 +528,7 @@ print(f"VOLUME LF chamber gross {gross / 1e6:.1f} L, parts {solids / 1e6:.1f}, "
       f"horn air {(flare_air + throat_air + cone_air) / 1e6:.1f}, ports {port_air / 1e6:.1f}, "
       f"handle dishes {cups / 1e6:.1f} -> net ~{net / 1e6:.1f} L (data sheet {VOLUME_L:.0f} L)")
 
-# --- Previews (Cycles CPU, the container has no GPU) ----------------------------------------
+# --- Previews (Cycles CPU, the container has no GPU), and the files between them -------------
 
 previews = common.Previews(MODEL, OUT)
 if REF:
@@ -537,12 +537,12 @@ if REF:
                    (math.radians(90), 0, 0), out_dir=REF)
     previews.ortho("model-side-ortho.png", (514, 857), HEIGHT / 1000, (-2.0, 0.0, HEIGHT / 2000),
                    (math.radians(90), 0, math.radians(-90)), out_dir=REF)
-previews.perspective("preview-closed.png", (900, 1000), (-1.15, -1.55, 1.15), (0, 0, 0.42))
-previews.perspective("preview-rear.png", (900, 1000), (1.25, 1.55, 1.10), (0, 0, 0.42))
-previews.perspective("preview-cutaway.png", (900, 1000), (-1.65, -0.75, 1.0), (0, 0, 0.42),
-                     [sides[-1], *by_side[-1]])
-
-# --- Save -----------------------------------------------------------------------------------
 
 common.bake_transforms(parts)
 common.save(MODEL, OUT)
+
+previews.studio({
+    "preview-closed": ((-1.15, -1.55, 0.73), []),
+    "preview-rear": ((1.25, 1.55, 0.68), []),
+    "preview-cutaway": ((-1.65, -0.75, 0.58), [sides[-1], *by_side[-1]]),
+})
