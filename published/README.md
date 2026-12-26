@@ -31,8 +31,8 @@ the other opens the Flexy's folder. So the file name and the folder name are fix
 
 | Resource | Link |
 |----------|------|
-| MrFlexySMP's design video | https://www.youtube.com/watch?v=tzwWSL8TyKI |
-| A similar design, SB Audience dual 18″ horn | https://www.sbaudience.com/index.php/application/dual-18inch-horn-subwoofer/ |
+| MrFlexySMP's design video | https://www.youtube.com/watch?v=64m3NYRPHXs |
+| His two versions without ports, a single and a double 18″ | [compared in the sources](../docs/sources.md#the-flexy-and-its-two-versions-without-ports) |
 | The spec (dimensions, weight, drivers, count) | [`specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) |
 | The plan generator and the parts data | [`tools/flexy-plan/`](../tools/flexy-plan/) |
 | The original plan as bought | [`tools/flexy-plan/original.pdf`](../tools/flexy-plan/original.pdf) |
@@ -84,8 +84,8 @@ needs the Liberation Sans fonts and is byte-reproducible for a given `--date`.
 python3 -m venv tools/flexy-plan/.venv
 tools/flexy-plan/.venv/bin/pip install -r tools/flexy-plan/requirements.txt
 cd tools/flexy-plan
-.venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/build-plan-rev-d-en.pdf en
-.venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/bauplan-rev-d-de.pdf de
+.venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/build-plan-rev-e-en.pdf en
+.venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/bauplan-rev-e-de.pdf de
 python3 parts.py > ../../published/flexy-folded-horn-hybrid/flexy-cutlist.csv
 .venv/bin/python cut_plan.py ../../published/flexy-folded-horn-hybrid
 ```

@@ -13,11 +13,12 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 
 | Device | Clones | Reference | Source | What came from it |
 |--------|--------|-----------|--------|-------------------|
-| `flexy-folded-horn-hybrid` | MrFlexySMP Folded Horn Hybrid ([video](https://www.youtube.com/watch?v=tzwWSL8TyKI)) | `cad` | [`published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj`](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj), formerly `MrFlexySMPs Folded Horn Hybrid/3d models/subwoofer v28.obj` in Drive | Height and depth 763 × 964 mm. The export includes one side wall and measures 573 mm across. |
+| `flexy-folded-horn-hybrid` | MrFlexySMP Folded Horn Hybrid ([video](https://www.youtube.com/watch?v=64m3NYRPHXs)) | `cad` | [`published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj`](../published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj), formerly `MrFlexySMPs Folded Horn Hybrid/3d models/subwoofer v28.obj` in Drive | Height and depth 763 × 964 mm. The export includes one side wall and measures 573 mm across. |
 | | | `plans` | Mr Flexy SMPS front/top and side views, cross-checked against the [Flexy cut list](../published/flexy-folded-horn-hybrid/flexy-cutlist.csv) | 591 × 763 × 964 mm (W × H × D). Top and bottom (05, 06) span 555 mm between two 18 mm sides (21). The three upper openings and two dividers also add up to 555 mm (176 + 18 + 167 + 18 + 176). |
 | | | | `PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx`, confirmed by the owner | Width 0.59 m; weight 85 kg (70 empty + 15 driver) |
 | | | | `Hardware/Hardware Overview.xlsx` | 38–200 Hz, 1800 W, driver models. The sheet listed 14 cabinets. Release 0.26.0 corrected the count to 12. |
-| | | | `145dB Frequency Response_ 38Hz ~ 200Hz.docx`, a one-line note in the Drive's Flexy folder, removed on 17.10.2026 after this transcription | The claim "145dB Frequency Response: 38Hz ~ 200Hz". Unmeasured, recorded as a claim only |
+| | | | The drawing in his video, read on 2026-12-26 | [The numbers of our plan](#the-flexy-and-its-two-versions-without-ports), and the ports: three openings above the mouth |
+| | | | `145dB Frequency Response_ 38Hz ~ 200Hz.docx`, a one-line note in the Drive's Flexy folder, removed on 17.10.2026 after this transcription | The claim "145dB Frequency Response: 38Hz ~ 200Hz", which is the description of his video. Unmeasured, recorded as a claim only |
 | | | | Owner, 2026-12-17 | MrFlexySMP gives 38–200 Hz as the most the design does; he simulated and designed it but never built one, so the band is a simulation |
 | `skram` | Josh Ricci SKRAM | `plans` | `Josh Ricci (SKRAM, OTHORN, GHORN, SKHORN)/Skram Panel List.csv` | Cut list: largest panel 914 × 813 mm at 18 mm, and 813 × 574 giving 574 + 2×18 = 610 mm width |
 | | | | Josh Ricci's published SKRAM design (24″ wide, 32″ deep, 36″ high) | 609.6 × 914.4 × 812.8 mm (W × H × D) before [the rails](#skram-cabinet-and-rails). |
@@ -103,6 +104,32 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 | | | | [FP10000Q datasheet](https://www.fullcompass.com/common/files/4660-FP10000QDatasheet.pdf) | 88 × 483 × 396 mm, **12 kg**, 4 channels |
 | | | | Gisen M-series DSP listings | 1HE, under 13 kg — the "md60", whose exact model is **not pinned down** |
 | `rack-power-12u` | — (flightcase) | — | The owner | That one rack is for power distribution. **Nothing about its contents** |
+
+### The Flexy and its two versions without ports
+
+Three videos of MrFlexySMP belong to this design. The first shows our cabinet, and the owner reads the other two as his
+versions of it without ports (2026-12-26). The drawings agree.
+
+| Video | Published | Drivers | Ports | W × H × D | He claims |
+|-------|-----------|---------|-------|-----------|-----------|
+| **Ours:** [\[Plan\] 145dB Subwoofer Folded Horn](https://www.youtube.com/watch?v=64m3NYRPHXs) | 2019-11-05 | one 18″ | three openings above the mouth, 176, 167 and 176 mm wide | 591 × 763 × 964 mm | 38–200 Hz, 145 dB |
+| [HORN SUB VERY HARD BASS PLAN](https://www.youtube.com/watch?v=oZrE5Exujx4) | 2021-05-09 | one 18″, "any subwoofer that is for sealed" | none | 550 × 659 × 890 mm | 32–150 Hz |
+| [\[PLAN\] Festival Subwoofer 460mm/18" horn bass box EXTREME SPL](https://www.youtube.com/watch?v=tzwWSL8TyKI) | 2024-09-05 | two 18″ facing the side walls, "designed for sealed or horn type application" | none | 1472 × 551 × 890 mm | 30–200 Hz, and a simulated curve up to about 148 dB in the title picture |
+
+- **Read on 2026-12-26** from the titles, dates and descriptions on YouTube and from the still pictures YouTube shows for
+  each video. Nobody has watched the videos through for this table. The claims are not measured, and the power behind
+  the levels is not in what was read.
+- **The first is ours by its numbers.** Its drawing has 555 mm inside, the three openings, and panels of 293, 487, 356,
+  727 and 463 mm, as our plan has.
+- **Our cabinets have ports.** The side section on sheet 3 of the plan shows the chamber under the driver open to the
+  front through a slot, which the two dividers of part 08, 54.68 mm high, split into the three openings.
+- **Up to version 0.166.0 this project linked the third video**, in the spec, the model, the published pages and
+  revision D of the build plan. It cannot be the source of our CAD, which dates from 2022. The owner noticed that it
+  shows a double 18″ without ports.
+- [SB Audience's dual 18″ horn](https://www.sbaudience.com/index.php/application/dual-18inch-horn-subwoofer/) is similar
+  to the double version.
+
+[SPEC-22](../TODO.md) can compare the three, because their drawings give the horn paths.
 
 ### The 18sound drawings are partial dimensions
 
@@ -642,13 +669,13 @@ Only relevant for `mesh_override`, and only ever for models we did **not** gener
 
 | Mesh | Rights | Recorded |
 |------|--------|----------|
-| `published/flexy-folded-horn-hybrid/cad/flexy-1to10.stl` (Flexy Folded Horn Hybrid, 1:10) | Derived by SdWa5 from Oliver Ripper's CAD. The CAD and the build plan are by Oliver Ripper, and SdWa5 bought them with the full rights (60 EUR, 23.05.2022). The design is MrFlexySMP's, from the video [Folded Horn Hybrid](https://www.youtube.com/watch?v=tzwWSL8TyKI). Its former Drive copy `Merch/…/files/flexy.stl` was replaced by a pointer file on 17.10.2026. | 16.10.2026 |
+| `published/flexy-folded-horn-hybrid/cad/flexy-1to10.stl` (Flexy Folded Horn Hybrid, 1:10) | Derived by SdWa5 from Oliver Ripper's CAD. The CAD and the build plan are by Oliver Ripper, and SdWa5 bought them with the full rights on 23.05.2022. The design is MrFlexySMP's, from the video [\[Plan\] 145dB Subwoofer Folded Horn](https://www.youtube.com/watch?v=64m3NYRPHXs). Its former Drive copy `Merch/…/files/flexy.stl` was replaced by a pointer file on 17.10.2026. | 16.10.2026 |
 | `published/flexy-folded-horn-hybrid/cad/subwoofer-v28.obj` and `subwoofer-v28.x` | Oliver Ripper's CAD, same purchase as the row above. The OBJ is also in his public repository [Oletarier/bassw-rfel-folded-horn](https://github.com/Oletarier/bassw-rfel-folded-horn). | 17.10.2026 |
 | `published/flexy-folded-horn-hybrid/cad/subwoofer-v28-both-side-walls.obj` | A FreeCAD re-export by SdWa5 of the row above, with the second side wall added. Same rights. | 17.10.2026 |
 | `published/flexy-folded-horn-hybrid/cad/horn-extension.FCStd` and `horn-extension.xlsx` | SdWa5's own design of 2023, published under CC BY-SA 4.0 as confirmed by the owner. | 17.10.2026 |
 | `published/achenbach-18/cad/achenbach-18.FCStd` and `achenbach-18.stl` | SdWa5's own drawing of the Achenbach 18, published under CC BY-SA 4.0 as confirmed by the owner. The design is Achenbach's. The Drive copies in `Achenbach 18/` were replaced by a pointer file on 17.10.2026. | 17.10.2026 |
 | `published/eighteensound-2way-15/cad/eighteensound-2way-15.FCStd` and `eighteensound-2way-15.stl` | SdWa5's own drawing of Eighteen Sound's 15″ 2 Ways Kit, published under CC BY-SA 4.0 as confirmed by the owner. The design is Eighteen Sound's. The Drive copy in `18sound/` was replaced by a pointer file on 17.10.2026. | 17.10.2026 |
-| `tools/flexy-plan/original.pdf` (Flexy build plan as bought, the base of revisions B to D) | Same purchase as the first row. Its Drive copy `pdf24_zusammengefügt.pdf` was replaced by a pointer file on 17.10.2026. | 17.10.2026 |
+| `tools/flexy-plan/original.pdf` (Flexy build plan as bought, the base of revisions B to E) | Same purchase as the first row. Its Drive copy `pdf24_zusammengefügt.pdf` was replaced by a pointer file on 17.10.2026. | 17.10.2026 |
 
 ## 3D geometry, per device
 

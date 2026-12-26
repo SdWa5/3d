@@ -1,6 +1,6 @@
 """Build the EN or DE Flexy build plan from the original drawing set.
 
-    .venv/bin/python build.py original.pdf <out.pdf> <en|de> [--rev C] [--date 2026-10-17]
+    .venv/bin/python build.py original.pdf <out.pdf> <en|de> [--rev E] [--date 2026-12-26]
 
 Always regenerate from the original. Each original page gets one overlay with the revised title block, the material
 and the notes, and a 26th sheet with the parts list and the cut list is appended. Overlay coordinates are
@@ -32,7 +32,7 @@ REPO = 'https://github.com/SdWa5/3d/tree/main/published/flexy-folded-horn-hybrid
 CSV_URL = 'https://github.com/SdWa5/3d/blob/main/published/flexy-folded-horn-hybrid/flexy-cutlist.csv'
 OLD = 'https://3dviewer.net/#model=https://github.com/Oletarier/bassw-rfel-folded-horn/blob/main/subwoofer%20v28.obj'
 # MrFlexySMP's video the design comes from, credited on the cover and in the PDF metadata
-VIDEO = 'https://www.youtube.com/watch?v=tzwWSL8TyKI'
+VIDEO = 'https://www.youtube.com/watch?v=64m3NYRPHXs'
 
 TEXT = {
     'en': {'dept': 'Dept.', 'created': 'Created by', 'tref': 'Technical reference', 'approved': 'Approved by',
@@ -340,8 +340,8 @@ def main():
     ap.add_argument('src')
     ap.add_argument('out')
     ap.add_argument('lang', choices=sorted(TEXT))
-    ap.add_argument('--rev', default='D')
-    ap.add_argument('--date', default='2026-10-17')
+    ap.add_argument('--rev', default='E')
+    ap.add_argument('--date', default='2026-12-26')
     args = ap.parse_args()
     Plan(args.lang, args.rev, args.date).build(args.src, args.out)
 

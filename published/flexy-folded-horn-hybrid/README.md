@@ -2,15 +2,16 @@
 
 ![The Flexy, closed](preview-closed.png)
 
-A folded horn subwoofer for one 18″ driver, 591 × 763 × 964 mm. Our cabinets are the single version of MrFlexySMP's
-design.
+A folded horn subwoofer with ports for one 18″ driver, 591 × 763 × 964 mm. The design is MrFlexySMP's. He also drew
+[two versions without ports](../../docs/sources.md#the-flexy-and-its-two-versions-without-ports), a smaller single
+and a double 18″.
 
 | | |
 |---|---|
-| Build plan | [English](build-plan-rev-d-en.pdf) · [German](bauplan-rev-d-de.pdf), 26 sheets A3 |
+| Build plan | [English](build-plan-rev-e-en.pdf) · [German](bauplan-rev-e-de.pdf), 26 sheets A3 |
 | Cut list | [Drawn on two sheets](#cut-plan) of 2500 × 1250 mm · [CSV](flexy-cutlist.csv) |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb) · [GLB](flexy-folded-horn-hybrid.glb) · [CAD](#cad) |
-| Credits | Design by [MrFlexySMP](https://www.youtube.com/watch?v=tzwWSL8TyKI), CAD and build plan by [Oliver Ripper](https://github.com/Oletarier/bassw-rfel-folded-horn) |
+| Credits | Design by [MrFlexySMP](https://www.youtube.com/watch?v=64m3NYRPHXs), CAD and build plan by [Oliver Ripper](https://github.com/Oletarier/bassw-rfel-folded-horn) |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
 
 ## Cut plan
@@ -27,13 +28,15 @@ the top panel.
 
 - [`flexy-folded-horn-hybrid.glb`](flexy-folded-horn-hybrid.glb) is the SdWa5 build of the cabinet, including its
   castors and fittings. Its metadata names MrFlexySMP's video as `clone_of.url`.
-- [`build-plan-rev-d-en.pdf`](build-plan-rev-d-en.pdf) and [`bauplan-rev-d-de.pdf`](bauplan-rev-d-de.pdf) are the
-  26-sheet A3 build plan, revision D of 17.10.2026.
+- [`build-plan-rev-e-en.pdf`](build-plan-rev-e-en.pdf) and [`bauplan-rev-e-de.pdf`](bauplan-rev-e-de.pdf) are the
+  26-sheet A3 build plan, revision E of 26.12.2026.
   - Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the
     optional parts.
   - Revision C states the material, 18 mm multiplex, on the cover and on every sheet. It also appends sheet 26 with
     the parts list, the cut list and the recommended stock sizes.
   - Revision D credits MrFlexySMP's video on the cover and in the PDF metadata.
+  - Revision E links the video that shows this cabinet. Revision D linked his double 18″ without ports. The drawings
+    and the parts are the same.
 - [`flexy-cutlist.csv`](flexy-cutlist.csv) is the cut list for import into
   [cutlistoptimizer.com](https://www.cutlistoptimizer.com/), in the columns `Length,Width,Qty,Material,Label,Enabled`.
   Blanks are rounded up to whole millimetres, and the optional parts are imported disabled. The lid is cut out of the
@@ -80,7 +83,7 @@ The Flexy gets these filters in our system. The curves show the processing alone
 
 ## Licence
 
-The Flexy design is MrFlexySMP's, from the video [Folded Horn Hybrid](https://www.youtube.com/watch?v=tzwWSL8TyKI).
+The Flexy design is MrFlexySMP's, from the video [\[Plan\] 145dB Subwoofer Folded Horn](https://www.youtube.com/watch?v=64m3NYRPHXs).
 The CAD model and the build plan are by Oliver Ripper, and SdWa5 bought them together with the full rights. The horn
 extension and the derived meshes in `cad/` are SdWa5's own work. All of it is published here under CC BY-SA 4.0 like
 the rest of this repository's data.

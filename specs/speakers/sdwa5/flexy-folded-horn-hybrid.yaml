@@ -10,9 +10,11 @@ build: self-built
 
 clone_of:
   manufacturer: MrFlexySMP
-  model: "Folded Horn Hybrid" # Single version of the design in MrFlexySMP's video (url), which is similar to https://www.sbaudience.com/index.php/application/dual-18inch-horn-subwoofer/
+  # The drawing in his video (url) carries the dimensions of our plan. His versions without ports are in
+  # docs/sources.md#the-flexy-and-its-two-versions-without-ports
+  model: "Folded Horn Hybrid"
   reference: cad
-  url: https://www.youtube.com/watch?v=tzwWSL8TyKI
+  url: https://www.youtube.com/watch?v=64m3NYRPHXs
 
 provenance: plans
 deviations: |

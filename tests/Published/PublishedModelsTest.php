@@ -20,6 +20,9 @@ final class PublishedModelsTest extends TestCase
     /** Devices whose CAD belongs to someone else, so their folder holds the page and its pictures only */
     private const WITHOUT_A_MODEL = ['skram'];
 
+    /** The newest revision of the build plan, in both languages */
+    private const FLEXY_PLANS = ['build-plan-rev-e-en.pdf', 'bauplan-rev-e-de.pdf'];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -113,15 +116,26 @@ final class PublishedModelsTest extends TestCase
 
     public function testTheFlexyPlansTheQrCodesPointAtExist(): void
     {
-        foreach (['build-plan-rev-d-en.pdf', 'bauplan-rev-d-de.pdf'] as $file) {
+        foreach (self::FLEXY_PLANS as $file) {
             self::assertStringStartsWith('%PDF-', (string) file_get_contents(self::root()."/flexy-folded-horn-hybrid/$file", length: 5));
         }
     }
 
-    public function testTheFlexyPlansCreditMrFlexySmpsVideo(): void
+    /**
+     * The spec names the video that shows our cabinet. The plans, the model and the pages say the same one.
+     */
+    public function testEveryFlexyFileCreditsTheVideoOfItsSpec(): void
     {
-        foreach (['build-plan-rev-d-en.pdf', 'bauplan-rev-d-de.pdf'] as $file) {
-            self::assertStringContainsString('tzwWSL8TyKI', (string) file_get_contents(self::root()."/flexy-folded-horn-hybrid/$file"), $file);
+        $spec = Yaml::parseFile(\dirname(self::root()).'/specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml');
+        // The PDFs escape the address, so the video's ID is what every file has in common.
+        parse_str((string) parse_url($spec['clone_of']['url'], \PHP_URL_QUERY), $query);
+        $files = ['README.md', 'flexy-folded-horn-hybrid/README.md', 'flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb'];
+        foreach (self::FLEXY_PLANS as $plan) {
+            $files[] = "flexy-folded-horn-hybrid/$plan";
+        }
+
+        foreach ($files as $file) {
+            self::assertStringContainsString($query['v'], (string) file_get_contents(self::root()."/$file"), $file);
         }
     }
 
