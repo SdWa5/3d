@@ -4,7 +4,8 @@ The public package of a device, committed so that a link to it keeps working. A 
 preview, the CAD the model is built from and, where one exists, its build plan and cut list. Everything else the
 builder writes goes to `build/` and is regenerated on demand. A device belongs here when something outside this
 repository points at it, for example a QR code on a build plan, when its design is SdWa5's own, or when its source CAD
-may be published, because it is SdWa5's own drawing or its rights are recorded.
+may be published, because it is SdWa5's own drawing or its rights are recorded. The SKRAM has its page and its picture
+here only, because its CAD is Josh Ricci's.
 
 Each folder's `README.md` is also the device's page on
 [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/). A new folder gets its page with a line in
@@ -16,7 +17,8 @@ licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is comm
 
 | Model | Spec | W × H × D (m) | Files |
 |-------|------|---------------|-------|
-| [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, preview, build plan EN and DE, cut list CSV, CAD |
+| [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, preview, build plan EN and DE, cut plan, cut list CSV, CAD |
+| [SKRAM](skram/) | [`skram.yaml`](../specs/speakers/sdwa5/skram.yaml) | 0.610 × 0.914 × 0.813 | preview |
 | [SdWa5 2×12″ Top](self-built-top-2x12/) | [`self-built-top-2x12.yaml`](../specs/speakers/sdwa5/self-built-top-2x12.yaml) | 0.500 × 0.960 × 0.520, not measured | `.glb`, preview |
 | [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb`, preview, CAD |
 | [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, preview, CAD |
@@ -74,7 +76,8 @@ ddev mesh-convert published/<id>/cad/<id>.FCStd published/<id>/cad/<id>.stl
 ```
 
 The Flexy's build plan is written by `tools/flexy-plan/` over the original plan `tools/flexy-plan/original.pdf`. The
-parts data lives in `tools/flexy-plan/parts.json` alone, and the CSV and sheet 26 are both generated from it. The script
+parts data lives in `tools/flexy-plan/parts.json` alone, and the CSV, the drawn cut plan and sheet 26 are generated
+from it. The script
 needs the Liberation Sans fonts and is byte-reproducible for a given `--date`.
 
 ```bash
@@ -84,6 +87,7 @@ cd tools/flexy-plan
 .venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/build-plan-rev-d-en.pdf en
 .venv/bin/python build.py original.pdf ../../published/flexy-folded-horn-hybrid/bauplan-rev-d-de.pdf de
 python3 parts.py > ../../published/flexy-folded-horn-hybrid/flexy-cutlist.csv
+.venv/bin/python cut_plan.py ../../published/flexy-folded-horn-hybrid
 ```
 
 ## Licence

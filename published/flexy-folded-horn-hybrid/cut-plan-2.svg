@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="880" viewBox="0 0 1250 2500" font-family="Arial, Liberation Sans, sans-serif" font-size="36" text-anchor="middle">
+<rect width="1250" height="2500" fill="#fff" stroke="#000" stroke-width="8"/>
+<rect class="part-5" x="10" y="10" width="555" height="964" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(287.5 492)"><text y="-8.64">5 Bottom panel</text><text y="34.56">964 × 555</text></g>
+<rect class="part-6" x="569" y="10" width="555" height="964" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(846.5 492)"><text y="-8.64">6 Top panel</text><text y="34.56">964 × 555</text></g>
+<rect class="part-12" x="1128" y="10" width="78" height="555" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(1167 287.5) rotate(-90)"><text y="12.96">12 · 555 × 78</text></g>
+<rect class="part-20" x="10" y="978" width="555" height="727" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(287.5 1341.5)"><text y="-8.64">20 Panel</text><text y="34.56">727 × 555</text></g>
+<rect class="part-18" x="569" y="978" width="555" height="656" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(846.5 1306)"><text y="-8.64">18 Baffle</text><text y="34.56">656 × 555</text></g>
+<rect class="part-16" x="569" y="1638" width="555" height="60" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(846.5 1668)"><text y="12.96">16 · 555 × 60</text></g>
+<rect class="part-7" x="10" y="1709" width="555" height="556" fill="#fff" stroke="#000" stroke-width="3"/><g transform="translate(287.5 1987)"><text y="-8.64">7 Frame</text><text y="34.56">556 × 555</text></g>
+<rect class="part-10" x="10" y="2269" width="555" height="128" fill="#fff" stroke="#000" stroke-width="3"/><g transform="translate(287.5 2333)"><text y="-8.64">10 Brace</text><text y="34.56">555 × 128</text></g>
+<rect class="part-13" x="569" y="1709" width="297" height="555" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(717.5 1986.5)"><text y="-8.64">13 Panel</text><text y="34.56">555 × 297</text></g>
+<rect class="part-4" x="870" y="1709" width="294" height="555" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(1017 1986.5)"><text y="-8.64">4 Panel</text><text y="34.56">555 × 294</text></g>
+</svg>

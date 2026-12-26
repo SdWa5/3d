@@ -2,15 +2,31 @@
 
 ![The Flexy, closed](preview-closed.png)
 
-A folded horn subwoofer for one 18″ driver, 591 × 763 × 964 mm. The design is MrFlexySMP's, presented in the video
-[Folded Horn Hybrid on YouTube](https://www.youtube.com/watch?v=tzwWSL8TyKI). Our cabinets are the single version
-of it.
+A folded horn subwoofer for one 18″ driver, 591 × 763 × 964 mm. Our cabinets are the single version of MrFlexySMP's
+design.
+
+| | |
+|---|---|
+| Build plan | [English](build-plan-rev-d-en.pdf) · [German](bauplan-rev-d-de.pdf), 26 sheets A3 |
+| Cut list | [Drawn on two sheets](#cut-plan) of 2500 × 1250 mm · [CSV](flexy-cutlist.csv) |
+| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb) · [GLB](flexy-folded-horn-hybrid.glb) · [CAD](#cad) |
+| Credits | Design by [MrFlexySMP](https://www.youtube.com/watch?v=tzwWSL8TyKI), CAD and build plan by [Oliver Ripper](https://github.com/Oletarier/bassw-rfel-folded-horn) |
+| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+
+## Cut plan
+
+Two sheets of 18 mm multiplex hold every part, and larger sheets take the same plan. All cuts run from edge to edge, with
+4 mm for the blade and 10 mm of trim around each sheet. Each number is the part's page in the build plan, and number 22,
+the only one without its size, is 140 × 60 mm. Parts without a fill are optional, and the lid comes from the cut-out of
+the top panel.
+
+![Cut plan of the Flexy, sheet 1 of 2](cut-plan-1.svg)
+![Cut plan of the Flexy, sheet 2 of 2](cut-plan-2.svg)
 
 ## Files
 
 - [`flexy-folded-horn-hybrid.glb`](flexy-folded-horn-hybrid.glb) is the SdWa5 build of the cabinet, including its
-  castors and fittings. Its metadata names MrFlexySMP's video as `clone_of.url`. See it in the
-  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb).
+  castors and fittings. Its metadata names MrFlexySMP's video as `clone_of.url`.
 - [`build-plan-rev-d-en.pdf`](build-plan-rev-d-en.pdf) and [`bauplan-rev-d-de.pdf`](bauplan-rev-d-de.pdf) are the
   26-sheet A3 build plan, revision D of 17.10.2026.
   - Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the

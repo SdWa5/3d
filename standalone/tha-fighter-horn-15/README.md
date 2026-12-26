@@ -4,9 +4,12 @@
 
 A folded front-loaded horn subwoofer for one 15″ driver, 450 × 873 × 630 mm, modelled by hand from its plan.
 
-Source: the plan *15 THA Fighter Horn*, side section and front view,
-<https://lh6.googleusercontent.com/-wRB8_m2lDl0/T2tDNvZ44JI/AAAAAAAABK0/dGQQE8Lo8m8/s1024/15%2520fighter.jpg>,
-and the [build thread](https://www.freespeakerplans.com/kunena/15-sub-bass/17435-my-fighter-horn-built?start=10).
+| | |
+|---|---|
+| Build plan | [Side section and front view](https://lh6.googleusercontent.com/-wRB8_m2lDl0/T2tDNvZ44JI/AAAAAAAABK0/dGQQE8Lo8m8/s1024/15%2520fighter.jpg), every panel with its position |
+| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/standalone/tha-fighter-horn-15/tha-fighter-horn-15.glb) · [GLB](tha-fighter-horn-15.glb) · [Blender](tha-fighter-horn-15.blend) |
+| Credits | Plan from [Thawach's build thread](https://www.freespeakerplans.com/kunena/15-sub-bass/17435-my-fighter-horn-built?start=10), model by SdWa5 |
+
 Every panel is 15 mm and every panel position is dimensioned on the plan. Estimated are the port tunnel's side walls,
 the top opening's exact span and the driver, a generic rear-mounted 15″ whose frame is reduced to 363 mm so that it
 clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
@@ -15,8 +18,7 @@ clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
 
 - [`tha-fighter-horn-15.blend`](tha-fighter-horn-15.blend) is the model for Blender. Its text block `README` lists every
   dimension and whether it is printed on the plan, scaled off it or estimated.
-- [`tha-fighter-horn-15.glb`](tha-fighter-horn-15.glb) is the same model for every other program. See it in the
-  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/standalone/tha-fighter-horn-15/tha-fighter-horn-15.glb).
+- [`tha-fighter-horn-15.glb`](tha-fighter-horn-15.glb) is the same model for every other program.
 
 ## Measurements
 
