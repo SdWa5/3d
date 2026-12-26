@@ -17,13 +17,28 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class PublishedModelsTest extends TestCase
 {
+    /** Devices whose CAD belongs to someone else, so their folder holds the page and its pictures only */
+    private const WITHOUT_A_MODEL = ['skram'];
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function devices(): iterable
+    {
+        foreach (glob(self::root().'/*', \GLOB_ONLYDIR) ?: [] as $dir) {
+            yield basename($dir) => [basename($dir)];
+        }
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
     public static function models(): iterable
     {
-        foreach (glob(self::root().'/*', \GLOB_ONLYDIR) ?: [] as $dir) {
-            yield basename($dir) => [basename($dir)];
+        foreach (self::devices() as $id => $arguments) {
+            if (!\in_array($id, self::WITHOUT_A_MODEL, true)) {
+                yield $id => $arguments;
+            }
         }
     }
 
@@ -40,7 +55,15 @@ final class PublishedModelsTest extends TestCase
         }
     }
 
-    #[DataProvider('models')]
+    public function testADeviceWithoutAModelShipsItsPageAndPicturesOnly(): void
+    {
+        foreach (self::WITHOUT_A_MODEL as $id) {
+            $files = array_map(basename(...), glob(self::root()."/$id/*") ?: []);
+            self::assertSame(['README.md', 'preview-closed-light.png', 'preview-closed.png'], $files, $id);
+        }
+    }
+
+    #[DataProvider('devices')]
     public function testEveryPreviewStandsOnADarkAndOnALightGround(string $id): void
     {
         foreach (glob(self::root()."/$id/preview-*.png") ?: [] as $file) {
@@ -52,13 +75,13 @@ final class PublishedModelsTest extends TestCase
         }
     }
 
-    #[DataProvider('models')]
+    #[DataProvider('devices')]
     public function testEachModelHasASpec(string $id): void
     {
         self::assertNotEmpty(glob(\dirname(self::root())."/specs/*/*/$id.yaml"), "$id has no spec");
     }
 
-    #[DataProvider('models')]
+    #[DataProvider('devices')]
     public function testTheReadmeListsTheModel(string $id): void
     {
         self::assertStringContainsString("($id/", (string) file_get_contents(self::root().'/README.md'));

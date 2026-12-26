@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="880" viewBox="0 0 1250 2500" font-family="Arial, Liberation Sans, sans-serif" font-size="36" text-anchor="middle">
+<rect width="1250" height="2500" fill="#fff" stroke="#000" stroke-width="8"/>
+<rect class="part-21" x="10" y="10" width="763" height="964" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(391.5 492)"><text y="-8.64">21 Side wall</text><text y="34.56">964 × 763</text></g>
+<rect class="part-11" x="777" y="10" width="463" height="560" fill="#fff" stroke="#000" stroke-width="3"/><g transform="translate(1008.5 290)"><text y="-8.64">11 Brace plate</text><text y="34.56">560 × 463</text></g>
+<rect class="part-15" x="777" y="574" width="127" height="323" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(840.5 735.5) rotate(-90)"><text y="12.96">15 · 323 × 127</text></g>
+<rect class="part-15" x="908" y="574" width="127" height="323" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(971.5 735.5) rotate(-90)"><text y="12.96">15 · 323 × 127</text></g>
+<rect class="part-8" x="777" y="901" width="287" height="55" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(920.5 928.5)"><text y="12.96">8 · 287 × 55</text></g>
+<rect class="part-22" x="1068" y="901" width="140" height="60" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(1138 931)"><text y="12.96">22</text></g>
+<rect class="part-8" x="1039" y="574" width="55" height="287" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(1066.5 717.5) rotate(-90)"><text y="12.96">8 · 287 × 55</text></g>
+<rect class="part-21" x="10" y="978" width="763" height="964" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(391.5 1460)"><text y="-8.64">21 Side wall</text><text y="34.56">964 × 763</text></g>
+<rect class="part-25" x="777" y="978" width="356" height="555" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(955 1255.5)"><text y="-8.64">25 Panel</text><text y="34.56">555 × 356</text></g>
+<rect class="part-9" x="1137" y="978" width="100" height="555" fill="#fff" stroke="#000" stroke-width="3"/><g transform="translate(1187 1255.5) rotate(-90)"><text y="12.96">9 · 555 × 100</text></g>
+<rect class="part-19" x="10" y="1946" width="555" height="487" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(287.5 2189.5)"><text y="-8.64">19 Panel</text><text y="34.56">555 × 487</text></g>
+<rect class="part-24" x="10" y="2437" width="555" height="44" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(287.5 2459)"><text y="12.96">24 · 555 × 44</text></g>
+<rect class="part-17" x="569" y="1946" width="555" height="345" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(846.5 2118.5)"><text y="-8.64">17 Panel</text><text y="34.56">555 × 345</text></g>
+<rect class="part-23" x="569" y="2295" width="555" height="175" fill="#ddd" stroke="#000" stroke-width="3"/><g transform="translate(846.5 2382.5)"><text y="-8.64">23 Panel</text><text y="34.56">555 × 175</text></g>
+</svg>

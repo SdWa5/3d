@@ -5,9 +5,15 @@
 A three-way horn top with five drivers that SdWa5 designed and built. It is modelled on the Tecnare M2122 and no copy
 of it: the front, the crossover, the HF drivers and the sockets are our own.
 
-**There is no build plan yet.** Nobody has taken the finished cabinet's dimensions. The model takes its outer size of
-500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm, and what lies behind the mouths is
-an estimate.
+| | |
+|---|---|
+| Build plan | None yet, because nobody has taken the finished cabinet's dimensions |
+| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/self-built-top-2x12/self-built-top-2x12.glb) · [GLB](self-built-top-2x12.glb) |
+| Credits | Our own design |
+| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+
+The model takes its outer size of 500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm,
+and what lies behind the mouths is an estimate.
 
 ## Drivers
 
@@ -53,8 +59,7 @@ without the cabinet.
 
 ## Files
 
-- [`self-built-top-2x12.glb`](self-built-top-2x12.glb) is the 3D model, generated from the numbers above. See it in the
-  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/self-built-top-2x12/self-built-top-2x12.glb).
+- [`self-built-top-2x12.glb`](self-built-top-2x12.glb) is the 3D model, generated from the numbers above.
 - [`self-built-top-2x12.yaml`](../../specs/speakers/sdwa5/self-built-top-2x12.yaml) is its spec, with every dimension
   and where it comes from.
 

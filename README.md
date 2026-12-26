@@ -222,13 +222,13 @@ src/Scene/      the solver and the scene compiler — five layered classes, see 
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
-tools/          check-glb.py, freecad-export.py, flexy-plan/ (the Flexy build plan and cut list), and the scripts writing the scenes/_solo/ mock-ups
+tools/          check-glb.py, freecad-export.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), and the scripts writing the scenes/_solo/ mock-ups
 scenes/         setups as YAML — one file per event layout
 scenes/generated/  the sweep's output, one folder per inventory — committed so it can be read on the web
 events/         one file per event: the room, how each system is set up and what each system brings
 meshes/         override meshes — third-party CAD, gitignored except its README
 standalone/     hand-modelled single loudspeakers — .blend, .glb and previews, committed
-published/      the public package per device — .glb, preview, plan PDFs, cut list and source CAD, committed
+published/      the public package per device — .glb, preview, plan PDFs, cut list, cut plan and source CAD, committed
 build/          generated models, asset library, renders — gitignored
 .handoff/, reference-files/, root-level images, scenes/generated/scratch-*/  local working material — gitignored
 docs/
@@ -318,7 +318,7 @@ Org-level documentation lives in the association's [`docs`](https://github.com/S
 
 ```bash
 python3 -B -m unittest discover -s .github/tests -v  # CI installer, print export and model check
-python3 -B -m unittest discover -s tools/flexy-plan -v  # Flexy parts data and cut list
+python3 -B -m unittest discover -s tools/flexy-plan -v  # Flexy parts data, cut list and cut plan
 ddev exec composer test                          # PHPUnit
 ddev exec composer static                        # PHPStan level 5 + Symfony coding standards
 ddev exec composer cs-fix                        # apply the coding standards

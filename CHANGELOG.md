@@ -73,6 +73,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.166.0] - 2026-12-26
+
+### Added
+
+- `published/`, `standalone/`: a table at the top of every speaker's page with its build plan, its model and the people
+  behind it, held by `tests/Published/SpeakerPagesTest.php`. The speakers of SdWa5's hardware list link it
+- `published/flexy-folded-horn-hybrid/`: the cut plan drawn on two sheets of 2500 × 1250 mm, `cut-plan-1.svg` and
+  `cut-plan-2.svg`
+- `tools/flexy-plan/cut_plan.py`: packs the parts of `parts.json` and draws them. A test reads the drawings back
+- `published/skram/`: a page for the SKRAM with pictures, tuning, measurements and a link to Josh Ricci's plans. A test
+  keeps every model file out of it
+
+### Changed
+
+- TODO: SPEC-19 names the SKRAM's page
+
 ## [0.165.0] - 2026-12-26
 
 ### Added

@@ -6,11 +6,17 @@ A 15″ two-way top built from Eighteen Sound's published 15″ 2 Ways Kit. SdWa
 465.6 × 836 × 426.8 mm is the authority for the spec, because the drawings' 420, 800 and 335 mm are measured inside the
 overhanging top and bottom panels.
 
+| | |
+|---|---|
+| Build plan | [Eighteen Sound's kit](https://eighteensound.it/media/W1siZiIsIjIwMjUvMDEvMDgvMTBfNTdfNTBfNjE2XzE4c291bmRfMTVfMndheXMucGRmIl1d), 18 pages |
+| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/eighteensound-2way-15/eighteensound-2way-15.glb) · [GLB](eighteensound-2way-15.glb) · [CAD](#cad) |
+| Credits | Design by [Eighteen Sound](https://www.eighteensound.it/), CAD by SdWa5 |
+| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+
 ## Files
 
 - [`eighteensound-2way-15.glb`](eighteensound-2way-15.glb) is the SdWa5 build of the cabinet, with the XT1464 horn, the
-  woofer in its frame and the two bent port tubes. See it in the
-  [3D view](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/eighteensound-2way-15/eighteensound-2way-15.glb).
+  woofer in its frame and the two bent port tubes.
 
 ## CAD
 
