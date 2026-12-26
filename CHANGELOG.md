@@ -77,6 +77,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.166.1] - 2026-12-26
+
+### Added
+
+- `docs/sources.md`: the Flexy beside MrFlexySMP's two versions of it without ports, with the ranges he claims. TODO
+  SPEC-22 names the three as a test of the simulation.
+
+### Changed
+
+- Flexy build plan revision E, `build-plan-rev-e-en.pdf` and `bauplan-rev-e-de.pdf`. The drawings and the parts are the
+  same.
+- `PublishedModelsTest`: the plans, the model and the pages of the Flexy name the video of its spec.
+
+### Fixed
+
+- The Flexy's spec, model, build plan and pages link MrFlexySMP's video of this cabinet. They linked his double 18″
+  without ports.
+- TODO SPEC-2 said that the Flexy has no port.
+
+### Removed
+
+- Flexy build plan revision D, superseded by revision E.
+
 ## [0.166.0] - 2026-12-26
 
 ### Added
