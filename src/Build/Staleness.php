@@ -179,18 +179,16 @@ final class Staleness
     }
 
     /**
-     * Every Python file a Blender stage runs, so editing the geometry or the lighting rebuilds what it
-     * affects. The whole of `blender/lib` counts for any script, because they all import from it.
+     * Every Python file a Blender stage runs and every image it lays on, so editing the geometry or the
+     * lighting rebuilds what it affects. The whole of `blender/lib` counts for any script, because they all
+     * import from it.
      *
      * @return list<string>
      */
     public static function blenderInputs(string $projectDir, string $script): array
     {
-        $inputs = [$projectDir.'/'.$script];
-        foreach (glob($projectDir.'/blender/lib/*.py') ?: [] as $lib) {
-            $inputs[] = $lib;
-        }
+        $lib = $projectDir.'/blender/lib';
 
-        return $inputs;
+        return [$projectDir.'/'.$script, ...(glob($lib.'/*.py') ?: []), ...(glob($lib.'/*.jpg') ?: [])];
     }
 }

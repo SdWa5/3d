@@ -63,6 +63,8 @@ appearance:
   front_color: null           # optional: the front face and every opening carved into it except a driver's
                               # bore, on a generated shell. PSL's black cabinets with white fronts
                               # use it, and the ESF without a layout takes it on the face alone
+  finish: null                # optional: `textured` is Strukturlack, black paint with a fine relief, drawn in
+                              # pictures and exported models alike. Unstated is unknown and drawn smooth
   grille:
     inset_m: 0.014            # how deep the grille sits behind the front; omit for no grille
     color: "#0a0a0a"          # defaults to appearance.color

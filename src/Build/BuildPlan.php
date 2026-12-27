@@ -51,7 +51,7 @@ final class BuildPlan
             // box, because its side walls reach past the baffle; 12 lets an entry of `handles` be such a pair of rings;
             // 13 added the `tube` and the `flange` of a horn or a cone; 14 added `outputs.grille_glb`, the model with
             // its grille on; 15 added `parts`, the boxes and tubes a lamp's spec lists.
-            'plan_version' => 15,
+            'plan_version' => 16,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,
@@ -89,6 +89,7 @@ final class BuildPlan
             'appearance' => [
                 'color' => $spec->color,
                 'front_color' => $spec->frontColor,
+                'finish' => $spec->finish?->value,
                 'grille' => [
                     'inset_m' => $spec->grilleInset,
                     'color' => $spec->grilleColor ?? $spec->color,

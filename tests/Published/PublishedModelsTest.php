@@ -107,10 +107,24 @@ final class PublishedModelsTest extends TestCase
         self::assertSame(\dirname($file), self::metadata(self::gltf($file))['id']);
     }
 
+    /** Any other image may be somebody's photograph, so the bytes decide and not the name. */
     #[DataProvider('glbFiles')]
-    public function testTheGlbCarriesNoImage(string $file): void
+    public function testTheGlbCarriesNoImageButOurTileOfPaint(string $file): void
     {
-        self::assertEmpty(self::gltf($file)['images'] ?? [], "$file carries an image, which may be a third-party photograph");
+        $gltf = self::gltf($file);
+        $bytes = (string) file_get_contents(self::root()."/$file");
+        // Behind the file's header and the JSON chunk with its own comes the header of the binary chunk.
+        $binary = 20 + unpack('V', $bytes, 12)[1] + 8;
+        $paint = file_get_contents(\dirname(self::root()).'/blender/lib/textured-paint.jpg');
+
+        $others = [];
+        foreach ($gltf['images'] ?? [] as $image) {
+            $view = $gltf['bufferViews'][$image['bufferView'] ?? -1] ?? ['byteLength' => 0];
+            if ($paint !== substr($bytes, $binary + ($view['byteOffset'] ?? 0), $view['byteLength'])) {
+                $others[] = $image['name'] ?? 'unnamed';
+            }
+        }
+        self::assertSame([], $others, "$file carries an image that may be a third-party photograph");
     }
 
     /**

@@ -26,7 +26,9 @@ geometry:
   chamfer_m: 0.010
 
 appearance:
+  # The same black textured finish as on our other cabinets (the owner, 2026-12-26).
   color: "#141414"
+  finish: textured
 
 physical:
   weight_kg: 68.0

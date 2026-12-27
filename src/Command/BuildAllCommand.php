@@ -10,7 +10,6 @@ use App\Render\LightingPreset;
 use App\Render\RenderPlan;
 use App\Scene\SceneLoader;
 use Symfony\Component\Console\Application;
-use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\StringInput;
@@ -708,17 +707,5 @@ final class BuildAllCommand extends BaseCommand
         }
 
         return $arguments;
-    }
-
-    private function delegate(string $name, array $arguments, OutputInterface $output): int
-    {
-        $application = $this->getApplication();
-        if (null === $application) {
-            $this->io->error('build:all has to run through the application, so it can find the other commands');
-
-            return self::FAILURE;
-        }
-
-        return $application->find($name)->run(new ArrayInput($arguments), $output);
     }
 }
