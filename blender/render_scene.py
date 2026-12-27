@@ -16,7 +16,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import export  # noqa: E402  (must follow the sys.path fix)
+from lib import export, figure  # noqa: E402  (must follow the sys.path fix)
 
 
 def _aim(obj, target):
@@ -192,6 +192,9 @@ def render(plan):
     bpy.ops.wm.open_mainfile(filepath=plan["scene_blend"])
 
     _put_grilles_on(plan.get("grilles") or [])
+    if plan.get("scale_figure"):
+        for part in figure.build(plan["scale_figure"]):
+            bpy.context.scene.collection.objects.link(part)
     _add_ground(plan["ground"])
     _add_camera(plan["camera"])
     _add_lights(plan["lighting"])

@@ -96,6 +96,7 @@ final class RenderPlan
     /**
      * Takes a fresh solve's placed devices or the render placements `scene:build` stored, see {@see RenderPlacement}.
      * `$grilles` puts every grille on or takes every one off, and null leaves each speaker as its scene has it.
+     * `$forScale` adds a person or a banana, see {@see ScaleFigure}.
      *
      * @param list<PlacedDevice|RenderPlacement> $placed
      * @param array{int, int} $resolution
@@ -113,6 +114,7 @@ final class RenderPlan
         bool $labels = false,
         CameraStand $stand = new CameraStand(),
         ?bool $grilles = null,
+        bool $forScale = false,
     ): array {
         $placed = RenderPlacement::listOf($placed);
         $grilled = array_values(array_filter(
@@ -121,15 +123,18 @@ final class RenderPlan
         ));
         ['min' => $min, 'max' => $max] = self::bounds($placed);
         $lines = self::aimLines($placed, $aimLines);
+        $figure = $forScale && [] !== $placed ? ScaleFigure::fitting($placed, $min, $max, $camera) : null;
 
         // Frame the rays too, otherwise the one thing they exist to show — where they converge and
-        // land — sits outside the picture.
-        foreach ($lines as $line) {
-            foreach (['start', 'end'] as $point) {
-                for ($axis = 0; $axis < 3; ++$axis) {
-                    $min[$axis] = min($min[$axis], $line[$point][$axis]);
-                    $max[$axis] = max($max[$axis], $line[$point][$axis]);
-                }
+        // land — sits outside the picture. The figure for scale stands outside the rig as well.
+        $points = [...array_column($lines, 'start'), ...array_column($lines, 'end')];
+        if (null !== $figure) {
+            array_push($points, $figure['min'], $figure['max']);
+        }
+        foreach ($points as $point) {
+            for ($axis = 0; $axis < 3; ++$axis) {
+                $min[$axis] = min($min[$axis], $point[$axis]);
+                $max[$axis] = max($max[$axis], $point[$axis]);
             }
         }
 
@@ -157,6 +162,7 @@ final class RenderPlan
             ],
             'aim_lines' => $lines,
             'grilles' => array_column($grilled, 'placementId'),
+            'scale_figure' => $figure,
             'labels' => $labels ? self::labels($placed, $min, $max, $radius) : [],
             'scene_bounds' => ['min' => $min, 'max' => $max, 'radius' => $radius],
         ];
