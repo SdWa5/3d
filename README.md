@@ -144,8 +144,9 @@ than shrinking ([docs/spec-format.md](docs/spec-format.md#mast)). A device that 
 apart from its erected one, so the load side and `scene:pack` see the Wind Up at 1.75 m and the scaffold as a
 bundle, and each is drawn folded ([docs/spec-format.md](docs/spec-format.md#transport)).
 
-Beyond that: [`specs/lighting/`](specs/lighting) holds GMSS's four Martin MAC 2000 Performance II — the only gear of
-theirs with a real datasheet — and [`specs/stands/`](specs/stands) the two Krause AH7 scaffold towers.
+Beyond that: [`specs/lighting/`](specs/lighting) holds our two GLP YPOC 250 moving heads, a member's two LED strobes
+and GMSS's four Martin MAC 2000 Performance II — the only gear of theirs with a real datasheet —
+and [`specs/stands/`](specs/stands) the two Krause AH7 scaffold towers.
 [`scenes/gmss-full-stack-truss.yaml`](scenes/gmss-full-stack-truss.yaml) hangs the fixtures under their 9 m truss and
 reports the bar total, **195.2 kg**, which is the number a truss's capacity is checked against.
 
@@ -171,10 +172,10 @@ as a fleet beside the library and keeps them out of the weight and volume totals
 never the load.
 
 **The fleet carries our two systems' gear in one trip and cannot also carry the generator.** Re-measured on
-2026-12-25, both figures:
-`bin/console load:plan --owner=sdwa5 --owner=sepp --exclude=generator-25kva` assigns all 37 units across the
-two vans and the trailer with **336.5 kg spare**, while the same plan **including** the 465 kg generator is
-**138.9 kg short** and leaves three devices behind. So the generator is the shortfall, not the gear. Both verdicts
+2026-12-27, both figures:
+`bin/console load:plan --owner=sdwa5 --owner=sepp --exclude=generator-25kva` assigns all 39 units across the
+two vans and the trailer with **300.5 kg spare**, while the same plan **including** the 465 kg generator is
+**174.9 kg short** and leaves four devices behind. So the generator is the shortfall, not the gear. Both verdicts
 come out as weight *and* space, and all three bins land close enough to their limits that the planner calls the
 margin `UNDECIDED` — 5.7 kg, 4 kg and 0.7 kg of headroom is inside the error of the estimates it is computed from,
 which is neither a pass nor a refusal.
@@ -242,7 +243,7 @@ them can be read on the web without a checkout and a solve — see [docs/scenes.
 
 ## Current state
 
-**Five systems, 40 devices, 102 units, 6832.3 kg, 36.3 m³.** `bin/console catalog` is the authority and
+**Five systems, 42 devices, 106 units, 6876.1 kg, 36.4 m³.** `bin/console catalog` is the authority and
 [docs/catalog.md](docs/catalog.md) is its written form. What we own ourselves is the first two rows:
 
 | Device                   | Owner | Qty | W × H × D (m)                               | kg each          | Model                    |

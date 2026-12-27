@@ -45,6 +45,8 @@ final class DeviceSpec
         public readonly ?MovingHead $movingHead,
         public readonly ?Scaffold $scaffold,
         public readonly ?Mast $mast,
+        /** @var list<BodyPart> what a device of `shape: parts` is put together from, empty for every other shape */
+        public readonly array $parts,
         public readonly Origin $origin,
         public readonly float $chamfer,
         public readonly string $color,
@@ -169,6 +171,10 @@ final class DeviceSpec
             mast: ($mastSection = $geometry->optionalSection('mast')) !== null
                 ? Mast::fromReader($mastSection)
                 : null,
+            parts: array_map(
+                static fn (ArrayReader $part): BodyPart => BodyPart::fromReader($part),
+                $geometry->sectionList('parts'),
+            ),
             origin: $geometry->optionalEnum('origin', Origin::class, Origin::BottomCenter),
             chamfer: $geometry->optionalFloat('chamfer_m', 0.0) ?? 0.0,
             color: $appearance?->optionalString('color', '#111111') ?? '#111111',
@@ -307,6 +313,7 @@ final class DeviceSpec
             movingHead: $this->movingHead,
             scaffold: $this->scaffold,
             mast: $this->mast,
+            parts: $this->parts,
             origin: $this->origin,
             chamfer: $this->chamfer,
             color: $this->color,

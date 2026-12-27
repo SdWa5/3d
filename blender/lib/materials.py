@@ -137,16 +137,20 @@ def build_set(appearance):
     }
 
 
-def feature(role, color, roughness, specular=SPECULAR):
-    """A material of a baffle feature's own colour — a cone's paper, a horn's driver, a cell's back wall, a fin.
+def feature(role, color, roughness, specular=SPECULAR, glow=0.0):
+    """A material of a feature's own colour — a cone's paper, a horn's driver, a cell's back wall, a lamp's field.
 
     A feature that states no colour takes the cabinet's, as every feature did before this existed, so the caller
     passes the shared set's material then and only asks here for a stated one. Named by role and colour, so the
     ten green braces of one cabinet share one material, and reused when a second feature asks for the same.
+
+    `glow` lets it shine by itself in that colour, 0 for a surface that only reflects.
     """
     name = "sdwa5-%s-%s" % (role, color.lstrip("#").lower())
+    if glow:
+        name += "-glow-%g" % glow
 
-    return _principled(name, hex_to_linear_rgba(color), roughness=roughness, specular=specular)
+    return _principled(name, hex_to_linear_rgba(color), roughness=roughness, specular=specular, emission_strength=glow)
 
 
 def front_image(path, cutout=False):

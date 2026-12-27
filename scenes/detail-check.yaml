@@ -95,14 +95,23 @@ placements:
     device: rack-power-12u
     at: [ 15.6, 0.0 ]
 
+  # Our moving head and a member's strobe, which is a `shape: parts`. At the end of the row, so that nothing moved.
+  - id: ypoc-250-basic-color
+    device: ypoc-250-basic-color
+    at: [ 16.4, 0.0 ]
+
+  - id: sonicstrobe
+    device: sonicstrobe
+    at: [ 17.1, 0.0 ]
+
 notes: |
   Not a real setup — `scene:build` will warn that it uses gear from more than one owner, which is
   expected here, and that it leans on un-measured cabinets, which is the five GMSS boxes.
 
   One of every device in the repository, which is the whole point of the file: if a device exists and is not on
   this sheet, the sheet is broken. Here are six speakers of ours and Sepp's, five of GMSS's, a truss segment, two
-  towers, a moving head, a scaffold and the two rack types. PSL's and Innschleife's gear, the generator and the
-  vehicles came later and are still missing, see SCN-3 in TODO.md.
+  towers, two moving heads, a strobe, a scaffold and the two rack types. PSL's and Innschleife's gear, the generator
+  and the vehicles came later and are still missing, see SCN-3 in TODO.md.
 
   GMSS went from four cabinets to five when the builder gave real figures: what had been modelled as one eight-strong
   "turbo sub" is two different boxes, six IQ subs and two nukes, and the mid bass turned out to be a single 1.200 m

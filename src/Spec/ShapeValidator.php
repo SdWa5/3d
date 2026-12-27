@@ -49,6 +49,7 @@ final class ShapeValidator
             ...$this->validateMovingHead($spec),
             ...$this->validateScaffold($spec),
             ...$this->validateMast($spec),
+            ...$this->validateParts($spec),
             ...$this->validateTransport($spec),
         ];
     }
@@ -68,6 +69,7 @@ final class ShapeValidator
             'moving_head' => [Shape::MovingHead, $spec->movingHead],
             'scaffold' => [Shape::Scaffold, $spec->scaffold],
             'mast' => [Shape::Mast, $spec->mast],
+            'parts' => [Shape::Parts, [] === $spec->parts ? null : $spec->parts],
         ];
 
         $messages = [];
@@ -246,6 +248,67 @@ final class ShapeValidator
                 $head->headDiameter,
                 $gap,
             );
+        }
+
+        return $messages;
+    }
+
+    /**
+     * The listed parts have to fill the stated box, so that what is drawn is as large as what a scene keeps clear.
+     *
+     * @return list<string>
+     */
+    private function validateParts(DeviceSpec $spec): array
+    {
+        if (Shape::Parts !== $spec->shape || [] === $spec->parts) {
+            return [];
+        }
+
+        $messages = [];
+        $seen = [];
+        foreach ($spec->parts as $part) {
+            $label = "geometry.parts.{$part->id}";
+            if (isset($seen[$part->id])) {
+                $messages[] = "{$label}: two parts have this id";
+            }
+            $seen[$part->id] = true;
+            if ($part->smallestSize() <= 0.0) {
+                $messages[] = "{$label}: every size must be greater than 0, got {$part->smallestSize()}";
+            }
+            if (null !== $part->color && 1 !== preg_match(ValidationRules::COLOR_PATTERN, $part->color)) {
+                $messages[] = "{$label}: color '{$part->color}' must be a #rrggbb hex colour";
+            }
+            if ($part->glow < 0.0 || $part->glow > BodyPart::MAX_GLOW) {
+                $brightest = BodyPart::MAX_GLOW;
+                $messages[] = "{$label}: glow ({$part->glow}) must lie between 0 and {$brightest}";
+            } elseif ($part->glow > 0.0 && null === $part->color) {
+                $messages[] = "{$label}: a part with a glow needs a color of its own";
+            }
+        }
+        if ([] !== $messages) {
+            return $messages;
+        }
+
+        $extents = array_map(static fn (BodyPart $part): array => $part->extent(), $spec->parts);
+        $box = $spec->dimensions;
+        foreach ([
+            ['width', $box->width, -$box->width / 2],
+            ['depth', $box->depth, -$box->depth / 2],
+            ['height', $box->height, 0.0],
+        ] as $axis => [$name, $size, $from]) {
+            $low = min(array_map(static fn (array $extent): float => $extent[0][$axis], $extents));
+            $high = max(array_map(static fn (array $extent): float => $extent[1][$axis], $extents));
+            if (max(abs($low - $from), abs($high - $from - $size)) > ValidationRules::FIT_TOLERANCE_M) {
+                $messages[] = sprintf(
+                    'geometry.parts reach from %s to %s m in %s, but geometry.dimensions_m.%3$s (%s) asks for %s to %s',
+                    round($low, 4),
+                    round($high, 4),
+                    $name,
+                    $size,
+                    $from,
+                    $from + $size,
+                );
+            }
         }
 
         return $messages;

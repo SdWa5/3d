@@ -41,7 +41,7 @@ deviations: |                 # optional: how the build differs from the origina
   Custom grille art, different corner hardware.
 
 geometry:
-  shape: box                  # box | trapezoid | wedge | truss | moving-head | scaffold | mast | load-bay
+  shape: box                  # box | trapezoid | wedge | truss | moving-head | scaffold | mast | load-bay | parts
   dimensions_m:               # outer dimensions, always the true bounding box
     width: 0.80
     height: 0.58
@@ -53,6 +53,7 @@ geometry:
   moving_head: null           # moving-head only: base, yoke and head
   scaffold: null              # scaffold only: posts, bracing and platform
   mast: null                  # mast only: tubes, legs, winch and adapter of a wind-up stand
+  parts: [ ]                  # parts only: the boxes and tubes it is put together from
   # load-bay takes its geometry from the `vehicle:` block below rather than from a section here
   origin: bottom-center       # bottom-center | rigging-point | geometric-center
   chamfer_m: 0.012            # edge bevel; below half the smallest edge
@@ -626,6 +627,7 @@ from a ratio would invent a measurement, which is exactly what `provenance` exis
 | `wedge` | `front_height_m` | lower at the front, e.g. a floor monitor |
 | `truss` | `truss` (a block) | chords and bracing instead of a shell — see below |
 | `moving-head` | `moving_head` (a block) | base, yoke arms and head — see below |
+| `parts` | `parts` (a list) | boxes and tubes as the spec lists them, for a lamp that is like none of the others — see below |
 | `scaffold` | `scaffold` (a block) | posts, bracing and a platform — see below |
 | `mast` | `mast` (a block) | a wind-up stand: telescoping tubes on a tripod, a winch and a truss adapter — see below |
 | `load-bay` | the [`vehicle`](#vehicle) block's `load_bay_m` | a transporter's **outline with its load bay caged inside it**. A solid van would be the largest object in any picture that included it and would hide the rig it carries. With no bay measured it draws the outline alone, which is the honest picture of a van nobody has been inside |
@@ -718,6 +720,35 @@ the only pose in which `dimensions_m` is true. Aim is a cue, not a dimension: a 
 These four numbers are typically the **estimated part of an otherwise sourced spec**: manufacturers publish the
 overall size and the weight but not how the height divides. `provenance.dimensions` is a single field and cannot
 say "box sourced, internals estimated", so the spec has to say it in prose.
+
+### parts
+
+For a device that is like none of the other shapes, such as a strobe in its bracket. The spec lists the boxes and tubes
+it is put together from, and no code has to know what it is.
+
+```yaml
+geometry:
+  shape: parts
+  dimensions_m: { width: 0.476, height: 0.241, depth: 0.088 }
+  parts:
+    - { id: housing, at_m: [ 0.0, -0.015, 0.133 ], size_m: [ 0.418, 0.054, 0.216 ] }
+    - { id: band, at_m: [ 0.0, -0.0435, 0.1305 ], size_m: [ 0.384, 0.001, 0.034 ], color: "#f4f6ff", glow: 6.0 }
+    - { id: axle, at_m: [ -0.226, 0.0, 0.1305 ], to_m: [ 0.226, 0.0, 0.1305 ], diameter_m: 0.012 }
+    # and so on, 14 parts in all
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | the part's name, which every message about it uses |
+| `at_m` | `[x, y, z]` from the middle of the floor, x to the right, y to the back and z up: the middle of a box, or one end of a tube |
+| `size_m` | a box's width, depth and height. It stands upright and unturned |
+| `to_m`, `diameter_m` | a tube's other end and its diameter |
+| `color` | `#rrggbb`. Unstated, the device's `appearance.color` |
+| `glow` | how brightly the part shines in its own colour, up to 50. At 6 a strobe's LEDs read as lit. Unstated, it only reflects |
+
+**Together the parts fill `dimensions_m`**, to a tenth of a millimetre on every axis, so that a scene keeps clear what a
+picture shows. They may reach into each other. A lamp with a head in a yoke takes `moving-head` instead, which asks for
+four numbers and no list. A scene hangs either of them with `roll_deg: 180`, bracket up.
 
 ### scaffold
 
@@ -936,6 +967,9 @@ the origin and licence in [sources.md](sources.md).
   below half the height; both or neither of `wall_inset_m` and `cheek_m`; a `wall_m` that leaves no opening; a
   `wall_inset_m` that is not between `bow_m` and the layout's `inset_m`; and a `cheek_m` that leaves no room for the
   step back to the baffle
+* in `parts`: an unknown key; neither or both of `size_m` and `to_m` with `diameter_m`; an id that two parts share; a
+  size, a diameter or a tube's length that is not above 0; a `color` that is not `#rrggbb`; a `glow` outside 0 to 50,
+  or one on a part without a `color`; and parts that together reach less far than `dimensions_m`, or further
 * in `stands_in_for`: anything but a speaker, an unknown device, a device that is a stand-in itself, or one that
   differs in owner, category, subtype or outer shape
 * in `mast`: a non-positive value; an origin other than `bottom-center`; fewer than two sections, sections that

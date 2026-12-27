@@ -1,0 +1,64 @@
+# GLP YPOC 250 Basic Color — our two moving heads, which wash a stage in colour through a Fresnel lens.
+#
+# PUBLISHED FIGURES, from GLP's manual "YPOC 250 Basic", version 1.15, pages 25 and 26:
+#
+#   width x depth x height   380 x 315 x 510 mm
+#   weight                   18 kg
+#   power                    500 W, for a 250 W discharge lamp (MSD 250)
+#
+# WHAT IS SOURCED AND WHAT IS NOT, as for the MAC 2000. The OUTER BOX and the WEIGHT are the manual's. How the box
+# divides into base, yoke and head is READ OFF ONE PRODUCT PHOTO of a shop, by fitting a camera to the six corners of
+# the base that it shows. With the stated 380 mm taken across the yoke's two arms, the base comes out 315 mm deep, as
+# the manual says, and 330 mm wide. So 380 is the width over the arms, and at that scale the photo gives
+#
+#   base 110 mm high, tilt axis 344 mm above the floor, arms 74 mm thick, head 227 mm across, lens 120 mm.
+#
+# The head's length follows from the axis: with the head straight up its top is at 510 mm, 166 mm above the axis, and
+# the head is taken to reach as far below it. A tape measure replaces all of it.
+#
+# DRAWN WIDER THAN IT IS: this shape gives the base the whole footprint, so it is 380 mm wide here and 330 on the photo.
+id: ypoc-250-basic-color
+name: "GLP YPOC 250 Basic Color"
+category: other
+subtype: moving-head
+quantity: 2
+owner: sdwa5
+build: original
+
+provenance:
+  # The outer box and the weight are the manual's; see the header for what inside it is not.
+  dimensions: datasheet
+  weight: datasheet
+
+geometry:
+  shape: moving-head
+  dimensions_m: { width: 0.380, height: 0.510, depth: 0.315 }
+  origin: bottom-center
+  chamfer_m: 0.0
+
+  moving_head:
+    # Off a photo, not out of the manual. See the header.
+    base_height_m: 0.110
+    yoke_arm_thickness_m: 0.074
+    head_diameter_m: 0.227
+    head_length_m: 0.332
+
+appearance:
+  # A black plastic housing.
+  color: "#1a1b1d"
+
+physical:
+  weight_kg: 18
+  # The base has a grip at its front. There is no field for one that stands out of the body.
+  handles: [ ]
+
+rigging:
+  # As for the MAC 2000: a scene hangs it with `fly: { height_m }` and `roll_deg: 180`, which needs nothing from here.
+  # A point would have to name the holes for the clamp in its base, and nobody has measured where they are.
+  flyable: false
+  points: [ ]
+
+notes: |
+  Two of these are ours. Size, weight and power are from GLP's manual, how the height divides is read off a photo.
+
+  Two hung from one truss are 36 kg without clamps, and 1000 W.

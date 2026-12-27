@@ -1,0 +1,76 @@
+# Varytec Colors SonicStrobe — a member's two LED strobes, if that is what they are.
+#
+# THE MODEL IS A GUESS of 2026-12-26, and nobody has read the type plate yet. If it names another one, every number
+# here goes with it.
+#
+# PUBLISHED FIGURES, Thomann article 472595, https://www.thomann.de/de/varytec_colors_sonicstrobe.htm:
+#
+#   width x height x depth   476 x 241 x 88 mm
+#   weight                   3.9 kg
+#   power                    130 W
+#   LEDs                     216 white ones for the flash, 144 RGB ones behind them, 48 segments at most
+#
+# THE STATED SIZE HOLDS KNOBS, BRACKET AND FEET. On the shop's front photo width to height reads 1.95 over all of
+# them and 1.88 over the housing alone, and 476 / 241 is 1.98.
+#
+# WHAT IS SOURCED AND WHAT IS NOT. The OUTER BOX and the WEIGHT are the shop's. The parts are READ OFF that front photo
+# with the stated width as scale: a housing of 418 x 216 mm, a window of 384 x 188 mm and in its middle the band of
+# white LEDs, 34 mm high. A front photo shows no depth, so how the 88 mm divide is estimated.
+id: sonicstrobe
+name: "Varytec Colors SonicStrobe"
+category: other
+subtype: strobe
+quantity: 2
+owner: member
+build: original
+
+provenance:
+  # The outer box and the weight are the shop's; see the header for what inside it is not.
+  dimensions: datasheet
+  weight: datasheet
+
+geometry:
+  shape: parts
+  dimensions_m: { width: 0.476, height: 0.241, depth: 0.088 }
+  origin: bottom-center
+
+  # x to the right, y to the back and z up from the middle of the floor. A box states its middle and its size, a tube
+  # its two ends and its diameter.
+  parts:
+    - { id: housing, at_m: [ 0.0, -0.015, 0.133 ], size_m: [ 0.418, 0.054, 0.216 ] }
+    - { id: back, at_m: [ 0.0, 0.028, 0.125 ], size_m: [ 0.418, 0.032, 0.075 ] }
+    # The window over the RGB LEDs, and the band of white ones across its middle. Only the band shines here, because
+    # it is what a strobe is used for.
+    - { id: window, at_m: [ 0.0, -0.0425, 0.1305 ], size_m: [ 0.384, 0.001, 0.188 ], color: "#8f96a3" }
+    - { id: band, at_m: [ 0.0, -0.0435, 0.1305 ], size_m: [ 0.384, 0.001, 0.034 ], color: "#f4f6ff", glow: 6.0 }
+    # The bracket it stands on and hangs from, with a knob on either side to set its tilt.
+    - { id: arm-left, at_m: [ -0.2112, 0.0, 0.080 ], size_m: [ 0.004, 0.030, 0.128 ] }
+    - { id: arm-right, at_m: [ 0.2112, 0.0, 0.080 ], size_m: [ 0.004, 0.030, 0.128 ] }
+    - { id: base, at_m: [ 0.0, 0.0, 0.018 ], size_m: [ 0.426, 0.070, 0.004 ] }
+    - { id: axle, at_m: [ -0.226, 0.0, 0.1305 ], to_m: [ 0.226, 0.0, 0.1305 ], diameter_m: 0.012 }
+    - { id: knob-left, at_m: [ -0.231, 0.0, 0.1305 ], size_m: [ 0.014, 0.016, 0.046 ] }
+    - { id: knob-right, at_m: [ 0.231, 0.0, 0.1305 ], size_m: [ 0.014, 0.016, 0.046 ] }
+    - { id: foot-front-left, at_m: [ -0.19, -0.025, 0.0 ], to_m: [ -0.19, -0.025, 0.016 ], diameter_m: 0.016 }
+    - { id: foot-front-right, at_m: [ 0.19, -0.025, 0.0 ], to_m: [ 0.19, -0.025, 0.016 ], diameter_m: 0.016 }
+    - { id: foot-back-left, at_m: [ -0.19, 0.025, 0.0 ], to_m: [ -0.19, 0.025, 0.016 ], diameter_m: 0.016 }
+    - { id: foot-back-right, at_m: [ 0.19, 0.025, 0.0 ], to_m: [ 0.19, 0.025, 0.016 ], diameter_m: 0.016 }
+
+appearance:
+  # Black painted metal.
+  color: "#1a1a1c"
+
+physical:
+  weight_kg: 3.9
+  handles: [ ]
+
+rigging:
+  # As for the MAC 2000: a scene hangs it with `fly: { height_m }` and `roll_deg: 180`, bracket up. Where the hole for
+  # the clamp is in the bracket has not been measured.
+  flyable: false
+  points: [ ]
+
+notes: |
+  Two of these, a member's. The model is a guess, and the type plate has not been read.
+
+  Size, weight and power are the shop's, the parts are read off its front photo. The light band in the middle is drawn
+  shining.

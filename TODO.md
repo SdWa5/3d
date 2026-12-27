@@ -161,7 +161,7 @@ singled out the pretty mode the same day.
 | The wall in one's own room on a phone (AR)             | Build Your Soundsystem | the `.glb` models                         | a viewer such as [`<model-viewer>`](https://modelviewer.dev) (Apache-2.0)             |
 | Posters and short videos of the wall                   | Build Your Soundsystem | videos through `scene:fly-through`        | posters                                                                               |
 | Works offline and installs on a phone                  | both                   | —                                         | a service worker and a manifest                                                       |
-| A library of several hundred known cabinets            | both                   | 40 devices of five systems, 27 speakers   | (internal)                                                                            |
+| A library of several hundred known cabinets            | both                   | 42 devices of five systems, 27 speakers   | (internal)                                                                            |
 | Calculators and a crossover simulator                  | STM-D                  | —                                         | in the TODO of `sdwa5-dsp`, section Editor                                            |
 | Courses with questions, and ear training               | STM-D                  | the sound handbook in `docs`              | in the TODO of `docs`, item 11                                                        |
 
@@ -375,7 +375,7 @@ scale, a tape measure, the trailer's own plate, and letting a pack turn things o
 
 | ID     | Item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Prio | Buys                                                                          | Needs                   | State           |
 |--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------|-------------------------|-----------------|
-| LOAD-5 | **The trailer is specced and is a third bin.** 750 kg gross and ca. 200 kg unladen, so 550 kg of payload, of which the generator takes 465. Re-measured on 2026-12-25, the plan is **138.9 kg short** of one journey with the generator aboard and leaves three devices behind. Without the generator it fits everything with 336.5 kg spare, so what the fleet cannot carry is the generator rather than the gear. What is left is the schema's side of towing, see the section                                                                                                                                                   | P2   | a towing check, which nothing performs                                        | the trailer's own plate | partial         |
+| LOAD-5 | **The trailer is specced and is a third bin.** 750 kg gross and ca. 200 kg unladen, so 550 kg of payload, of which the generator takes 465. Re-measured on 2026-12-27, the plan is **174.9 kg short** of one journey with the generator aboard and leaves four devices behind. Without the generator it fits everything with 300.5 kg spare, so what the fleet cannot carry is the generator rather than the gear. What is left is the schema's side of towing, see the section                                                                                                                                                    | P2   | a towing check, which nothing performs                                        | the trailer's own plate | partial         |
 | LOAD-2 | **Postponed by the owner on 2026-10-04**, because it takes real effort and several things it needs are not set yet. Specs for the **two transporters**. Sepp's Fiat Ducato is **weighed** at 2500 kg with a full tank and driver, so 1000 kg of payload, which is **365 kg less than its own Zulassungsschein implies**. **The Movano has not been weighed**, and its 1024 kg is the same class of paper figure. What is left is the Movano on a scale, a tape measure inside both bays, and one look at Sepp's roof for L3H2 against L3H3                                                                                                                                                                                                             | P4   | the difference between a load plan and a fine                                 | —                       | needs the owner |
 
 #### LOAD-2 — both vans documented, neither measured inside
@@ -406,8 +406,8 @@ else.
 #### LOAD-5 — the trailer, and why 750 kg is not enough
 
 Stated by the owner on 2026-08-17, before the purchase. **It is a generator trailer, not spare space**, because it
-brings 550 kg of capacity and 465 kg of new load with it. Closing the remaining 138.9 kg needs a trailer payload near
-690 kg, so roughly 900 to 1000 kg gross and braked. Both vans tow that, with O1 at 3000 kg braked on the Ducato and 2500
+brings 550 kg of capacity and 465 kg of new load with it. Closing the remaining 174.9 kg needs a trailer payload near
+725 kg, so roughly 950 to 1000 kg gross and braked. Both vans tow that, with O1 at 3000 kg braked on the Ducato and 2500
 on the Movano, but a combination above 3500 + 750 kg has licence implications worth checking before buying. 750 kg is
 exactly O2, the unbraked limit on both sets of papers, so today the trailer is legal by construction rather than by
 check.
@@ -502,7 +502,7 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 2. **Castors on the PSL subs.** `physical.castors` draws the Flexy's since 0.135.0. The ESX and the TP118 both have four
    100 mm castors, but on which face of the upright frame they sit depends on how PSL stands them, and the photo shows
    them lying on a side. One question to the owner settles it.
-3. **Fronts for the plain blocks** (proposal). From a fresh checkout, `models:build` makes 20 of the 40 devices as a
+3. **Fronts for the plain blocks** (proposal). From a fresh checkout, `models:build` makes 20 of the 42 devices as a
    bare block (2026-12-25). The SKRAM counts most, because it stands in 76 of the 90 scenes that are hand-written or in
    `next-event-light`, and its mesh stays out of the repository (SPEC-19). A simple front, taped from the two built
    ones and not read off the CAD, would stand in for it. It has to apply only while the mesh is missing, because an
@@ -515,17 +515,18 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
 
 #### SPEC-3 — lighting
 
-The four Martin MAC 2000 of GMSS are the only lights with a model today. Every new spec goes to `specs/lighting/` and
-can then be picked in the builder and hung under a truss.
+The four Martin MAC 2000 of GMSS, our two GLP YPOC 250 and a member's two LED strobes have a model. Every new spec goes
+to `specs/lighting/`, can then be picked in the builder and hung under a truss. A lamp that is like no other shape is
+listed as [`shape: parts`](docs/spec-format.md#parts).
 
-1. **2× GLP YPOC 250 Basic Color**, moving heads of 380 × 315 × 510 mm and 18 kg (GLP's manual V1.15).
-   `shape: moving-head` fits them.
-2. **2× RGB LED strobe.** The owner takes them for the Varytec Colors SonicStrobe (2026-12-26), 476 × 241 × 88 mm and
-   3.9 kg. A look at the type plate settles it. There is no shape for a strobe yet. Check whether a box with a drawn
-   front is enough.
+1. **The type plate of the strobes.** The owner takes them for the Varytec Colors SonicStrobe (2026-12-26). If it names
+   another model, `sonicstrobe` gets that one's size and weight.
+2. **A tape on a YPOC**: width over the arms, width and height of the base, height of the tilt axis, head. The model
+   takes them from a shop's photo.
 3. **1 mini moving head**, no brand stated. Check first whether it is ours. The mini laser beside it is not (the owner,
    2026-12-26).
-4. **3 scanners of a member.** The models are still to be named.
+4. **3 scanners of a member.** The models are still to be named. A scanner needs a leaning mirror, which `shape: parts`
+   cannot draw yet.
 5. **Anything else that lights our events**, listed by the owner.
 
 ## TOOL · tooling and CI
