@@ -8,8 +8,8 @@ seen       "from the side" or "from above"
 openings   the parts of the front that are open, as ranges of y
 panels     lines through the middle of every inner panel; the outer walls follow from the size of the box
 borders    lines where one part of the air ends and the next one starts, such as the inner end of a port
-air        a name, its kind (horn, chamber or port) and points in it, which are also where its label stands unless
-           `label` is false
+air        a name, its kind and points in it, which are also where its label stands. The kind is horn, port, chamber
+           for one behind the cone or front for a chamber in front of it
 closed     points in spaces that no sound reaches, such as the one behind a bent reflector
 driver     size in inches, the middle of its hole in the panel, and the direction in which its cone looks
 paths      the ways of the sound, each from the cone to the outside, and what it leaves the box by
@@ -36,9 +36,9 @@ SOUND = 343.0
 # One picture for dark pages and one for light ones, with the same meaning of every colour in both and in 3D.
 COLOURS = {
     "": {"ground": "#08080c", "ink": "#e8e8f0", "panel": "#c9a27a", "driver": "#b9b9c6",
-         "horn": "#1b4a7c", "chamber": "#6e3315", "port": "#05685a"},
+         "horn": "#1b4a7c", "chamber": "#6e3315", "front": "#7a4096", "port": "#05685a"},
     "-light": {"ground": "#f5f5f8", "ink": "#16161e", "panel": "#8f6a45", "driver": "#3a3a46",
-               "horn": "#a9cdf6", "chamber": "#fbc7ab", "port": "#93e0cf"},
+               "horn": "#a9cdf6", "chamber": "#fbc7ab", "front": "#d8b0f5", "port": "#93e0cf"},
 }
 
 
@@ -160,7 +160,7 @@ def facts(data, parts):
     inside = (behind - 2 * PANEL) / 1000
     result = {}
 
-    chambers = [part["shape"] for part in parts["air"] if part["kind"] == "chamber"]
+    chambers = [part["shape"] for part in parts["air"] if part["kind"] in ("chamber", "front")]
     ports = [part["shape"] for part in parts["air"] if part["kind"] == "port"]
     result["chamber_l"] = [round(shape.area / 1000 * inside) for shape in chambers]
     if ports:
@@ -181,9 +181,9 @@ def facts(data, parts):
 
 def horns(parts):
     """The air of the horn. Without a chamber the driver hangs in the horn, whose walls are the panels alone then."""
-    tapped = not any(part["kind"] == "chamber" for part in parts["air"])
+    inside = not any(part["kind"] == "chamber" for part in parts["air"])
 
-    return [part["wall" if tapped else "shape"] for part in parts["air"] if part["kind"] == "horn"]
+    return [part["wall" if inside else "shape"] for part in parts["air"] if part["kind"] == "horn"]
 
 
 def widths(path, horn):

@@ -3,7 +3,8 @@
 ![Nine speaker enclosures cut open, from the sealed box to the tapped horn](enclosure-types.webp)
 
 A cone moves air on both of its sides, and the enclosure decides what becomes of the sound from its back. The dashed
-lines show the ways of the sound. Horns are blue, chambers are orange and ports are green.
+lines show the ways of the sound. Horns are blue and ports are green. A chamber behind the cone is orange, and one in
+front of it is violet.
 
 | Type | Good at | In return |
 |---|---|---|

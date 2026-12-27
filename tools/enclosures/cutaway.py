@@ -26,7 +26,7 @@ from lib import materials  # noqa: E402
 DASH, GAP, TUBE = 46, 30, 6.5
 # Where the camera stands and its focal length in millimetres.
 VIEWS = {"from the side": ((-1.9, -0.8, 0.36), 54), "from above": ((-1.0, -0.22, 1.75), 46)}
-ZONES = {"horn": "#1f6fd0", "chamber": "#b04a18", "port": "#00a383"}
+ZONES = {"horn": "#1f6fd0", "chamber": "#b04a18", "front": "#9a45c0", "port": "#00a383"}
 
 
 class Cut:

@@ -50,7 +50,7 @@ def draw(data, colours):
                      'stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>')
     lines.append(f'<g fill="{colours["ink"]}" text-anchor="middle">')
     for part in parts["air"]:
-        if part["kind"] == "port" or not part.get("label", True):
+        if part["kind"] == "port":
             continue
         for point in part["at"]:
             x, y = place(*point).split()
