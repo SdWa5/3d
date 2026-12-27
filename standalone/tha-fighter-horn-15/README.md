@@ -2,7 +2,8 @@
 
 ![The Fighter, closed and cut away](preview-cutaway.png)
 
-A folded front-loaded horn subwoofer for one 15″ driver, 450 × 873 × 630 mm, modelled by hand from its plan.
+A [folded horn hybrid](../../docs/enclosures/README.md#folded-horn-hybrid) for one 15″ driver, 450 × 873 × 630 mm, modelled by hand
+from its plan.
 
 | | |
 |---|---|

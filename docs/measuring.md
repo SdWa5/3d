@@ -1,4 +1,7 @@
-# Measuring a cabinet
+# Measuring the size and weight of a cabinet
+
+This page is about dimensions and weight. How to measure what a cabinet sounds like is on
+[Measuring the sound of a cabinet](https://sdwa5.org/docs/build-plans/measuring-sound/).
 
 Most SdWa5 cabinets are DIY builds of commercial designs, so there are two ways to fill in a spec:
 copy the original's published numbers, or measure the box we actually own. The first is much faster

@@ -1,0 +1,13 @@
+{
+  "name": "Sealed box",
+  "seen": "from the side",
+  "depth": 560,
+  "height": 560,
+  "width": 560,
+  "openings": {},
+  "panels": [],
+  "borders": [],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[185, 105]]}],
+  "driver": {"inch": 18, "at": [560, 280], "faces": [1, 0]},
+  "paths": [{"by": "Cone", "way": [[550, 280], [700, 280]]}]
+}

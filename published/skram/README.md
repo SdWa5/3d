@@ -2,8 +2,8 @@
 
 ![The SKRAM](preview-closed.png)
 
-A folded horn hybrid for one 21″ driver, 610 × 914 × 813 mm, with four vents that set its tuning. Ours carry the
-Eighteen Sound 21NLW9601.
+A [folded horn hybrid](../../docs/enclosures/README.md#folded-horn-hybrid) for one 21″ driver, 610 × 914 × 813 mm, with four
+vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
 
 | | |
 |---|---|

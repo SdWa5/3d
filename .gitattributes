@@ -4,6 +4,7 @@
 *.blend binary
 *.pdf   binary
 *.png   binary
+*.webp  binary
 *.jpg   binary
 *.jpeg  binary
 *.stl   binary

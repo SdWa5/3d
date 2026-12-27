@@ -1,0 +1,76 @@
+"""Draws the cut of a type as `<type>.svg` for dark pages and `<type>-light.svg` for light ones.
+
+    python section.py OUT_FOLDER [TYPE…]
+"""
+
+import sys
+from pathlib import Path
+
+from shapes import COLOURS, load, names, shapes, spans
+
+CANVAS = (640, 480)
+MARGIN = 26
+
+
+def draw(data, colours):
+    parts = shapes(data)
+    across, _ = spans(data)
+    reach = max(point[0] for path in parts["paths"] for point in path["way"])
+    scale = min((CANVAS[1] - 2 * MARGIN) / across, (CANVAS[0] - 2 * MARGIN - 50) / reach)
+    left = (CANVAS[0] - 50 - reach * scale) / 2
+    low = (CANVAS[1] + across * scale) / 2
+
+    def place(x, y):
+        return f"{left + x * scale:.1f} {low - y * scale:.1f}"
+
+    def outline(shape):
+        rings = []
+        for polygon in getattr(shape, "geoms", [shape]):
+            for ring in (polygon.exterior, *polygon.interiors):
+                rings.append("M" + "L".join(place(*point) for point in list(ring.coords)[:-1]) + "Z")
+
+        return "".join(rings)
+
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS[0]}" height="{CANVAS[1]}" '
+        f'viewBox="0 0 {CANVAS[0]} {CANVAS[1]}" font-family="Arial, Liberation Sans, sans-serif" font-size="20">',
+        f'<title>{data["name"]}, cut open, seen {data["seen"]}</title>',
+        f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
+        f'orient="auto"><path d="M0 0L10 5L0 10Z" fill="{colours["ink"]}"/></marker></defs>',
+        f'<rect width="{CANVAS[0]}" height="{CANVAS[1]}" fill="{colours["ground"]}"/>',
+    ]
+    for part in parts["air"]:
+        lines.append(f'<path d="{outline(part["shape"])}" fill="{colours[part["kind"]]}"/>')
+    lines.append(f'<path d="{outline(parts["section"])}" fill="{colours["panel"]}" fill-rule="evenodd"/>')
+    for shape in parts["driver"].values():
+        lines.append(f'<path d="{outline(shape)}" fill="{colours["driver"]}"/>')
+    for path in parts["paths"]:
+        way = "M" + "L".join(place(*point) for point in path["way"])
+        lines.append(f'<path d="{way}" fill="none" stroke="{colours["ink"]}" stroke-width="3" '
+                     'stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>')
+    lines.append(f'<g fill="{colours["ink"]}" text-anchor="middle">')
+    for part in parts["air"]:
+        if part["kind"] == "port" or not part.get("label", True):
+            continue
+        for point in part["at"]:
+            x, y = place(*point).split()
+            lines.append(f'<text x="{x}" y="{float(y) + 7:.1f}">{part["name"]}</text>')
+    lines.append("</g>")
+    lines.append(f'<g fill="{colours["ink"]}">')
+    for path in parts["paths"]:
+        if path["by"] == "Horn":
+            continue
+        x, y = place(*path["way"][-1]).split()
+        lines.append(f'<text x="{float(x) + 10:.1f}" y="{float(y) + 7:.1f}">{path["by"]}</text>')
+    lines.append("</g>")
+    lines.append("</svg>")
+
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[2:] or names():
+        for suffix, colours in COLOURS.items():
+            (out / f"{name}{suffix}.svg").write_text(draw(load(name), colours), encoding="utf-8")

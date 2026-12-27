@@ -1,0 +1,13 @@
+{
+  "name": "Folded horn",
+  "seen": "from the side",
+  "depth": 800,
+  "height": 900,
+  "width": 560,
+  "openings": {"front": [[18, 511]]},
+  "panels": [[[82, 900], [230, 330], [800, 520]], [[9, 209], [209, 9]]],
+  "borders": [],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[575, 700]]}, {"name": "Horn", "kind": "horn", "at": [[540, 290]]}],
+  "driver": {"inch": 18, "at": [165, 613], "faces": [-0.968, -0.251]},
+  "paths": [{"by": "Horn", "way": [[104, 602], [92, 500], [140, 175], [430, 165], [960, 262]]}]
+}

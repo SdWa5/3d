@@ -2,8 +2,8 @@
 
 ![The Achenbach 18](preview-closed.png)
 
-An 18″ subwoofer of the Achenbach design, 600 × 600 × 700 mm. SdWa5 drew the FreeCAD model, whose panel geometry
-matches the panel sizes Achenbach publishes.
+An 18″ [bass reflex](../../docs/enclosures/README.md#bass-reflex) subwoofer of the Achenbach design, 600 × 600 × 700 mm. SdWa5
+drew the FreeCAD model, whose panel geometry matches the panel sizes Achenbach publishes.
 
 | | |
 |---|---|

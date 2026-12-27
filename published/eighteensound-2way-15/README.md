@@ -2,7 +2,8 @@
 
 ![The Eighteen Sound 2-way](preview-closed.png)
 
-A 15″ two-way top built from Eighteen Sound's published 15″ 2 Ways Kit. SdWa5 drew the FreeCAD model. Its outer box of
+A 15″ two-way [bass reflex](../../docs/enclosures/README.md#bass-reflex) top built from Eighteen Sound's published 15″ 2 Ways
+Kit. SdWa5 drew the FreeCAD model. Its outer box of
 465.6 × 836 × 426.8 mm is the authority for the spec, because the drawings' 420, 800 and 335 mm are measured inside the
 overhanging top and bottom panels.
 

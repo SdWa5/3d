@@ -1,0 +1,13 @@
+{
+  "name": "Bass reflex",
+  "seen": "from the side",
+  "depth": 650,
+  "height": 640,
+  "width": 560,
+  "openings": {"front": [[542, 622]]},
+  "panels": [[[250, 533], [650, 533]]],
+  "borders": [[[250, 542], [250, 622]]],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[235, 140]]}, {"name": "Port", "kind": "port", "at": [[450, 582]]}],
+  "driver": {"inch": 18, "at": [650, 271], "faces": [1, 0]},
+  "paths": [{"by": "Cone", "way": [[640, 271], [790, 271]]}, {"by": "Port", "way": [[430, 271], [125, 271], [125, 582], [790, 582]]}]
+}

@@ -2,8 +2,9 @@
 
 ![The SdWa5 2×12″ top](preview-closed.png)
 
-A three-way horn top with five drivers that SdWa5 designed and built. It is modelled on the Tecnare M2122 and no copy
-of it: the front, the crossover, the HF drivers and the sockets are our own.
+A three-way [horn top](../../docs/enclosures/README.md#straight-horn) with five drivers that SdWa5 designed and built.
+It is modelled on the Tecnare M2122 and no copy of it: the front, the crossover, the HF drivers and the sockets are our
+own.
 
 | | |
 |---|---|
