@@ -44,7 +44,8 @@ final class DocumentedFiguresTest extends TestCase
     public function testThePagesQuoteTheLibrarysTotals(): void
     {
         $summary = (new CatalogRenderer())->summary($this->specs());
-        $borrowed = array_diff_key($summary['by_owner'], array_flip(self::OURS));
+        // What GMSS, PSL and Innschleife bring in their own vans, so neither ours nor a single member's.
+        $borrowed = array_diff_key($summary['by_owner'], array_flip([...self::OURS, 'member']));
 
         $library = sprintf(
             '%d devices, %d units, %.1f kg',

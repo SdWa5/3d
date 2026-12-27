@@ -25,11 +25,12 @@ from lib import (  # noqa: E402  (after sys.path)
     materials,
     mesh_import,
     scaffold,
+    solids,
     truss,
 )
 
 # Shapes that are not loudspeaker cabinets, each with its own builder. A table rather than a chain of branches:
-# there are five now, and the next one should be a line here rather than another arm. A builder returns its body, or
+# there are six now, and the next one should be a line here rather than another arm. A builder returns its body, or
 # its body and the parts that have to stay separate objects, such as a wind-up stand's sliding stages. Mirrors
 # `App\Spec\Shape::isCabinet()`, which is the PHP side of the same question.
 OPEN_FRAME_BUILDERS = {
@@ -41,6 +42,8 @@ OPEN_FRAME_BUILDERS = {
     # A transporter, drawn as its own outline with its load bay caged inside it. Stated by the owner: the vans need
     # wire-type models so a pack can be planned, and a solid van would hide the rig it is there to carry.
     "load-bay": bay.build,
+    # A lamp that is like none of the above, drawn from the boxes and tubes its spec lists.
+    "parts": solids.build,
 }
 
 # The same device as it travels, for the shapes that fold or come apart. Built only when the plan carries a

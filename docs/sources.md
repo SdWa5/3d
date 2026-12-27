@@ -94,6 +94,10 @@ Drive paths are relative to the **SdWa5** Shared Drive, folder
 | `tower-5m` | — (GMSS) | — | A message from GMSS | **2 towers, max 5.2 m**. Nothing else — the weight is inferred from our Varytec Wind Up |
 | `mac-2000-performance-ii` | — (factory fixture) | `datasheet` | [Martin MAC 2000 Performance II](https://www.martin.com/en-US/products/mac-2000-performance-ii) | 408 × 490 × 743 mm head straight up, 39.5 kg, 1200 W lamp, 540°/267° pan and tilt |
 | | | | A message from GMSS | That they have **4 of them** — "4pcs Martin mac performance 2", read as the Performance II |
+| `ypoc-250-basic-color` | — (factory fixture) | `datasheet` | GLP's manual "YPOC 250 Basic", version 1.15, pages 25 and 26 | 380 × 315 × 510 mm, 18 kg, 500 W, lamp MSD 250. We have **2 of them** |
+| | | | [Musikhaus Korn's product photo](https://www.musikhaus-korn.de/en/glp-ypoc-basic-color-250-leuchtmittel-msd-250-ii-ph/pd/91190/print) | How the box divides, with a camera fitted to the base: 110 mm of base, tilt axis at 344 mm, arms 74 mm, head 227 mm across. The 380 mm are the width over the arms, and the base is 330 mm wide |
+| `sonicstrobe` | — (factory fixture) | `datasheet` | [Varytec Colors SonicStrobe](https://www.thomann.de/de/varytec_colors_sonicstrobe.htm), Thomann article 472595 | 476 × 241 × 88 mm with knobs, bracket and feet, 3.9 kg, 130 W. The parts are read off its front photo, their depths are estimated |
+| | | | The owner | That a member has **2 LED strobes**, and that they are this model, which no type plate confirms yet |
 | `geruest-krause-ah7` | — (factory scaffold) | `datasheet` | [Krause Plattformgerüst AH7](https://www.bauhaus.at/kleingerueste/krause-plattformgeruest-ah7/p/29059229) | Arbeitshöhe 7 m, platform 1.50 × 0.60 m rated 200 kg, frame field 1.50 × 0.65 m, ~84 kg |
 | | | | The owner | That we have **2 of them**, and the AH7 convention: 7 m working height means a **5 m platform** |
 | `rack-amp-12u` | — (flightcase) | — | The owner | That there are **2 amp racks and 1 distro rack**, and what is in them |

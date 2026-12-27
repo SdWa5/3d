@@ -77,6 +77,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.168.0] - 2026-12-27
+
+### Added
+
+- `ypoc-250-basic-color` and `sonicstrobe`, our two GLP YPOC 250 moving heads and a member's two LED strobes
+- `shape: parts`, a device put together from the boxes and tubes its spec lists, each with a colour of its own and a
+  `glow` where it shines. See [parts](docs/spec-format.md#parts)
+
+### Changed
+
+- `tha-fighter-horn-15`: painted black instead of bare plywood, in the model and in its four pictures
+- Moving heads are drawn round instead of with ten sides
+- `scenes/detail-check.yaml`: the two new lamps stand at the end of the row
+- The load plan counts the two moving heads. Our gear and Sepp's still fit without the generator, with 300.5 kg spare
+  instead of 336.5, and with it the fleet is 174.9 kg short instead of 138.9
+- Build plan version 15
+- TODO: SPEC-3 asks for the strobes' type plate and a tape on a YPOC
+
 ## [0.167.0] - 2026-12-26
 
 ### Added

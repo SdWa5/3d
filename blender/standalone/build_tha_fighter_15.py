@@ -144,7 +144,7 @@ SECTIONS = {
     "Port floor": ("Horn panels", "ply", [(41.4, 75.8), (60.0, 75.8), (60.0, 77.3), (41.4, 77.3)], -11.5, 11.5),
     "Port side -X": ("Horn panels", "ply", [(41.4, 77.3), (60.0, 77.3), (60.0, 84.3), (41.4, 84.3)], -11.5, -10.0),
     "Port side +X": ("Horn panels", "ply", [(41.4, 77.3), (60.0, 77.3), (60.0, 84.3), (41.4, 84.3)], 10.0, 11.5),
-    "Hatch lid": ("Hatch", "lid", [(baf_front_top[0], 84.3), (35.3, 84.3), (35.3, 85.8), (baf_front_top[0], 85.8)],
+    "Hatch lid": ("Hatch", "ply", [(baf_front_top[0], 84.3), (35.3, 84.3), (35.3, 85.8), (baf_front_top[0], 85.8)],
                   -21.0, 21.0),
     "Cleat back": ("Hatch", "ply", [baf_front_top, (9.7, 84.3), (9.7, 82.8), at_z(baf_front, d_b, 82.8)], -21.0, 21.0),
     "Cleat front": ("Hatch", "ply", [(33.8, 82.8), (36.8, 82.8), (36.8, 84.3), (33.8, 84.3)], -21.0, 21.0),
@@ -250,8 +250,8 @@ def axis_rotation(n):
 
 MODEL = common.Model(MODEL_ID, ("Shell", "Horn panels", "Hatch", "Driver (estimated)", "Reference (plan)"))
 mats = {
-    "ply": MODEL.material("Plywood", "b98a5e", 0.7),
-    "lid": MODEL.material("Plywood lid", "c99c70", 0.7),
+    # Plywood painted black, as our cabinets are and as the RS660 beside it is drawn.
+    "ply": MODEL.material("Black paint", "141414", 0.55),
     "driver": MODEL.material("Driver", "1a1a1a", 0.5),
 }
 

@@ -15,12 +15,12 @@ the specs in [`specs/`](../specs) — this page records where it came from and w
 
 ## What is in the specs
 
-**Five systems, 40 devices, 102 units, 6832.3 kg.** `bin/console catalog` is the authority and
+**Five systems, 42 devices, 106 units, 6876.1 kg.** `bin/console catalog` is the authority and
 [catalog.md](catalog.md) is its written form; this table is the shape of the library rather than its contents.
 
 | System | Owner | Cabinets | kg | Provenance | Where the numbers came from |
 |--------|-------|---------:|---:|-----------|------------------------------|
-| ours | `sdwa5` | 17 speakers | 1404 | `plans` / `cad` / `datasheet` | CAD, cut lists and one manufacturer's datasheet, plus racks, truss and stands |
+| ours | `sdwa5` | 17 speakers | 1404 | `plans` / `cad` / `datasheet` | CAD, cut lists and one manufacturer's datasheet, plus racks, truss, stands and two moving heads |
 | Sepp's | `sepp` | 8 speakers | 386 | `plans`, weights `estimated` | The 18sound kit drawings and the Achenbach FreeCAD, plus a van, a trailer and the generator |
 | GMSS | `gmss` | 14 speakers | 994 | `estimated` | **The builder's own figures**, in centimetres, replacing a photo reconstruction. Plus truss, towers and four MAC 2000 |
 | PSL | `psl` | 22 speakers | 1281 | `datasheet` | **Pro Sound & Light publish their whole rental inventory**, so all ten specs are sourced on both axes |
@@ -31,7 +31,7 @@ who to ask. Two things about this table are worth knowing before planning anythi
 
 * **Only ours and Sepp's travel in our vans.** GMSS, PSL and Innschleife arrive in their own, which is why
   `load:plan` and the fleet test look at the gear of those two owners alone. The 4129.8 kg of borrowed gear in the
-  total above is not cargo. The Movano is a member's own, so its owner is `member`.
+  total above is not cargo. The Movano and the two LED strobes belong to members, so their owner is `member`.
 * **`sdwa5` + `sepp` is what a bare `scene:stack` builds**, one combined rig, stated by the owner. Every other
   inventory is one `--owner` away and lands in its own folder under `scenes/generated/`.
 

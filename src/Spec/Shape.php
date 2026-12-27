@@ -19,6 +19,7 @@ namespace App\Spec;
  * - `Scaffold` — posts, bracing and a platform. See {@see Scaffold}.
  * - `Mast` — a wind-up stand's legs, telescoping stages, winch and truss adapter. See {@see Mast}.
  * - `LoadBay` — a transporter's outline with its bay caged inside it.
+ * - `Parts` — boxes and tubes as the spec lists them, for a lamp that is like none of the others. See {@see BodyPart}.
  *
  * None of them is a loudspeaker, which is why {@see isCabinet} exists and why the builder skips
  * grille, handles, chamfer, drivers and the coverage cone for all of them.
@@ -32,6 +33,7 @@ enum Shape: string
     case MovingHead = 'moving-head';
     case Scaffold = 'scaffold';
     case Mast = 'mast';
+    case Parts = 'parts';
 
     /**
      * A transporter's **load bay**, drawn as a wireframe volume inside a wireframe of the vehicle.
@@ -60,7 +62,8 @@ enum Shape: string
     {
         return match ($this) {
             self::LoadBay => true,
-            self::Box, self::Trapezoid, self::Wedge, self::Truss, self::MovingHead, self::Scaffold, self::Mast => false,
+            self::Box, self::Trapezoid, self::Wedge => false,
+            self::Truss, self::MovingHead, self::Scaffold, self::Mast, self::Parts => false,
         };
     }
 
@@ -71,14 +74,14 @@ enum Shape: string
      * that decides: a rack is `Box` and gets the same shell treatment a cabinet does, while a truss
      * cannot take a grille no matter what category it is filed under.
      *
-     * Written as the list of shapes that ARE cabinets rather than as "not truss". There are five that are not
-     * now, and a fourth added without thinking would otherwise quietly inherit a grille and a coverage cone.
+     * Written as the list of shapes that ARE cabinets rather than as "not truss". There are six that are not
+     * now, and another added without thinking would otherwise quietly inherit a grille and a coverage cone.
      */
     public function isCabinet(): bool
     {
         return match ($this) {
             self::Box, self::Trapezoid, self::Wedge => true,
-            self::Truss, self::MovingHead, self::Scaffold, self::Mast, self::LoadBay => false,
+            self::Truss, self::MovingHead, self::Scaffold, self::Mast, self::LoadBay, self::Parts => false,
         };
     }
 }

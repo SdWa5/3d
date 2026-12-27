@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Build;
 
 use App\Scene\Focus;
+use App\Spec\BodyPart;
 use App\Spec\DeviceSpec;
 use App\Spec\Driver;
 use App\Spec\HandleRecess;
@@ -49,8 +50,8 @@ final class BuildPlan
             // `fin`, which is drawn as a disc; 11 made the recess of a `front_frame` two rings of corners instead of a
             // box, because its side walls reach past the baffle; 12 lets an entry of `handles` be such a pair of rings;
             // 13 added the `tube` and the `flange` of a horn or a cone; 14 added `outputs.grille_glb`, the model with
-            // its grille on.
-            'plan_version' => 14,
+            // its grille on; 15 added `parts`, the boxes and tubes a lamp's spec lists.
+            'plan_version' => 15,
             'id' => $spec->id,
             'name' => $spec->name,
             'category' => $spec->category->value,
@@ -74,6 +75,8 @@ final class BuildPlan
                 'scaffold' => $spec->scaffold?->toArray(),
                 // With every tube length already worked out, so the bpy side derives nothing.
                 'mast' => $spec->mast?->planArray($spec->dimensions),
+                // Empty for every shape but `parts`.
+                'parts' => array_map(static fn (BodyPart $part): array => $part->toArray(), $spec->parts),
                 // The inside of a transporter, for `shape: load-bay`. Null for everything else, like the three
                 // above it — a vehicle is the fourth open-frame shape and needs no new mechanism.
                 'load_bay' => $spec->vehicle?->loadBayPlan(),

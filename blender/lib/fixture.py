@@ -17,6 +17,9 @@ from the stated dimensions rather than adding up to whatever they like — the s
 
 from . import materials, tubes
 
+# A head is 230 to 300 mm across, where the ten sides a truss tube gets by with show as facets.
+SIDES = 32
+
 
 def _parts(dims, spec):
     """The base box, the two yoke arms and the head, as drawable primitives.
@@ -83,6 +86,6 @@ def build(plan, material_set):
         if part[0] == "box":
             tubes.add_box(verts, faces, part[1], part[2])
         else:
-            tubes.add_tube(verts, faces, part[1], part[2], part[3])
+            tubes.add_tube(verts, faces, part[1], part[2], part[3], SIDES)
 
     return tubes.mesh_object(plan["id"], verts, faces, material_set[materials.CABINET])
