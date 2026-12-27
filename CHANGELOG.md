@@ -77,6 +77,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.172.1] - 2026-12-27
+
+### Fixed
+
+- `docs/enclosures/`: the two chambers of the bandpass have different colours, and the way behind the cone of the scoop
+  has only one
+
 ## [0.172.0] - 2026-12-27
 
 ### Added

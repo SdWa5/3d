@@ -7,7 +7,7 @@
   "openings": {"front": [[494, 602]]},
   "panels": [[[380, 0], [380, 620]], [[560, 485], [900, 485]]],
   "borders": [[[560, 494], [560, 602]]],
-  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[180, 95]]}, {"name": "Front chamber", "kind": "chamber", "at": [[690, 170]]}, {"name": "Port", "kind": "port", "at": [[730, 548]]}],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[180, 95]]}, {"name": "Front chamber", "kind": "front", "at": [[690, 170]]}, {"name": "Port", "kind": "port", "at": [[730, 548]]}],
   "driver": {"inch": 18, "at": [389, 290], "faces": [1, 0]},
   "paths": [{"by": "Port", "way": [[405, 290], [485, 290], [485, 548], [1050, 548]]}]
 }

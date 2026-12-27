@@ -55,6 +55,11 @@ class ShapesTest(unittest.TestCase):
             for point in closed:
                 self.assertTrue(any(piece.contains(point) for piece in parts["rest"]), point)
 
+    def test_two_parts_of_the_air_never_share_a_colour(self):
+        for data, _ in self.each():
+            kinds = [part["kind"] for part in data["air"]]
+            self.assertEqual(len(set(kinds)), len(kinds), kinds)
+
     def test_a_horn_only_widens_behind_its_narrowest_place(self):
         for data, parts in self.each():
             for path in (path for path in data["paths"] if path["by"] == "Horn"):
@@ -66,10 +71,8 @@ class ShapesTest(unittest.TestCase):
     def test_volume_and_tuning_are_those_of_a_bass_box(self):
         for data, parts in self.each():
             result = facts(data, parts)
-            # A scoop has its horn behind the driver, so its chamber is small on purpose.
-            low, high = (20, 80) if data["name"] == "Scoop" else (80, 250)
             for litres in result["chamber_l"]:
-                self.assertTrue(low <= litres <= high, result)
+                self.assertTrue(80 <= litres <= 250, result)
             if any(part["kind"] == "port" for part in parts["air"]):
                 self.assertTrue(28 <= result["tuned_hz"] <= 50, result)
 
