@@ -8,7 +8,7 @@ from pathlib import Path
 
 from section import draw
 from shapely import LineString, Point, unary_union
-from shapes import COLOURS, facts, horns, load, names, shapes, widths
+from shapes import CABINETS, COLOURS, TYPES, facts, horns, load, names, shapes, widths
 
 PAGE = Path(__file__).resolve().parents[2] / "docs/enclosures"
 
@@ -30,16 +30,17 @@ class PageTest(unittest.TestCase):
 
 
 class ShapesTest(unittest.TestCase):
-    def each(self):
-        for name in names():
+    def each(self, *folders):
+        for name in (name for folder in folders or (TYPES, CABINETS) for name in names(folder)):
             with self.subTest(name):
                 data = load(name)
                 yield data, shapes(data)
 
     def test_the_way_of_the_sound_meets_no_panel_and_no_motor(self):
         for _, parts in self.each():
-            solid = unary_union([parts["section"], parts["driver"]["motor"]])
-            for path in parts["paths"]:
+            solid = unary_union([parts["section"], *(driver["parts"]["motor"] for driver in parts["drivers"])])
+            # A way beside the cut runs through what the cut shows in front of it.
+            for path in (path for path in parts["paths"] if "away" not in path):
                 self.assertLess((LineString(path["way"]) & solid).length, 1e-6, path["by"])
 
     def test_every_way_ends_in_front_of_the_box(self):
@@ -61,7 +62,7 @@ class ShapesTest(unittest.TestCase):
             self.assertEqual(len(set(kinds)), len(kinds), kinds)
 
     def test_a_horn_only_widens_behind_its_narrowest_place(self):
-        for data, parts in self.each():
+        for data, parts in self.each(TYPES):
             for path in (path for path in data["paths"] if path["by"] == "Horn"):
                 found = widths(path["way"], horns(parts)[0])
                 opening = found[found.index(min(found)):]
@@ -69,7 +70,7 @@ class ShapesTest(unittest.TestCase):
                 self.assertEqual(sorted(opening), opening)
 
     def test_volume_and_tuning_are_those_of_a_bass_box(self):
-        for data, parts in self.each():
+        for data, parts in self.each(TYPES):
             result = facts(data, parts)
             for litres in result["chamber_l"]:
                 self.assertTrue(80 <= litres <= 250, result)
