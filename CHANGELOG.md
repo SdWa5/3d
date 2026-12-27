@@ -77,6 +77,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.171.0] - 2026-12-27
+
+### Changed
+
+- The pictures of all seven speaker pages show a banana of 19 cm on the cabinet, for scale. `published:build` and the
+  scripts of the two hand-made models draw it, and no model file holds it.
+
 ## [0.170.0] - 2026-12-27
 
 ### Added

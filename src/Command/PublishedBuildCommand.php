@@ -112,8 +112,12 @@ final class PublishedBuildCommand extends BaseCommand
     {
         $scene = 'preview-'.$id;
         $file = $this->scenesDir().'/'.$scene.'.yaml';
-        $placement = ['id' => 'one', 'device' => $id, 'at' => [0.0, 0.0]];
-        file_put_contents($file, Yaml::dump(['id' => $scene, 'name' => 'Preview', 'placements' => [$placement]]));
+        file_put_contents($file, Yaml::dump([
+            'id' => $scene,
+            'name' => 'Preview',
+            'for_scale' => true,
+            'placements' => [['id' => 'one', 'device' => $id, 'at' => [0.0, 0.0]]],
+        ]));
 
         try {
             if (self::SUCCESS !== $this->delegate('scene:build', ['scene' => $scene, '--force' => true], $output)) {
