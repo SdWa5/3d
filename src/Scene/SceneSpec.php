@@ -31,6 +31,8 @@ final class SceneSpec
         public readonly string $aimLines = \App\Render\RenderPlan::AIM_NONE,
         /** Whether the scene's speakers wear their grilles. A placement may disagree, see {@see Placement::$grille}. */
         public readonly bool $grilles = false,
+        /** Whether its pictures show a person or a banana for scale, see {@see \App\Render\ScaleFigure}. */
+        public readonly bool $forScale = false,
     ) {
     }
 
@@ -56,6 +58,7 @@ final class SceneSpec
             aimLines: $reader->optionalString('aim_lines', \App\Render\RenderPlan::AIM_NONE)
                 ?? \App\Render\RenderPlan::AIM_NONE,
             grilles: $reader->optionalBool('grilles'),
+            forScale: $reader->optionalBool('for_scale'),
         );
     }
 

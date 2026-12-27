@@ -89,6 +89,12 @@ final class SceneRenderCommand extends BaseCommand
                 InputOption::VALUE_NEGATABLE,
                 'Draw every speaker with or without its grille, whatever the scene says',
             )
+            ->addOption(
+                'for-scale',
+                null,
+                InputOption::VALUE_NEGATABLE,
+                'Add a person beside a rig, or a banana on a single speaker, whatever the scene says',
+            )
             ->addOption('out', 'o', InputOption::VALUE_REQUIRED, 'Output PNG path (single scene only)')
             ->addOption(
                 'out-dir',
@@ -220,6 +226,10 @@ final class SceneRenderCommand extends BaseCommand
             if (null !== $grilles) {
                 $builtWith['grilles'] = $grilles;
             }
+            $forScale = $input->getOption('for-scale') ?? $scene->forScale;
+            if ($forScale) {
+                $builtWith['for_scale'] = true;
+            }
 
             // Only redraw what has changed. A render is the most expensive thing in the pipeline — and `build:all`
             // now sweeps eight variants of every scene at Full HD by default — so a rig nobody has touched should
@@ -249,6 +259,7 @@ final class SceneRenderCommand extends BaseCommand
                 (bool) $input->getOption('labels'),
                 $settings['stand'],
                 $grilles,
+                $forScale,
             ) + [
                 'scene_id' => $scene->id,
                 'camera_stand' => $settings['stand']->suffix(),
@@ -503,17 +514,18 @@ final class SceneRenderCommand extends BaseCommand
     private function renderPlan(array $plan, string $target, OutputInterface $output): void
     {
         $planFile = sprintf(
-            '%s/build/plans/_render-%s-%s%s-%s%s%s.json',
+            '%s/build/plans/_render-%s-%s%s-%s%s%s%s.json',
             $this->projectDir(),
             $plan['scene_id'],
             $plan['camera']['preset'],
             $plan['camera_stand'] ?? '',
-            // The lighting, the aim mode and the grilles belong in the name: without them two variants of one scene
-            // overwrite each other's plan, and a plan that does not match the picture beside it is worse
-            // than no plan at all.
+            // The lighting, the aim mode, the grilles and the figure belong in the name: without them two
+            // variants of one scene overwrite each other's plan, and a plan that does not match the picture
+            // beside it is worse than no plan at all.
             $plan['lighting']['preset'],
             [] === $plan['aim_lines'] ? '' : '-aim',
             [] === $plan['grilles'] ? '' : '-grilles',
+            null === $plan['scale_figure'] ? '' : '-for-scale',
         );
 
         $dir = dirname($planFile);

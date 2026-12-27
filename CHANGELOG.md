@@ -77,6 +77,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.169.0] - 2026-12-27
+
+### Added
+
+- `for_scale` in a scene, and `--for-scale` of `scene:render` for one picture, add a person of 1.75 m beside a rig or a
+  banana on a single speaker. Both are off unless asked for. See [For scale](docs/scenes.md#for-scale)
+
+### Removed
+
+- TODO: SCN-17 and SCN-21, both built
+
 ## [0.168.0] - 2026-12-27
 
 ### Added

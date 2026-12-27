@@ -79,6 +79,7 @@ placements:
 | `placements[].aim_lines` | `true` or `false` to overrule that mode for this group |
 | `grilles` *(scene level)* | `true` puts the grille on every speaker that has one. Default `false`: they stand open. See [grilles](#grilles) |
 | `placements[].grille` | `true` or `false` to overrule that for this group |
+| `for_scale` *(scene level)* | `true` adds a person beside the rig, or a banana on a single speaker, to every picture. Default `false`. See [for scale](#for-scale) |
 | `notes` | anything worth knowing |
 
 Coordinates follow [conventions.md](conventions.md): metres, X right, Y depth, Z up, cabinets face
@@ -1879,6 +1880,7 @@ nicely. A sun is left alone, since irradiance does not fall off.
 | `--no-ground` | off | leave out the ground plane |
 | `-a`, `--aim-lines` | off | draw where cabinets point: `tops` (the default when the flag is given) or `all` |
 | `--grilles`, `--no-grilles` | as the scene says | every speaker with its [grille](#grilles), or every one open |
+| `--for-scale`, `--no-for-scale` | as the scene says | a person or a banana [for scale](#for-scale), or neither |
 | `-o`, `--out` | `build/renders/<scene>-<camera>.png` | single scene only |
 
 ### Grilles
@@ -1899,6 +1901,25 @@ placements:
 
 `--grilles` and `--no-grilles` beat both, for one picture or video. The scene's `.blend` holds both versions, so none of
 this needs a new `scene:build`.
+
+### For scale
+
+Nothing in a picture says how large a grey box is. A scene can ask for something everybody knows:
+
+```yaml
+for_scale: true        # scene level, default false
+```
+
+**The size decides what it is.** Where nothing is wider, deeper or higher than 1.5 m, a banana of 19 cm lies on the
+tallest speaker, near its front edge. Everything larger gets a person of 1.75 m, to its right on the line of its front.
+A person beside one speaker would leave that 45 % of its size in the picture, and a banana beside a rig is a dot.
+
+The camera steps back until all of it is in view. Neither is a placement, so no weight, footprint or load plan counts
+it, and `scene:build` does not know it. `--for-scale` and `--no-for-scale` beat the scene for one picture. A
+fly-through shows neither.
+
+For the `side` camera the person stands before the rig, because from there it would hide the rig's middle. `crowd` crops
+on purpose, which can cost the person the top of the head beside a small rig.
 
 ### Aim lines
 
