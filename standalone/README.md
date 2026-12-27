@@ -31,7 +31,7 @@ same `sdwa5_metadata` a generated model carries, so `tools/check-glb.py` checks 
 reads the committed `.glb` files on every `composer test`.
 
 It draws every preview twice in the studio of [the other previews](../published/README.md#rebuilding), on the dark
-ground and as `<name>-light.png` on the light one. The numbers of that studio are in
+ground and as `<name>-light.png` on the light one, with the same banana for scale. The numbers of that studio are in
 [`studio.json`](../blender/standalone/studio.json), and the same test compares them with the lighting presets.
 
 ## Checking against the drawings

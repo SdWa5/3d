@@ -54,9 +54,10 @@ python3 tools/check-glb.py 'published/*/*.glb'
 ```
 
 It builds the model, draws the pictures and replaces the `.glb` files. The pictures are 1200 × 900 from the default
-camera. `preview-closed.png` stands on the dark stage, and `preview-closed-light.png` on a light ground for pages in
-light mode. [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. A speaker whose spec has a
-grille gets the same two with the grille on, as `preview-grille.png` and `preview-grille-light.png`.
+camera, with a banana [for scale](../docs/scenes.md#for-scale) on the speaker. `preview-closed.png` stands on the dark
+stage, and `preview-closed-light.png` on a light ground for pages in light mode.
+[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. A speaker whose spec has a grille gets
+the same two with the grille on, as `preview-grille.png` and `preview-grille-light.png`.
 
 A model file is only replaced and never added, so a package without one stays without. The first one of a new package
 is copied from `build/glb/` by hand.

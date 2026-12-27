@@ -78,6 +78,7 @@ final class PublishedBuildCommandTest extends TestCase
 
         self::assertSame(Command::FAILURE, $tester->execute(['id' => ['self-built-top-2x12']]));
         self::assertStringContainsString('device: self-built-top-2x12', (string) $written);
+        self::assertStringContainsString('for_scale: true', (string) $written);
         self::assertFileDoesNotExist($scene);
     }
 

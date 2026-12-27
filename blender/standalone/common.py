@@ -24,7 +24,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import render_scene  # noqa: E402  (after sys.path)
-from lib import export, materials  # noqa: E402
+from lib import export, figure, materials  # noqa: E402
 
 # The studio of the project's other previews: LightingPreset::Studio and its light twin, places and sizes in radii of
 # the model. A script here cannot ask PHP for them, so StandaloneModelsTest compares both.
@@ -271,6 +271,9 @@ class Previews:
         } for light in STUDIO["lights"]]})
         self.camera.data.type = "PERSP"
         self.camera.data.lens = STUDIO["lens_mm"]
+        # For scale, where App\Render\ScaleFigure lays it on the other speakers.
+        for part in figure.build({"kind": "banana", "at": (0.0, 0.09 - depth / 2, height)}):
+            scene.collection.objects.link(part)
 
         for suffix, stage in STUDIO["stages"].items():
             render_scene._set_world({"color": stage["world"]})
