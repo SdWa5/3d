@@ -51,6 +51,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `published/skram/README.md`: a graph of the hall measurement with four open vents and with two of them closed. Both
+  cabinets played in it, not one
 - `.ddev/config.yaml`: `project_tld: ddev.site`, so the address does not depend on the global ddev configuration
 - `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
 - `published/`, `standalone/`: the texts of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top show their measurements

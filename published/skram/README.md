@@ -21,9 +21,15 @@ vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
 | 2 | 20.5 Hz |
 | 1 | 14.5 Hz |
 
-These are the numbers of the plans. Measured in a hall, one of ours with two open vents was
-[about 7 dB louder at 20 Hz](https://sdwa5.org/docs/dsp/hall-sessions.html#param-skram-tuning) than with four, and 4 to
-7 dB quieter at 25 and 31.5 Hz. Ours have no covers for the vents yet, so they play with all four open.
+These are the numbers of the plans. On 2026-12-18 both of ours played in a hall, first with all four vents open and then
+with two of them closed on each. With two closed they were 7 to 8 dB louder at 20 Hz, 4 to 7 dB quieter at 25 and
+31.5 Hz, and the dip at 160 Hz was about 4 dB shallower. Ours play with all four open.
+
+![Level of two SKRAM in a hall with four open vents and with two of them closed](https://sdwa5.org/docs/dsp/speakers/skram-vents.svg)
+
+0 dB is the mean from 40 to 125 Hz with all four open. Each curve is the mean of three mics, 5 and 10 m away, smoothed
+over a third of an octave, and includes the filters of our system. The hall sessions show
+[each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#param-skram-tuning).
 
 ## Measurements
 

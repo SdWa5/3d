@@ -41,7 +41,7 @@ rigging:
 audio:
   # Stated by the owner from how the rig is actually driven, not read off a datasheet — hence `estimated`.
   # Driven from 20 Hz (owner, 2026-12-17; the 8x8 high pass sits at 19.7 Hz, LR 24) although the cabinet has
-  # no port blockers yet, so all four vents are open and it is tuned to 29.5 Hz, per the plans (see notes).
+  # all four vents open, so it is tuned to 29.5 Hz, per the plans (see notes).
   passband_hz:
     low_hz: 20
     high_hz: 120
@@ -74,7 +74,7 @@ notes: |
   Flexys. 1800 W continuous.
   Vent tuning per the plans hosted by JW Sound with Josh Ricci's permission: all vents open 29.5 Hz, three
   25.5 Hz, two 20.5 Hz, one 14.5 Hz; 52 kg unloaded in Baltic birch; the 21NLW9601 is on its driver list.
-  Ours have no port blockers yet, so they run at 29.5 Hz (owner, 2026-12-17).
+  Ours run with all four vents open, at 29.5 Hz (owner, 2026-12-18).
   Cut list: 22 panel sizes, 18 mm for the structure and 12 mm for the horn flare pieces. Its largest
   panel is 914 x 813 mm, which fits sides of 914 high x 813 deep — the orientation used here. Note
   that PA-Gehaeuse_Vergleich_und_Effizienzberechnung.xlsx lists height 0.813 and depth 0.914, i.e.
