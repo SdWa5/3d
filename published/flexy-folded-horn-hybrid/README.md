@@ -2,7 +2,8 @@
 
 ![The Flexy, closed](preview-closed.png)
 
-A folded horn subwoofer with ports for one 18″ driver, 591 × 763 × 964 mm. The design is MrFlexySMP's. He also drew
+A [folded horn subwoofer with ports](../../docs/enclosures/README.md#folded-horn-hybrid) for one 18″ driver, 591 × 763 ×
+964 mm. The design is MrFlexySMP's. He also drew
 [two versions without ports](../../docs/sources.md#the-flexy-and-its-two-versions-without-ports), a smaller single
 and a double 18″.
 

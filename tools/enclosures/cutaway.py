@@ -1,0 +1,224 @@
+"""Renders an enclosure type cut open: the far half of the box with its driver, and the way of the sound as an arrow.
+
+The shape comes from the same data file as the drawing of `section.py`. `shapes.py` writes it as polygons, because
+Blender has no geometry library of its own.
+
+    blender -b --factory-startup --python cutaway.py -- CUT.json OUT_FOLDER [--quick]
+"""
+
+import json
+import math
+import os
+import sys
+from itertools import pairwise
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.geometry import tessellate_polygon
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender/standalone"))
+
+import common  # noqa: E402  (after sys.path)
+from lib import materials  # noqa: E402
+
+DASH, GAP, TUBE = 46, 30, 6.5
+# Where the camera stands and its focal length in millimetres.
+VIEWS = {"from the side": ((-1.9, -0.8, 0.36), 54), "from above": ((-1.0, -0.22, 1.75), 46)}
+ZONES = {"horn": "#1f6fd0", "chamber": "#b04a18", "port": "#00a383"}
+
+
+class Cut:
+    """Turns a point of the drawing and its distance from the cut into a place in the scene."""
+
+    def __init__(self, data):
+        self.data = data
+        self.side = data["seen"] == "from the side"
+        self.half = data["behind"] / 2
+
+    def place(self, x, y, away):
+        front = self.data["depth"] / 2 - x
+        if self.side:
+            return Vector((away - self.half / 2, front, y)) / 1000
+
+        return Vector((y - self.data["across"] / 2, front, self.half - away)) / 1000
+
+    def size(self):
+        across, away = self.data["across"] / 1000, self.half / 1000
+
+        return (away, across, self.data["depth"] / 1000) if self.side else (across, away, self.data["depth"] / 1000)
+
+
+def prism(cut, polygon, start, end):
+    """A polygon with its holes, from one distance behind the cut to another."""
+    bm = bmesh.new()
+    levels = [[[bm.verts.new(cut.place(*point, away)) for point in ring] for ring in polygon] for away in (start, end)]
+    triangles = tessellate_polygon([[Vector((*point, 0)) for point in ring] for ring in polygon])
+    for level in levels:
+        flat = [vert for ring in level for vert in ring]
+        for corners in triangles:
+            bm.faces.new([flat[index] for index in corners])
+    for near, far in zip(*levels, strict=True):
+        for index in range(len(near)):
+            following = (index + 1) % len(near)
+            bm.faces.new([near[index], near[following], far[following], far[index]])
+
+    return bm
+
+
+def turned(cut, driver, outline, start, end):
+    """An outline of (radius, place on the axis) turned around the axis of the driver, away from the cut."""
+    length = math.hypot(*driver["faces"])
+    along = (driver["faces"][0] / length, driver["faces"][1] / length)
+    aside = (-along[1], along[0])
+    steps = max(2, round((end - start) / 5))
+    bm = bmesh.new()
+    rows = []
+    for step in range(steps + 1):
+        angle = math.radians(start + (end - start) * step / steps)
+        rows.append([bm.verts.new(cut.place(
+            driver["at"][0] + along[0] * axis + aside[0] * radius * math.cos(angle),
+            driver["at"][1] + along[1] * axis + aside[1] * radius * math.cos(angle),
+            radius * math.sin(angle),
+        )) for radius, axis in outline])
+    for near, far in pairwise(rows):
+        for index in range(len(outline)):
+            following = (index + 1) % len(outline)
+            bm.faces.new([near[index], near[following], far[following], far[index]])
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+
+    return bm
+
+
+def box(model, cut):
+    """The panels up to the far wall, that wall, and on it the parts of the air in the colours of the drawing."""
+    data, wall = cut.data, cut.data["panel"]
+    wood, edge = model.material("plywood", "925f1f"), model.material("cut plywood", "e8cf9c")
+    outline = [[0, 0], [data["depth"], 0], [data["depth"], data["across"]], [0, data["across"]]]
+    model.mesh_object("far-wall", prism(cut, [outline], cut.half - wall, cut.half), "Box", wood)
+
+    driver = data["driver"]
+    radius = 0.46 * driver["inch"] * 25.4
+    cylinder = [[0, -3 * wall], [radius, -3 * wall], [radius, 3 * wall], [0, 3 * wall]]
+    hole = model.mesh_object("hole", turned(cut, driver, cylinder, -90, 270), "Box", wood)
+    for index, polygon in enumerate(data["panels"]):
+        panel = model.mesh_object(f"panel-{index + 1}", prism(cut, polygon, 0, cut.half - wall), "Box", wood)
+        common.difference(panel, [hole])
+        panel.data.materials.append(edge)
+        towards = (cut.place(0, 0, 0) - cut.place(0, 0, 1)).normalized()
+        plane = cut.place(0, 0, 0).dot(towards)
+        for face in panel.data.polygons:
+            if face.normal.dot(towards) > 0.99 and abs(face.center.dot(towards) - plane) < 1e-5:
+                face.material_index = len(panel.data.materials) - 1
+    bpy.data.objects.remove(hole)
+
+    zones = {}
+    for part in data["air"]:
+        # From above, the panels of the narrow port hide its floor, so its colour lies just below the cut.
+        floor = 30 if part["kind"] == "port" and not cut.side else cut.half - wall
+        if part["kind"] not in zones:
+            zones[part["kind"]] = model.material(part["kind"], ZONES[part["kind"]].lstrip("#"), roughness=0.9)
+        for index, polygon in enumerate(part["shape"]):
+            model.mesh_object(f"{part['kind']}-{index + 1}", prism(cut, polygon, floor - 1, floor),
+                              "Air", zones[part["kind"]])
+
+
+def speaker(model, cut):
+    driver = cut.data["driver"]
+    metal = model.material("driver", "8a8a94", roughness=0.45, metallic=0.3)
+    paper = model.material("cone", "33333a", roughness=0.8)
+    for name, outline in driver["parts"].items():
+        # The basket has windows, through which the back of the cone reaches the chamber.
+        spokes = [(0, 7), (53, 67), (113, 127), (173, 180)] if name == "basket" else [(0, 180)]
+        for index, (start, end) in enumerate(spokes):
+            model.mesh_object(f"{name}-{index + 1}", turned(cut, driver, outline, start, end), "Driver",
+                              paper if name == "cone" else metal)
+
+
+def dashes(way):
+    """The pieces of a line that are drawn, as lists of points, and the direction of its end."""
+    lengths = [0]
+    for before, after in pairwise(way):
+        lengths.append(lengths[-1] + math.dist(before, after))
+
+    def at(place):
+        index = next((index for index in range(1, len(way)) if place <= lengths[index]), len(way) - 1)
+        share = (place - lengths[index - 1]) / (lengths[index] - lengths[index - 1])
+
+        return tuple(a + (b - a) * share for a, b in zip(way[index - 1], way[index], strict=True))
+
+    found, start = [], 0
+    while start < lengths[-1] - 40:
+        end = min(start + DASH, lengths[-1] - 40)
+        inside = [point for point, place in zip(way, lengths, strict=True) if start < place < end]
+        found.append([at(start), *inside, at(end)])
+        start += DASH + GAP
+
+    return found, (at(lengths[-1] - 60), way[-1])
+
+
+def arrows(model, cut):
+    ink = model.material("sound", "ffffff", roughness=1.0)
+    for number, way in enumerate(cut.data["paths"], start=1):
+        pieces, (base, tip) = dashes(way)
+        curve = bpy.data.curves.new(f"sound-{number}", "CURVE")
+        curve.dimensions, curve.bevel_depth, curve.bevel_resolution, curve.use_fill_caps = "3D", TUBE / 1000, 4, True
+        for piece in pieces:
+            spline = curve.splines.new("POLY")
+            spline.points.add(len(piece) - 1)
+            for point, target in zip(spline.points, piece, strict=True):
+                point.co = (*cut.place(*target, -TUBE), 1)
+        curve.materials.append(ink)
+        line = bpy.data.objects.new(curve.name, curve)
+
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=0.021, radius2=0, depth=0.06)
+        start, end = cut.place(*base, -TUBE), cut.place(*tip, -TUBE)
+        bm.transform(Matrix.Translation((start + end) / 2) @ (end - start).to_track_quat("Z", "Y").to_matrix().to_4x4())
+        head = model.mesh_object(f"tip-{number}", bm, "Sound", ink)
+
+        model.collections["Sound"].objects.link(line)
+        for obj in (line, head):
+            obj.visible_shadow = False
+
+    return ink
+
+
+class Pictures(common.Previews):
+    """The studio of the other previews, a little closer, with arrows that stand out from either ground."""
+
+    def __init__(self, model, out_dir, colours, ink, lens, quick):
+        super().__init__(model, out_dir)
+        self.colours, self.ink, self.lens, self.quick = colours, ink, lens, quick
+
+    def _render(self, path, res, hidden, out_dir=None):
+        colour = self.colours["-light" if path.endswith("-light.png") else ""]["ink"]
+        self.ink.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = \
+            materials.hex_to_linear_rgba(colour.lstrip("#"))
+        self.camera.data.lens = self.lens
+        if self.quick:
+            self.model.scene.cycles.samples = 24
+            res = (res[0] // 2, res[1] // 2)
+        super()._render(path, res, hidden, out_dir)
+
+
+def main(source, out_dir, quick):
+    with open(source, encoding="utf-8") as file:
+        data = json.load(file)
+    name = os.path.splitext(os.path.basename(source))[0]
+    cut = Cut(data)
+    model = common.Model(name, ["Box", "Air", "Driver", "Sound"])
+    box(model, cut)
+    speaker(model, cut)
+    ink = arrows(model, cut)
+    model.metadata(*cut.size(), provenance="Our own example, not a building plan", source=os.path.basename(source))
+    direction, lens = VIEWS[data["seen"]]
+    Pictures(model, out_dir, data["colours"], ink, lens, quick).studio({name: (direction, ())}, banana=False)
+
+
+if __name__ == "__main__":
+    given = sys.argv[sys.argv.index("--") + 1:]
+    main(*given[:2], quick="--quick" in given)

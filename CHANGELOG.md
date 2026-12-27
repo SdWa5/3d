@@ -77,6 +77,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.172.0] - 2026-12-27
+
+### Added
+
+- `docs/enclosures/`: a page on nine types of speaker enclosures, each cut open in 2D and in 3D with its driver, its
+  chambers and ports and the way of the sound. It is also a page of sdwa5.org/docs
+- `tools/enclosures/`, which draws those pictures from one data file per type
+
+### Changed
+
+- The first sentence of every speaker page links the type of its enclosure
+- `docs/measuring.md` is named "Measuring the size and weight of a cabinet" and links the page on measuring its sound
+- `blender/standalone/common.py`: a picture can leave out the banana
+
 ## [0.171.0] - 2026-12-27
 
 ### Changed

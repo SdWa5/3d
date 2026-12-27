@@ -59,6 +59,20 @@ your own lighting and render normally. Two things are already taken care of:
 * Materials come from one shared set, so cabinets from different specs match each other under the
   same light.
 
+## Drawing the enclosure types
+
+Every type on [Speaker enclosure types](enclosures/README.md) is one small file in
+[`tools/enclosures/types/`](../tools/enclosures/types/), and both of its cuts are drawn from it.
+[`shapes.py`](../tools/enclosures/shapes.py) explains the format. Its tests keep a drawing from showing a box that would
+not work: no panel stands in the way of the sound, a horn only widens, and volume and tuning are those of a bass box.
+
+```bash
+python3 -m venv tools/enclosures/.venv
+tools/enclosures/.venv/bin/pip install -r tools/enclosures/requirements.txt
+tools/enclosures/draw.sh --quick scoop   # a coarse look, in build/enclosures/render/
+tools/enclosures/draw.sh scoop           # the pictures of the page, of every type when none is named
+```
+
 ## What the build scripts do
 
 | Script | Job |

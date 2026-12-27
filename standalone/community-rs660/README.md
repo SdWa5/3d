@@ -2,7 +2,8 @@
 
 ![The RS660, cut away](preview-cutaway.png)
 
-A three-way trapezoid top from 1995, 514 × 857 × 514 mm, modelled by hand from its data sheet.
+A three-way trapezoid [horn top](../../docs/enclosures/README.md#straight-horn) from 1995, 514 × 857 × 514 mm, modelled
+by hand from its data sheet.
 
 | | |
 |---|---|

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" font-family="Arial, Liberation Sans, sans-serif" font-size="20">
+<title>Sealed box, cut open, seen from the side</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#e8e8f0"/></marker></defs>
+<rect width="640" height="480" fill="#08080c"/>
+<path d="M455.5 393.9L449.4 399.8L449.4 400.7L441.7 400.7L441.7 440.2L41.3 440.2L41.3 39.8L441.7 39.8L441.7 79.3L449.4 79.3L449.4 80.2L455.5 86.1L455.5 91.3L449.8 98.9L384.0 201.6L368.1 201.6L368.1 152.6L315.7 152.6L315.7 240.0L315.7 327.4L368.1 327.4L368.1 278.4L384.0 278.4L449.8 381.1L455.5 388.7Z" fill="#6e3315"/>
+<path d="M455.5 26.0L455.5 79.3L441.7 79.3L441.7 39.8L41.3 39.8L41.3 440.2L441.7 440.2L441.7 400.7L455.5 400.7L455.5 454.0L27.5 454.0L27.5 26.0Z" fill="#c9a27a" fill-rule="evenodd"/>
+<path d="M397.8 268.0L385.6 278.4L368.1 278.4L368.1 327.4L315.7 327.4L315.7 240.0L315.7 152.6L368.1 152.6L368.1 201.6L385.6 201.6L397.8 212.0L403.1 240.0Z" fill="#b9b9c6"/>
+<path d="M457.8 391.7L449.8 381.1L383.7 277.9L387.5 275.5L453.6 378.5L463.9 392.3L454.0 401.7L454.0 414.7L449.4 414.7L449.4 399.8ZM449.4 65.3L454.0 65.3L454.0 78.3L463.9 87.7L453.6 101.5L387.5 204.5L383.7 202.1L449.8 98.9L457.8 88.3L449.4 80.2Z" fill="#b9b9c6"/>
+<path d="M364.5 324.0L368.3 320.2L436.2 388.2L452.4 398.5L449.5 403.0L432.8 392.4ZM449.5 77.0L452.4 81.5L436.2 91.8L368.3 159.8L364.5 156.0L432.8 87.6Z" fill="#b9b9c6"/>
+<path d="M447.9 240.0L562.5 240.0" fill="none" stroke="#e8e8f0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>
+<g fill="#e8e8f0" text-anchor="middle">
+<text x="168.9" y="380.8">Rear chamber</text>
+</g>
+<g fill="#e8e8f0">
+<text x="572.5" y="247.0">Cone</text>
+</g>
+</svg>

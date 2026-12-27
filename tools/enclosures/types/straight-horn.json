@@ -1,0 +1,13 @@
+{
+  "name": "Straight horn",
+  "seen": "from the side",
+  "depth": 900,
+  "height": 900,
+  "width": 560,
+  "openings": {"front": [[18, 882]]},
+  "panels": [[[900, 880], [620, 720], [300, 660], [300, 240], [620, 180], [900, 20]]],
+  "borders": [],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[165, 790]]}, {"name": "Horn", "kind": "horn", "at": [[690, 330]]}],
+  "driver": {"inch": 18, "at": [309, 450], "faces": [1, 0]},
+  "paths": [{"by": "Horn", "way": [[330, 450], [500, 450], [700, 450], [1060, 450]]}]
+}
