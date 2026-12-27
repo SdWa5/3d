@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Build;
 
 use App\Build\BuildPlan;
+use App\Spec\InvalidSpecException;
 use App\Tests\Support\SpecFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +63,7 @@ final class BuildPlanTest extends TestCase
     {
         $plan = BuildPlan::forSpec(SpecFactory::spec(), '/build/glb/top-a.glb', '/build/blend/top-a.blend');
 
-        self::assertSame(15, $plan['plan_version']);
+        self::assertSame(16, $plan['plan_version']);
         self::assertNull($plan['geometry']['transport_m'], 'a device that packs as it stands builds no packed collection');
         self::assertSame('top-a', $plan['id']);
         self::assertSame('box', $plan['geometry']['shape']);
@@ -88,6 +89,22 @@ final class BuildPlanTest extends TestCase
      * The tubes reach the bpy side, which is the whole reason `plan_version` went to 2: a plan carrying a truss
      * block is one an older builder would silently draw as a box.
      */
+    public function testAFinishReachesThePlanOnlyWhereTheSpecNamesIt(): void
+    {
+        $plan = static fn (array $appearance): array => BuildPlan::forSpec(
+            SpecFactory::spec(['appearance' => $appearance]),
+            '/g.glb',
+            '/b.blend',
+        );
+
+        self::assertNull($plan(['color' => '#141414'])['appearance']['finish']);
+        self::assertSame('textured', $plan(['finish' => 'textured'])['appearance']['finish']);
+
+        $this->expectException(InvalidSpecException::class);
+        $this->expectExceptionMessage('appearance.finish');
+        $plan(['finish' => 'glossy']);
+    }
+
     public function testATrussCarriesItsTubesIntoThePlan(): void
     {
         $plan = BuildPlan::forSpec(

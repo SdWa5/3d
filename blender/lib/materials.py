@@ -5,6 +5,8 @@ light the same way and a colour scheme can later be changed in one place instead
 Hex colours from the specs are sRGB; Blender works in linear, so they are converted.
 """
 
+import os
+
 import bpy
 
 CABINET = "sdwa5-cabinet"
@@ -81,6 +83,46 @@ def _principled(name, color, roughness, metallic=0.0, emission_strength=0.0, spe
     return material
 
 
+# Textured paint: how much of a cabinet the tile covers. The tile is a normal map that repeats without a seam, made by
+# `tools/paint-tile.py`.
+PAINT_TILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textured-paint.jpg")
+PAINT_TILE_M = 0.08
+
+
+def _textured(material):
+    """The fine relief of textured paint, on the UVs in metres that `lay_out()` gives a part.
+
+    An image rather than a formula, because only an image survives the glTF export.
+    """
+    tree = material.node_tree
+    place = tree.nodes.new("ShaderNodeTexCoord")
+    scale = tree.nodes.new("ShaderNodeMapping")
+    scale.inputs["Scale"].default_value = (1.0 / PAINT_TILE_M, 1.0 / PAINT_TILE_M, 1.0)
+    tile = tree.nodes.new("ShaderNodeTexImage")
+    tile.image = bpy.data.images.load(PAINT_TILE, check_existing=True)
+    tile.image.colorspace_settings.name = "Non-Color"
+    tile.image.pack()
+    relief = tree.nodes.new("ShaderNodeNormalMap")
+    tree.links.new(place.outputs["UV"], scale.inputs["Vector"])
+    tree.links.new(scale.outputs["Vector"], tile.inputs["Vector"])
+    tree.links.new(tile.outputs["Color"], relief.inputs["Color"])
+    tree.links.new(relief.outputs["Normal"], tree.nodes["Principled BSDF"].inputs["Normal"])
+
+
+def lay_out(obj):
+    """UVs in metres for a painted part, with every face seen along the axis it faces most."""
+    if not any(slot.material and slot.material.name == CABINET for slot in obj.material_slots):
+        return
+    mesh = obj.data
+    layer = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+    for polygon in mesh.polygons:
+        facing = max(range(3), key=lambda axis: abs(polygon.normal[axis]))
+        across, up = [axis for axis in range(3) if axis != facing]
+        for index in polygon.loop_indices:
+            point = mesh.vertices[mesh.loops[index].vertex_index].co
+            layer.data[index].uv = (point[across], point[up])
+
+
 def build_set(appearance):
     """Create the material set for one device from its `appearance` plan section.
 
@@ -90,6 +132,10 @@ def build_set(appearance):
     # A horn flare is part of the front, so a cabinet with its own front colour gives its horns that colour.
     front_color = hex_to_linear_rgba(appearance.get("front_color") or appearance["color"])
     grille_color = hex_to_linear_rgba(appearance["grille"]["color"] or appearance["color"])
+
+    cabinet = _principled(CABINET, cabinet_color, roughness=0.75)
+    if appearance.get("finish") == "textured":
+        _textured(cabinet)
 
     return {
         # Every part of a cabinet takes `appearance.color` unless a baffle feature states its own `color`, which
@@ -105,7 +151,7 @@ def build_set(appearance):
         # `metallic` is dropped with the colour, not kept: it changes apparent shade more than roughness
         # does, so a metallic handle at the cabinet's own colour would still not match it. `roughness` is
         # kept, because it changes how sharp a highlight is rather than what colour the surface is.
-        CABINET: _principled(CABINET, cabinet_color, roughness=0.75),
+        CABINET: cabinet,
         GRILLE: _principled(GRILLE, grille_color, roughness=0.45),
         HANDLE: _principled(HANDLE, cabinet_color, roughness=0.5),
         # Coated paper or fibre: almost entirely diffuse, which is what makes a cone read as a cone rather

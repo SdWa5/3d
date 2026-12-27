@@ -186,6 +186,10 @@ def build(plan):
         collection.objects.link(obj)
         obj.parent = body
 
+    if plan["appearance"].get("finish") == "textured":
+        for obj in (body, *extras):
+            materials.lay_out(obj)
+
     # Everything was built in bottom-center coordinates; this puts the spec's chosen origin at
     # the world origin. Children inherit it through the parent, so only the body moves.
     body.location = geometry.origin_offset(plan)

@@ -49,28 +49,17 @@ the real cabinet rather than the generated block. The SdWa5 2×12″ top has no 
 its spec, so its `.glb` and its preview are built again when those change.
 
 ```bash
-ddev exec bin/console models:build --id=<id> -f
-cp build/glb/<id>.glb published/<id>/
+ddev exec bin/console published:build <id>          # without an id: every package
 python3 tools/check-glb.py 'published/*/*.glb'
 ```
 
-The preview is a one-cabinet scene rendered at 1200 × 900 with the default camera and lighting. A second one stands on
-a light ground, for pages in light mode. It has the same name with `-light` behind it, and
-[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. The scene file is only needed for the
-renders and is deleted afterwards.
+It builds the model, draws the pictures and replaces the `.glb` files. The pictures are 1200 × 900 from the default
+camera. `preview-closed.png` stands on the dark stage, and `preview-closed-light.png` on a light ground for pages in
+light mode. [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. A speaker whose spec has a
+grille gets the same two with the grille on, as `preview-grille.png` and `preview-grille-light.png`.
 
-For a speaker whose spec has a grille, copy `build/glb/<id>-grille.glb` as well, and draw both pictures once more with
-`--grilles` as `preview-grille.png` and `preview-grille-light.png`.
-
-```bash
-printf 'id: preview-%s\nname: "Preview"\n\nplacements:\n  - id: one\n    device: %s\n    at: [ 0.0, 0.0 ]\n' <id> <id> \
-  > scenes/preview-<id>.yaml
-ddev exec bin/console scene:build preview-<id>
-ddev exec bin/console scene:render preview-<id> -r 1200x900 --samples 128 -o published/<id>/preview-closed.png
-ddev exec bin/console scene:render preview-<id> -r 1200x900 --samples 128 -l studio-light \
-  -o published/<id>/preview-closed-light.png
-rm scenes/preview-<id>.yaml
-```
+A model file is only replaced and never added, so a package without one stays without. The first one of a new package
+is copied from `build/glb/` by hand.
 
 A FreeCAD model is meshed into its STL as [`meshes/README.md`](../meshes/README.md#converting-cad--ddev-mesh-convert)
 describes.

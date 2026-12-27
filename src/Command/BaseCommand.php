@@ -14,6 +14,7 @@ use App\Spec\SpecLoader;
 use App\Spec\SpecValidator;
 use App\Spec\Violation;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
@@ -235,5 +236,22 @@ abstract class BaseCommand extends Command
         return static function (string $chunk) use ($output): void {
             $output->write($chunk);
         };
+    }
+
+    /**
+     * Run another command of this application, for one that is made of others.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    protected function delegate(string $name, array $arguments, OutputInterface $output): int
+    {
+        $application = $this->getApplication();
+        if (null === $application) {
+            $this->io->error($this->getName().' has to run through the application, so it can find the other commands');
+
+            return self::FAILURE;
+        }
+
+        return $application->find($name)->run(new ArrayInput($arguments), $output);
     }
 }

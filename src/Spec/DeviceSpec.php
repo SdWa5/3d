@@ -98,6 +98,8 @@ final class DeviceSpec
          * and every horn flare take this colour, while a feature that states its own `color` keeps that.
          */
         public readonly ?string $frontColor = null,
+        /** What the paint of the cabinet is like, or null where nobody has said. */
+        public readonly ?Finish $finish = null,
         /**
          * The wheels the cabinet rolls on, drawn outside its declared box. See {@see Castors}.
          */
@@ -206,6 +208,7 @@ final class DeviceSpec
             carriedOn: $reader->optionalString('carried_on'),
             notes: $reader->optionalString('notes'),
             frontColor: $appearance?->optionalString('front_color'),
+            finish: $appearance?->has('finish') ? $appearance->requireEnum('finish', Finish::class) : null,
             castors: Castors::fromReader($physical->optionalSection('castors')),
             power: Power::fromReader($audio?->optionalSection('power_w')),
             mouthSide: true === $audio?->has('mouth_side') ? $audio->requireEnum('mouth_side', MouthSide::class) : null,
@@ -334,6 +337,7 @@ final class DeviceSpec
             carriedOn: $this->carriedOn,
             notes: $this->notes,
             frontColor: $this->frontColor,
+            finish: $this->finish,
             castors: $this->castors,
             power: $this->power,
             mouthSide: $this->mouthSide,

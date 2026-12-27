@@ -37,6 +37,7 @@ geometry:
 appearance:
   # Birch plywood with a weatherproof black textured finish.
   color: "#141414"
+  finish: textured
 
 physical:
   weight_kg: 68.0

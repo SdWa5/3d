@@ -77,6 +77,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.170.0] - 2026-12-27
+
+### Added
+
+- `appearance.finish: textured` gives a cabinet the fine relief of textured paint (Strukturlack), in pictures and in the
+  exported models. All six kinds of our own cabinets have it. Its size is an estimate, see `docs/sources.md`
+- `published:build` draws the pictures of the packages in `published/` again and replaces their `.glb` files
+- `tools/paint-tile.py`, which wrote the tile `blender/lib/textured-paint.jpg`
+
+### Changed
+
+- The five speaker pages show the textured paint, and their model files carry it
+
+### Removed
+
+- TODO: SCN-20 and TOOL-28, both done
+
 ## [0.169.0] - 2026-12-27
 
 ### Added

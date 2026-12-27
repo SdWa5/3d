@@ -815,6 +815,12 @@ Its HF drivers are drawn after the PRV D280Ti-B's datasheet, which states 115 mm
 in it gives a zinc plate of 105 mm in front, 15 mm of magnet and a cover of 90 mm. The zinc is drawn 3.8 times as
 bright as the magnet, as on the datasheet's photograph.
 
+### The textured paint of our own cabinets
+
+All six kinds have real textured paint (Strukturlack), as the owner stated on 2026-12-26. They state it as
+`finish: textured`, and a spec without a finish says nothing about its paint. **The relief is an estimate**, bumps ca.
+2.5 mm apart and up to 0.35 mm high, because nobody has measured the paint yet. A photograph with a ruler on it would.
+
 ### The handles of both kinds of top
 
 Every top has two in each side, and the self-built one's are concave squares, as the owner stated on 2026-12-24.

@@ -35,6 +35,7 @@ geometry:
 appearance:
   # Birch plywood with a weatherproof black textured finish.
   color: "#141414"
+  finish: textured
 
 physical:
   # 70 kg empty + 15 kg driver, per the comparison spreadsheet.

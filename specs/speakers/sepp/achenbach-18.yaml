@@ -29,6 +29,7 @@ geometry:
 appearance:
   # Birch plywood with a weatherproof black textured finish.
   color: "#141414"
+  finish: textured
 
 physical:
   # ESTIMATE, calculated not guessed: ~2.4 m2 of 18 mm plywood at ~680 kg/m3 = 29.4 kg, plus ~8 kg
