@@ -87,6 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `tha-fighter-horn-15`: painted black instead of bare plywood, in the model and in its four pictures
 - Moving heads are drawn round instead of with ten sides
 - `scenes/detail-check.yaml`: the two new lamps stand at the end of the row
 - The load plan counts the two moving heads. Our gear and Sepp's still fit without the generator, with 300.5 kg spare
