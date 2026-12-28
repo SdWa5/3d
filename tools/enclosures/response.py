@@ -1,4 +1,4 @@
-"""How loud every type plays from 20 to 300 Hz, calculated from its cut.
+"""How loud every type plays from 20 to 300 Hz, calculated from its cut. `ranges.py` draws it.
 
 The air of the box becomes a network. A chamber is a spring, a port or a horn is a row of short pipes with the widths
 that the cut has along the way of the sound, and every opening plays into the half space in front of the box. The cone
@@ -23,8 +23,9 @@ AIR = 1.204
 VOLTS = 2.83
 # What the wood and the joints take from the sound in a chamber and along a way.
 CHAMBER_LOSS, WAY_LOSS = 0.07, 0.01
-# How far the hearing range of a subwoofer and a kick bin is of interest, 48 steps per octave.
 FREQUENCIES = np.geomspace(20, 300, 189)
+# A box plays where its level is at most this many dB below that of its loudest note.
+DROP = 10
 # Length of the pipes along a way, and of the grid that measures how wide the cut is there, in millimetres.
 STEP, GRID, SMOOTH = 20, 4, 4
 
@@ -161,6 +162,44 @@ def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
     }
 
 
+@dataclass(frozen=True)
+class Range:
+    """From which to which note a box plays, and its mean level in between. Without a `high` it goes on above 300 Hz."""
+
+    low: float
+    high: float | None
+    level: float
+
+    def __str__(self):
+        ends = [str(round(hz) if hz < 100 else 5 * round(hz / 5)) if hz else "over 300" for hz in (self.low, self.high)]
+
+        return " to ".join(ends) + " Hz"
+
+
+def reach(level, frequencies=FREQUENCIES):
+    """The range around the loudest note. A hole that is deeper than the drop ends it."""
+    top = int(np.argmax(level))
+    under = np.flatnonzero(level < level[top] - DROP)
+
+    def crossed(index):
+        share = (level[top] - DROP - level[index]) / (level[index + 1] - level[index])
+
+        return float(frequencies[index] * (frequencies[index + 1] / frequencies[index]) ** share)
+
+    before, after = under[under < top], under[under > top]
+    first, last = before[-1] + 1 if before.size else 0, after[0] if after.size else len(level)
+
+    return Range(crossed(first - 1) if before.size else frequencies[0], crossed(last - 1) if after.size else None,
+                 float(level[first:last].mean()))
+
+
+def level_of(name):
+    """The level of a type at every frequency."""
+    data = load(name)
+
+    return solve(network(data, shapes(data)))["level"]
+
+
 class Ways:
     """A part of the air as rows of short pipes along the ways through it."""
 
@@ -286,5 +325,5 @@ def network(data, parts, driver=DRIVER):
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or names():
-        data = load(name)
-        print(name, network(data, shapes(data)))
+        found = reach(level_of(name))
+        print(f"{name:22} {str(found):20} {found.level:.0f} dB")

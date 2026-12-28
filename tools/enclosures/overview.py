@@ -16,8 +16,8 @@ COLUMNS, WIDTH, HEIGHT, NAME, GAP = 3, 640, 480, 76, 12
 
 
 def in_order(folder):
-    """The types as the page shows them, read off its drawings."""
-    return re.findall(r"\]\(([a-z-]+)\.svg\)", (folder / "README.md").read_text(encoding="utf-8"))
+    """The types as the page shows them, read off its pictures in 3D."""
+    return re.findall(r"\]\(([a-z-]+)-cutaway\.webp\)", (folder / "README.md").read_text(encoding="utf-8"))
 
 
 def main(folder):

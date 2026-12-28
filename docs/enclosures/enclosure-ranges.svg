@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="602" viewBox="0 0 520 602" font-family="Arial, Liberation Sans, sans-serif" font-size="16" fill="#e8e8f0">
+<title>Range, mean level and size of every type</title>
+<rect width="520" height="602" fill="#08080c"/>
+<path d="M20.0 40V568" stroke="#3a3a46"/>
+<path d="M91.9 40V568" stroke="#3a3a46"/>
+<path d="M182.4 40V568" stroke="#3a3a46"/>
+<path d="M305.3 40V568" stroke="#3a3a46"/>
+<path d="M428.1 40V568" stroke="#3a3a46"/>
+<path d="M500.0 40V568" stroke="#3a3a46"/>
+<g stroke="#08080c" stroke-width="6" paint-order="stroke">
+<text x="374.0" y="24" text-anchor="end">Range</text>
+<text x="436.0" y="24" text-anchor="end">Level</text>
+<text x="500.0" y="24" text-anchor="end">Size</text>
+<text x="20.0" y="58" text-anchor="start">Sealed box</text>
+<text x="374.0" y="58" text-anchor="end">43 to over 300 Hz</text>
+<text x="436.0" y="58" text-anchor="end">95 dB</text>
+<text x="500.0" y="58" text-anchor="end">180 l</text>
+<text x="20.0" y="102" text-anchor="start">Bass reflex</text>
+<text x="374.0" y="102" text-anchor="end">27 to over 300 Hz</text>
+<text x="436.0" y="102" text-anchor="end">96 dB</text>
+<text x="500.0" y="102" text-anchor="end">230 l</text>
+<text x="20.0" y="146" text-anchor="start">Passive radiator</text>
+<text x="374.0" y="146" text-anchor="end">29 to over 300 Hz</text>
+<text x="436.0" y="146" text-anchor="end">96 dB</text>
+<text x="500.0" y="146" text-anchor="end">230 l</text>
+<text x="20.0" y="190" text-anchor="start">Bandpass</text>
+<text x="374.0" y="190" text-anchor="end">31 to 71 Hz</text>
+<text x="436.0" y="190" text-anchor="end">95 dB</text>
+<text x="500.0" y="190" text-anchor="end">310 l</text>
+<text x="20.0" y="234" text-anchor="start">Sixth-order bandpass</text>
+<text x="374.0" y="234" text-anchor="end">31 to 110 Hz</text>
+<text x="436.0" y="234" text-anchor="end">98 dB</text>
+<text x="500.0" y="234" text-anchor="end">290 l</text>
+<text x="20.0" y="278" text-anchor="start">Straight horn</text>
+<text x="374.0" y="278" text-anchor="end">74 to over 300 Hz</text>
+<text x="436.0" y="278" text-anchor="end">102 dB</text>
+<text x="500.0" y="278" text-anchor="end">450 l</text>
+<text x="20.0" y="322" text-anchor="start">Folded horn</text>
+<text x="374.0" y="322" text-anchor="end">54 to over 300 Hz</text>
+<text x="436.0" y="322" text-anchor="end">102 dB</text>
+<text x="500.0" y="322" text-anchor="end">400 l</text>
+<text x="20.0" y="366" text-anchor="start">Folded horn hybrid</text>
+<text x="374.0" y="366" text-anchor="end">44 to over 300 Hz</text>
+<text x="436.0" y="366" text-anchor="end">102 dB</text>
+<text x="500.0" y="366" text-anchor="end">400 l</text>
+<text x="20.0" y="410" text-anchor="start">W-bin</text>
+<text x="374.0" y="410" text-anchor="end">40 to over 300 Hz</text>
+<text x="436.0" y="410" text-anchor="end">103 dB</text>
+<text x="500.0" y="410" text-anchor="end">540 l</text>
+<text x="20.0" y="454" text-anchor="start">Scoop</text>
+<text x="374.0" y="454" text-anchor="end">37 to 110 Hz</text>
+<text x="436.0" y="454" text-anchor="end">102 dB</text>
+<text x="500.0" y="454" text-anchor="end">520 l</text>
+<text x="20.0" y="498" text-anchor="start">Tapped horn</text>
+<text x="374.0" y="498" text-anchor="end">46 to 200 Hz</text>
+<text x="436.0" y="498" text-anchor="end">101 dB</text>
+<text x="500.0" y="498" text-anchor="end">430 l</text>
+<text x="20.0" y="542" text-anchor="start">Paraflex</text>
+<text x="374.0" y="542" text-anchor="end">35 to 125 Hz</text>
+<text x="436.0" y="542" text-anchor="end">102 dB</text>
+<text x="500.0" y="542" text-anchor="end">480 l</text>
+</g>
+<path d="M155.1 66H502.0l8 4l-8 4H155.1Z" fill="#257de0"/>
+<path d="M74.8 110H502.0l8 4l-8 4H74.8Z" fill="#257de0"/>
+<path d="M85.4 154H502.0l8 4l-8 4H85.4Z" fill="#257de0"/>
+<path d="M98.7 198H245.0v8H98.7Z" fill="#257de0"/>
+<path d="M99.8 242H325.9v8H99.8Z" fill="#257de0"/>
+<path d="M250.8 286H502.0l8 4l-8 4H250.8Z" fill="#257de0"/>
+<path d="M197.7 330H502.0l8 4l-8 4H197.7Z" fill="#257de0"/>
+<path d="M159.0 374H502.0l8 4l-8 4H159.0Z" fill="#257de0"/>
+<path d="M143.5 418H502.0l8 4l-8 4H143.5Z" fill="#257de0"/>
+<path d="M127.0 462H319.8v8H127.0Z" fill="#257de0"/>
+<path d="M166.6 506H430.3v8H166.6Z" fill="#257de0"/>
+<path d="M120.0 550H347.6v8H120.0Z" fill="#257de0"/>
+<path d="M20 568H500" stroke="#e8e8f0"/>
+<path d="M20.0 568v6" stroke="#e8e8f0"/>
+<text x="20.0" y="592" text-anchor="middle">20</text>
+<path d="M91.9 568v6" stroke="#e8e8f0"/>
+<text x="91.9" y="592" text-anchor="middle">30</text>
+<path d="M182.4 568v6" stroke="#e8e8f0"/>
+<text x="182.4" y="592" text-anchor="middle">50</text>
+<path d="M305.3 568v6" stroke="#e8e8f0"/>
+<text x="305.3" y="592" text-anchor="middle">100</text>
+<path d="M428.1 568v6" stroke="#e8e8f0"/>
+<text x="428.1" y="592" text-anchor="middle">200</text>
+<path d="M500.0 568v6" stroke="#e8e8f0"/>
+<text x="500.0" y="592" text-anchor="middle">300</text>
+<text x="464.1" y="592" text-anchor="middle">Hz</text>
+</svg>

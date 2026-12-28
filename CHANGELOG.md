@@ -79,6 +79,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.173.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the sixth-order bandpass, the passive radiator and the Paraflex, each cut open in 2D and in 3D
+- `docs/enclosures/`: a graph of the level of every type with the range it reaches, and one graph that compares the
+  ranges, mean levels and sizes of all twelve
+- `tools/enclosures/response.py`, which calculates the level of a box from its cut, and `ranges.py`, which draws the
+  graphs
+
+### Changed
+
+- `tools/enclosures/`: a type can have a passive radiator, and two ways that share a mouth. The view of a tall slim box
+  shows all of it
+
 ## [0.172.1] - 2026-12-27
 
 ### Fixed

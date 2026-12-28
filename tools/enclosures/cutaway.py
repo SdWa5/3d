@@ -218,6 +218,9 @@ def main(source, out_dir, quick):
     ink = arrows(model, cut)
     model.metadata(*cut.size(), provenance="Our own example, not a building plan", source=os.path.basename(source))
     direction, lens = VIEWS[data["seen"]]
+    # The studio stands as far away as the box is large, so a tall slim one needs a wider view.
+    _, height, _ = cut.size()
+    lens = min(lens, 43.5 * math.hypot(*cut.size()) / height)
     Pictures(model, out_dir, data["colours"], ink, lens, quick).studio({name: (direction, ())}, banana=False)
 
 
