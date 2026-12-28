@@ -5,13 +5,16 @@
 
 import math
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from overview import in_order
 from ranges import graphs
 from response import (
     AIR,
+    AIR_SPEED,
     DRIVER,
     FREQUENCIES,
     LOUD,
@@ -121,21 +124,23 @@ class LimitTest(unittest.TestCase):
 class RangeTest(unittest.TestCase):
     def test_a_range_ends_where_the_level_crosses_the_limit(self):
         middle = FREQUENCIES[96]
-        found = reach(LOUD + 10 - 40 * np.abs(np.log2(FREQUENCIES / middle)))
-        self.assertAlmostEqual(middle / 2 ** 0.25, found.low, places=6)
-        self.assertAlmostEqual(middle * 2 ** 0.25, found.high, places=6)
-        self.assertEqual("from 42 to 60 Hz", str(found))
+        found = reach(LOUD + 10 - 20 * np.abs(np.log2(FREQUENCIES / middle)))
+        self.assertAlmostEqual(middle / 2 ** 0.5, found.low, places=6)
+        self.assertAlmostEqual(middle * 2 ** 0.5, found.high, places=6)
+        self.assertEqual("from 36 to 71 Hz", str(found))
 
-    def test_a_hole_ends_a_range_and_the_widest_one_counts(self):
-        level = np.full(len(FREQUENCIES), LOUD + 5.0)
+    def test_a_range_ends_at_the_first_gap_even_if_the_level_there_is_still_over_the_limit(self):
+        level = np.full(len(FREQUENCIES), LOUD + 15.0)
         level[FREQUENCIES < 40] = LOUD - 10
-        level[(FREQUENCIES > 60) & (FREQUENCIES < 64)] = LOUD - 6
-        level[(FREQUENCIES > 90) & (FREQUENCIES < 93)] = LOUD + 1
-        first, last = ranges(level)
-        self.assertTrue(39 < first.low < 41 and 59 < first.high < 61, first)
-        self.assertEqual(last, reach(level))
-        self.assertIsNone(last.high)
-        self.assertEqual("from 64 Hz up", str(last))
+        level[(FREQUENCIES > 60) & (FREQUENCIES < 64)] = LOUD + 10
+        level[(FREQUENCIES > 90) & (FREQUENCIES < 93)] = LOUD + 5
+        level[(FREQUENCIES > 120) & (FREQUENCIES < 124)] = LOUD - 5
+        self.assertEqual(2, len(ranges(level)))
+        self.assertEqual("from 40 to 90 Hz", str(reach(level)))
+
+    def test_only_front_and_back_of_the_cone_against_each_other_make_a_gap(self):
+        ended = {name for name in names() if reach(levels_of(name)[0]) != ranges(levels_of(name)[0])[0]}
+        self.assertEqual({"paraflex", "scoop", "tapped-horn"}, ended)
 
 
 class PageTest(unittest.TestCase):
@@ -149,6 +154,33 @@ class PageTest(unittest.TestCase):
         self.assertEqual(names(), sorted(in_order(PAGE)))
         for name in names():
             self.assertIn(f"over {LOUD} dB {reach(levels_of(name)[0])}]({name}-range.svg)", page)
+
+    def test_the_page_says_where_two_types_start_with_other_assumptions(self):
+        def start(name, driver=DRIVER, limit=LOUD, air=AIR_SPEED):
+            with patch("response.AIR_SPEED", air):
+                return f"{ranges(loudest(box(name), driver), limit)[0].low:.0f} Hz"
+
+        page = (PAGE / "README.md").read_text(encoding="utf-8")
+        for words, other in {
+            f"34 m/s in the port, {LOUD} dB": {},
+            "Two side by side": {"limit": LOUD - 6},
+            "900 W and 9 mm of travel": {"driver": replace(DRIVER, power=900, travel=0.009)},
+            "17 m/s": {"air": 17},
+            "117 dB": {"limit": 117},
+        }.items():
+            self.assertIn(f"{words} | {start('sealed', **other)} | {start('bass-reflex', **other)} |", page)
+
+    def test_the_page_says_where_a_data_sheet_would_let_our_examples_start(self):
+        def start(name, below):
+            level = solve(box(name))["level"]
+            average = level[(FREQUENCIES >= 40) & (FREQUENCIES <= 120)].mean()
+
+            return f"{ranges(level, average - below)[0].low:.0f} Hz"
+
+        page = " ".join((PAGE / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn(f"our bass reflex box starts at {start('bass-reflex', 10)} and our tapped horn at "
+                      f"{start('tapped-horn', 10)}. Our folded horn starts at {start('folded-horn', 10)},", page)
+        self.assertIn(f"Within 3 dB of its average, our example starts at {start('w-bin', 3)}.", page)
 
 
 class BoxTest(unittest.TestCase):

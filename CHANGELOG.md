@@ -90,6 +90,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.176.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the graphs name what they assume, and the page shows how far each assumption moves the start of
+  two types and where our examples start when they are counted like in a data sheet
+
+### Changed
+
+- `docs/enclosures/`: a range ends at the first gap, where front and back of the cone cancel each other. That of the
+  tapped horn ends at 160 Hz, those of the scoop and the Paraflex at 105 and 125 Hz, and what a box plays above its gap
+  is drawn pale
+
 ## [0.175.0] - 2026-12-28
 
 ### Added
