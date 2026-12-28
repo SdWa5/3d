@@ -147,6 +147,24 @@ final class PublishedModelsTest extends TestCase
         }
     }
 
+    /**
+     * A sheet with other holes than its spec states would look right, so the strips of the shipped one are counted. Each
+     * is a rectangle of its own, and one more than there are holes runs each way.
+     */
+    public function testTheGrilleOfTheAchenbachHasTheHolesThatItsSpecStates(): void
+    {
+        $spec = Yaml::parseFile(\dirname(self::root()).'/specs/speakers/sepp/achenbach-18.yaml');
+        $grille = array_column($spec['audio']['layout']['features'], null, 'kind')['grille'];
+        $holes = (int) round(($grille['mouth_m'][0] - ($grille['pitch_m'] - $grille['hole_m'])) / $grille['pitch_m']);
+        self::assertSame(56, $holes);
+
+        $gltf = self::gltf('achenbach-18/achenbach-18-grille.glb');
+        $sheets = array_values(array_filter($gltf['nodes'], static fn (array $node): bool => isset($node['extras']['sdwa5_grille'])));
+        self::assertCount(1, $sheets);
+        $corners = $gltf['meshes'][$sheets[0]['mesh']]['primitives'][0]['attributes']['POSITION'];
+        self::assertSame(2 * ($holes + 1) * 4, $gltf['accessors'][$corners]['count']);
+    }
+
     #[DataProvider('models')]
     public function testAMeshOverrideLiesInsideItsPackage(string $id): void
     {

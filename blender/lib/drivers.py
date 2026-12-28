@@ -89,8 +89,8 @@ _LINING_THICKNESS_M = 0.002
 # the wall, and as close as a real grille sits.
 _GRILLE_STANDOFF_M = 0.012
 
-# Every grille is drawn as one sheet: square holes this wide, every so often. It is the owner's choice of 2026-12-26
-# from drawings of both speakers with a grille. A real sheet that differs is named in its spec's comments.
+# A grille is drawn as one sheet with square holes this wide, every so often, unless its spec states its own. It is the
+# owner's choice of 2026-12-26 from drawings of both speakers with a grille.
 GRILLE_HOLE_M = 0.010
 GRILLE_PITCH_M = 0.012
 
@@ -916,11 +916,12 @@ def _punched_sheet(name, centre, front_y, feature, material, pivot, tilt):
     `tilt` turns the sheet with the cell wall it covers.
     """
     mouth, dome = feature["mouth_m"], feature.get("dome_m") or 0.0
-    web = GRILLE_PITCH_M - GRILLE_HOLE_M
+    pitch = feature.get("pitch_m") or GRILLE_PITCH_M
+    web = pitch - (feature.get("hole_m") or GRILLE_HOLE_M)
     steps = _GRILLE_DOME_STEPS if dome else 1
     verts, faces = [], []
     for level, (across, along) in enumerate((mouth, mouth[::-1])):
-        holes = max(1, round((across - web) / GRILLE_PITCH_M))
+        holes = max(1, round((across - web) / pitch))
         for index in range(holes + 1):
             near = -across / 2.0 + index * (across - web) / holes
             half = along / 2.0
