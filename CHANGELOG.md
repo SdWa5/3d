@@ -80,6 +80,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.174.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the graphs show boxes with a port with three quarters of it closed, too, and the page names the
+  ranges of five real boxes
+- `tools/enclosures/response.py`: the loudest level of a box, limited by the travel and the power of its driver, by the
+  air in its ports and by the travel of a passive cone
+
+### Changed
+
+- `docs/enclosures/`: the graphs show the loudest level from 12 to 200 Hz and the range over 120 dB, no longer the level
+  at 2.83 V and the range within 10 dB of the loudest note
+- `docs/enclosures/`: the horn of the tapped horn is 2.5 m long
+- `docs/enclosures/`: the method is checked against the tunings of the SKRAM, too
+
+### Fixed
+
+- `docs/signal-chain.md`, `docs/spec-format.md`: the SKRAM covers 20 to 120 Hz, as in its spec
+
 ## [0.173.0] - 2026-12-28
 
 ### Added

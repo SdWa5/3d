@@ -1,12 +1,12 @@
-"""How loud every type plays from 20 to 300 Hz, calculated from its cut. `ranges.py` draws it.
+"""How loud every type gets from 12 to 200 Hz, calculated from its cut. `ranges.py` draws it.
 
 The air of the box becomes a network. A chamber is a spring, a port or a horn is a row of short pipes with the widths
 that the cut has along the way of the sound, and every opening plays into the half space in front of the box. The cone
-drives the air on both of its sides. All types hold the same driver and get the same voltage, so their curves compare.
-Sound travels along the ways only, which holds as long as its wavelength is long compared with their width. That ends
-at about 300 Hz.
+drives the air on both of its sides. All types hold the same driver, so their curves compare. The voltage rises until
+the cone, the driver's power or the air in a port gives out. Sound travels along the ways only, which holds as long as
+its wavelength is long compared with their width.
 
-    python response.py [TYPE…]    prints the range of every type and its mean level in it
+    python response.py [TYPE…]    prints where every type gets loud, as drawn and with most of its port closed
 """
 
 import sys
@@ -21,11 +21,17 @@ from shapes import PANEL, drivers, load, names, pieces, placed, shapes, spans
 SOUND = 343.0
 AIR = 1.204
 VOLTS = 2.83
+# How fast the air in a port may move, a tenth of the speed of sound. Faster air gets noisy and loses level.
+AIR_SPEED = 34
+# A passive cone moves up to this many times as far as the driver.
+PASSIVE = 2
 # What the wood and the joints take from the sound in a chamber and along a way.
 CHAMBER_LOSS, WAY_LOSS = 0.07, 0.01
-FREQUENCIES = np.geomspace(20, 300, 189)
-# A box plays where its level is at most this many dB below that of its loudest note.
-DROP = 10
+FREQUENCIES = np.geomspace(12, 200, 189)
+# A box plays a note when it gets to this level at 1 m.
+LOUD = 120
+# How much of the port stays open in the box that is tuned lower.
+OPENED = 1 / 4
 # Length of the pipes along a way, and of the grid that measures how wide the cut is there, in millimetres.
 STEP, GRID, SMOOTH = 20, 4, 4
 
@@ -42,6 +48,9 @@ class Driver:
     losses: float
     area: float
     litres: float
+    travel: float
+    power: float
+    least_ohms: float
 
     def impedance(self, omega):
         """What holds the cone back, as an acoustic impedance, with the brake of the motor in it."""
@@ -59,10 +68,14 @@ class Driver:
     def pressure(self, omega):
         return self.force * VOLTS / self.coil(omega) / self.area
 
+    def volts(self):
+        """The voltage at which the sheet counts the full power."""
+        return np.sqrt(self.power * self.least_ohms)
+
 
 # Eighteen Sound 18NLW9601, https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601
 DRIVER = Driver(resonance=39, resistance=4.7, inductance=2.19e-3, force=31, mass=0.275, losses=5.7, area=0.113,
-                litres=7)
+                litres=7, travel=0.014, power=1800, least_ohms=6.1)
 
 
 @dataclass
@@ -75,6 +88,11 @@ class Network:
     ways: list = field(default_factory=list)
     cones: list = field(default_factory=list)
     openings: dict = field(default_factory=dict)
+
+    def ports(self):
+        """Every port as its chamber, its opening and its pipe."""
+        return [(start, end, pipes[0]) for start, end, pipes in self.ways
+                if start in self.chambers and end in self.openings]
 
 
 def piston(omega, area):
@@ -116,7 +134,7 @@ def way(omega, slices):
 
 
 def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
-    """The level at 1 m, how far the cone moves and what power goes in and out, at every frequency."""
+    """The level at 1 m, what cone and openings move and what power goes in and out, at 2.83 V and every frequency."""
     omega = 2 * np.pi * np.asarray(frequencies, dtype=float)
     places = {name: index for index, name in enumerate(dict.fromkeys([
         network.front, network.rear, *network.chambers, *(end for start, end, _ in network.ways),
@@ -155,6 +173,7 @@ def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
     return {
         "level": 20 * np.log10(np.abs(omega * AIR * flow.sum(axis=1) / (2 * np.pi)) / 20e-6),
         "excursion": np.abs(cone) / omega / driver.area * np.sqrt(2),
+        "flow": dict(zip(network.openings, np.abs(flow.T) * np.sqrt(2), strict=True)),
         "impedance": VOLTS / current,
         "power_in": (VOLTS * current.conj()).real,
         "power_heat": np.abs(current) ** 2 * driver.resistance,
@@ -162,42 +181,58 @@ def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
     }
 
 
+def loudest(network, driver=DRIVER, frequencies=FREQUENCIES):
+    """The level at 1 m when the cone, the driver's power or the air in a port gives out, whichever comes first."""
+    found, omega = solve(network, driver, frequencies), 2 * np.pi * frequencies
+    # Each of these is the share of a limit that 2.83 V use up, and all of them grow with the voltage.
+    used = [found["excursion"] / driver.travel, np.full(len(omega), VOLTS / driver.volts())]
+    used += [found["flow"][opening] / area / AIR_SPEED for _, opening, (_, area) in network.ports()]
+    used += [found["flow"][opening] / area / omega / (PASSIVE * driver.travel)
+             for _, opening, area, *_ in network.cones]
+
+    return found["level"] - 20 * np.log10(np.max(used, axis=0))
+
+
 @dataclass(frozen=True)
 class Range:
-    """From which to which note a box plays, and its mean level in between. Without a `high` it goes on above 300 Hz."""
+    """From which to which note a box is loud. Without a `high` it goes on above the last frequency."""
 
     low: float
     high: float | None
-    level: float
 
     def __str__(self):
-        ends = [str(round(hz) if hz < 100 else 5 * round(hz / 5)) if hz else "over 300" for hz in (self.low, self.high)]
+        low, high = (str(round(hz) if hz < 100 else 5 * round(hz / 5)) if hz else "" for hz in (self.low, self.high))
 
-        return " to ".join(ends) + " Hz"
+        return f"from {low} to {high} Hz" if high else f"from {low} Hz up"
 
 
-def reach(level, frequencies=FREQUENCIES):
-    """The range around the loudest note. A hole that is deeper than the drop ends it."""
-    top = int(np.argmax(level))
-    under = np.flatnonzero(level < level[top] - DROP)
+def ranges(level, limit=LOUD, frequencies=FREQUENCIES):
+    """Every range in which the level reaches the limit, from the bottom up."""
+    edges = np.flatnonzero(np.diff(np.concatenate([[False], level >= limit, [False]])))
 
     def crossed(index):
-        share = (level[top] - DROP - level[index]) / (level[index + 1] - level[index])
+        share = (limit - level[index]) / (level[index + 1] - level[index])
 
         return float(frequencies[index] * (frequencies[index + 1] / frequencies[index]) ** share)
 
-    before, after = under[under < top], under[under > top]
-    first, last = before[-1] + 1 if before.size else 0, after[0] if after.size else len(level)
-
-    return Range(crossed(first - 1) if before.size else frequencies[0], crossed(last - 1) if after.size else None,
-                 float(level[first:last].mean()))
+    return [Range(crossed(first - 1) if first else float(frequencies[0]),
+                  crossed(end - 1) if end < len(level) else None) for first, end in edges.reshape(-1, 2)]
 
 
-def level_of(name):
-    """The level of a type at every frequency."""
+def reach(level, frequencies=FREQUENCIES):
+    """The widest range in which a box is loud. A hole ends it."""
+    return max(ranges(level, LOUD, frequencies), key=lambda one: (one.high or frequencies[-1]) / one.low)
+
+
+def levels_of(name):
+    """The loudest level of a type, and that with most of the port behind its cone closed if it has one."""
     data = load(name)
+    parts = shapes(data)
+    boxes = [network(data, parts)]
+    if any(chamber == boxes[0].rear for chamber, *_ in boxes[0].ports()):
+        boxes.append(network(data, parts, opened=OPENED))
 
-    return solve(network(data, shapes(data)))["level"]
+    return [loudest(one) for one in boxes]
 
 
 class Ways:
@@ -249,8 +284,8 @@ class Ways:
         return [(length, volume / length) for volume in smooth]
 
 
-def network(data, parts, driver=DRIVER):
-    """The network of a box, read off its cut."""
+def network(data, parts, driver=DRIVER, opened=1):
+    """The network of a box, read off its cut. `opened` is how much of the port behind the cone stays open."""
     across, behind = spans(data)
     width = (behind - 2 * PANEL) / 1000
     inside = box(0, 0, data["depth"], across)
@@ -293,12 +328,13 @@ def network(data, parts, driver=DRIVER):
 
     for piece in (piece for part in parts["air"] if part["kind"] == "port" for piece in pieces(part["wall"])):
         left, low, right, high = piece.bounds
-        area = (high - low) / 1000 * width
         chamber = min((part for part in parts["air"] if part["name"] in result.chambers),
-                      key=lambda part: part["wall"].distance(piece))
+                      key=lambda part: part["wall"].distance(piece))["name"]
+        area = (high - low) / 1000 * width * (opened if chamber == result.rear else 1)
         # The air beyond the inner end moves along. The outer end has it in the impedance of its opening.
-        length = (right - left) / 1000 + 0.85 * np.sqrt(area / np.pi)
-        result.ways.append((chamber["name"], mouth((low + high) / 2), [(length, area)]))
+        length, opening = (right - left) / 1000 + 0.85 * np.sqrt(area / np.pi), mouth((low + high) / 2)
+        result.openings[opening] = (area, result.openings[opening][1])
+        result.ways.append((chamber, opening, [(length, area)]))
 
     for part in lines:
         middles = [LineString(path.get("line", path["way"])) & inside for path in parts["paths"]
@@ -325,5 +361,4 @@ def network(data, parts, driver=DRIVER):
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or names():
-        found = reach(level_of(name))
-        print(f"{name:22} {str(found):20} {found.level:.0f} dB")
+        print(f"{name:22}", " / ".join(str(reach(level)) for level in levels_of(name)))

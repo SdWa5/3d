@@ -1,8 +1,8 @@
-"""Draws how loud every type plays as `<type>-range.svg`, and what all of them reach as `enclosure-ranges.svg`.
+"""Draws how loud every type gets as `<type>-range.svg`, and all of them below each other as `enclosure-ranges.svg`.
 
     python ranges.py PAGE_FOLDER
 
-The folder holds the page, whose order the bars follow. Every graph also comes for light pages, as `<name>-light.svg`.
+The folder holds the page, whose order the rows follow. Every graph also comes for light pages, as `<name>-light.svg`.
 `response.py` calculates the levels.
 """
 
@@ -10,16 +10,20 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 from overview import in_order
-from response import FREQUENCIES, level_of, reach
+from response import FREQUENCIES, LOUD, levels_of, ranges, reach
 from shapes import COLOURS, load, spans
 
 WIDTH, RIGHT = 520, 500
-BLUE = "#257de0"
+BLUE, ORANGE = "#257de0", "#f47230"
 GRID = {"": "#3a3a46", "-light": "#c4c4d0"}
-LOWEST, LOUDEST = 80, 110
+MARKS = (15, 20, 30, 40, 50, 70, 100, 150, 200)
+# The levels at the lower and the upper edge of a graph, and the one at which a box appears in the overview.
+LOWEST, LOUDEST, FAINT = 90, 140, 110
 # The box that most readers know stands in the graph of every other one.
 KNOWN = "bass-reflex"
+CLOSED = "three quarters of the port closed"
 
 
 def across(hz, left):
@@ -31,13 +35,38 @@ def text(x, y, words, anchor="start"):
     return f'<text x="{x:.1f}" y="{y:g}" text-anchor="{anchor}">{words}</text>'
 
 
-def axis(left, low, ink, marks):
+def key(x, y, colour, words, width=3, opacity=1):
+    """A line of a graph and its name."""
+    return (f'<path d="M{x} {y - 5}h24" stroke="{colour}" stroke-width="{width}" stroke-opacity="{opacity}"/>'
+            + text(x + 32, y, words))
+
+
+def curve(level, left, height, colour, width, clip, opacity=1):
+    """A level over all frequencies. `height` tells where a number of decibels stands."""
+    points = (f"{across(hz, left):.1f} {height(dB):.1f}" for hz, dB in zip(FREQUENCIES, level, strict=True))
+
+    return (f'<path d="M{"L".join(points)}" clip-path="url(#{clip})" fill="none" stroke="{colour}" '
+            f'stroke-width="{width}" stroke-opacity="{opacity}" stroke-linejoin="round"/>')
+
+
+def areas(level, limit, left, height, opacity):
+    """What lies below a level wherever it reaches a limit, down to the lower edge of its row."""
+    for one in ranges(level, limit):
+        low, high = one.low, one.high or FREQUENCIES[-1]
+        first, last = np.searchsorted(FREQUENCIES, (low, high))
+        notes = [low, *FREQUENCIES[first:last], high]
+        heights = np.interp(np.log(notes), np.log(FREQUENCIES), level)
+        points = (f"{across(hz, left):.1f} {height(dB):.1f}" for hz, dB in zip(notes, heights, strict=True))
+        yield (f'<path d="M{across(low, left):.1f} {height(FAINT)}L{"L".join(points)}'
+               f'L{across(high, left):.1f} {height(FAINT)}Z" fill="{BLUE}" fill-opacity="{opacity}"/>')
+
+
+def axis(left, low, ink):
     """The frequencies below a graph."""
-    parts = [f'<path d="M{left} {low}H{RIGHT}" stroke="{ink}"/>']
-    for hz in marks:
+    parts = [f'<path d="M{left} {low}H{RIGHT}" stroke="{ink}"/>', text(left, low + 24, "Hz", "middle")]
+    for hz in MARKS:
         parts.append(f'<path d="M{across(hz, left):.1f} {low}v6" stroke="{ink}"/>')
         parts.append(text(across(hz, left), low + 24, hz, "middle"))
-    parts.append(text(across(245, left), low + 24, "Hz", "middle"))
 
     return parts
 
@@ -56,83 +85,86 @@ def svg(height, title, suffix, parts):
     ])
 
 
-def curve(name, levels, suffix):
-    """The level of one type, with its range shaded."""
-    left, top, low = 46, 40, 276
-    ink, title = COLOURS[suffix]["ink"], load(name)["name"]
-    found = reach(levels[name])
+def graph(name, levels, suffix):
+    """How loud one type gets, with the range shaded in which it is loud."""
+    drawn, *closed = levels[name]
+    left, top = 46, 62 if closed else 40
+    low = top + 236
+    ink, title, found = COLOURS[suffix]["ink"], load(name)["name"], reach(drawn)
     start, end = across(found.low, left), across(found.high or FREQUENCIES[-1], left)
 
-    def line(level, colour, width, opacity=1):
-        points = (f"{across(hz, left):.1f} {low - (low - top) * (dB - LOWEST) / (LOUDEST - LOWEST):.1f}"
-                  for hz, dB in zip(FREQUENCIES, level, strict=True))
-
-        return (f'<path d="M{"L".join(points)}" clip-path="url(#plot)" fill="none" stroke="{colour}" '
-                f'stroke-width="{width}" stroke-opacity="{opacity}" stroke-linejoin="round"/>')
+    def height(level):
+        return low - (low - top) * (level - LOWEST) / (LOUDEST - LOWEST)
 
     parts = [
         f'<clipPath id="plot"><path d="M{left} {top}H{RIGHT}V{low}H{left}Z"/></clipPath>',
         f'<rect x="{start:.1f}" y="{top}" width="{end - start:.1f}" height="{low - top}" fill="{BLUE}" '
         'fill-opacity="0.2"/>',
         text(left - 8, 22, "dB", "end"),
-        f'<path d="M{left} 17h24" stroke="{BLUE}" stroke-width="3"/>',
-        text(left + 32, 22, title),
+        key(left, 22, BLUE, title),
     ]
     for level in range(LOWEST, LOUDEST + 1, 10):
-        y = low - (low - top) * (level - LOWEST) / (LOUDEST - LOWEST)
         if level > LOWEST:
-            parts.append(f'<path d="M{left} {y:.1f}H{RIGHT}" stroke="{GRID[suffix]}"/>')
-        parts.append(text(left - 8, round(y + 5.5, 1), level, "end"))
-    parts += axis(left, low, ink, (20, 30, 40, 50, 70, 100, 150, 200, 300))
+            parts.append(f'<path d="M{left} {height(level):.1f}H{RIGHT}" stroke="{GRID[suffix]}"/>')
+        parts.append(text(left - 8, round(height(level) + 5.5, 1), level, "end"))
+    parts += axis(left, low, ink)
     if name != KNOWN:
-        parts.append(f'<path d="M{RIGHT - 114} 17h24" stroke="{ink}" stroke-width="2" stroke-opacity="0.5"/>')
-        parts.append(text(RIGHT, 22, load(KNOWN)["name"], "end"))
-        parts.append(line(levels[KNOWN], ink, 2, 0.5))
-    parts.append(line(levels[name], BLUE, 3))
-    parts.append(text((start + end) / 2, low - 12, found, "middle"))
+        parts.append(key(RIGHT - 114, 22, ink, load(KNOWN)["name"], 2, 0.5))
+        parts.append(curve(levels[KNOWN][0], left, height, ink, 2, "plot", 0.5))
+    if closed:
+        parts.append(key(left, 44, ORANGE, CLOSED, 2))
+        parts.append(curve(closed[0], left, height, ORANGE, 2, "plot"))
+    parts.append(curve(drawn, left, height, BLUE, 3, "plot"))
+    parts.append(text((start + end) / 2, low - 12, f"over {LOUD} dB {found}", "middle"))
 
-    return svg(310, f"{title}, level at 1 m, {found}", suffix, parts)
+    return svg(low + 34, f"{title}, loudest level at 1 m, over {LOUD} dB {found}", suffix, parts)
 
 
-def bars(order, levels, suffix):
-    """From where to where every type plays, how loud on average and how large its box is."""
-    left, top, row = 20, 40, 44
+def overview(order, levels, suffix):
+    """How loud every type gets at every note, as one area per type above a common axis."""
+    left, top, row = 20, 88, 54
     low = top + row * len(order)
     ink, ground = COLOURS[suffix]["ink"], COLOURS[suffix]["ground"]
-    marks = (20, 30, 50, 100, 200, 300)
-    parts = [f'<path d="M{across(hz, left):.1f} {top}V{low}" stroke="{GRID[suffix]}"/>' for hz in marks]
+    parts = [text(left, 22, "Loudest level of one box at 1 m")]
+    parts += [f'<path d="M{across(hz, left):.1f} {top}V{low}" stroke="{GRID[suffix]}"/>' for hz in MARKS]
+    for x, opacity, words in ((left, 1, f"over {LOUD} dB"), (left + 150, 0.4, f"over {FAINT} dB")):
+        parts.append(f'<path d="M{x} 34h24v12h-24Z" fill="{BLUE}" fill-opacity="{opacity}"/>')
+        parts.append(text(x + 32, 46, words))
+    parts.append(key(left, 70, ORANGE, CLOSED, 2))
     # The letters keep the lines behind them away.
     parts.append(f'<g stroke="{ground}" stroke-width="6" paint-order="stroke">')
-    columns = (374, 436, RIGHT)
-    parts += [text(x, 24, words, "end") for x, words in zip(columns, ("Range", "Level", "Size"), strict=True)]
     for index, name in enumerate(order):
-        data, found = load(name), reach(levels[name])
+        data, y = load(name), top + row * index + 14
         litres = data["depth"] * math.prod(spans(data)) / 1e6
-        y = top + row * index + 18
         parts.append(text(left, y, data["name"]))
-        parts += [text(x, y, words, "end") for x, words in
-                  zip(columns, (found, f"{found.level:.0f} dB", f"{round(litres, -1):.0f} l"), strict=True)]
+        parts.append(text(430, y, reach(levels[name][0]), "end"))
+        parts.append(text(RIGHT, y, f"{round(litres, -1):.0f} l", "end"))
     parts.append("</g>")
     for index, name in enumerate(order):
-        found, y = reach(levels[name]), top + row * index + 26
-        start, end = across(found.low, left), across(found.high or FREQUENCIES[-1], left)
-        # A range that goes on beyond the graph ends in a tip.
-        shape = (f"M{start:.1f} {y}H{end:.1f}v8H{start:.1f}Z" if found.high
-                 else f"M{start:.1f} {y}H{end + 2:.1f}l8 4l-8 4H{start:.1f}Z")
-        parts.append(f'<path d="{shape}" fill="{BLUE}"/>')
-    parts += axis(left, low, ink, marks)
+        base = top + row * (index + 1) - 5
+        drawn, *closed = levels[name]
 
-    return svg(low + 34, "Range, mean level and size of every type", suffix, parts)
+        def height(level, base=base):
+            return base - (level - FAINT)
+
+        parts.append(f'<clipPath id="row-{index}"><path d="M{left} {base - 32}H{RIGHT}V{base}H{left}Z"/></clipPath>')
+        parts.append(f'<path d="M{left} {base}H{RIGHT}" stroke="{GRID[suffix]}"/>')
+        parts += areas(drawn, FAINT, left, height, 0.4)
+        parts += areas(drawn, LOUD, left, height, 1)
+        parts += [curve(level, left, height, ORANGE, 2, f"row-{index}") for level in closed]
+    parts += axis(left, low, ink)
+
+    return svg(low + 34, "How loud every type gets from 12 to 200 Hz, and its size", suffix, parts)
 
 
 def graphs(folder):
     """Every graph of the page as its file name and its content."""
     order = in_order(folder)
-    levels = {name: level_of(name) for name in order}
+    levels = {name: levels_of(name) for name in order}
     for suffix in COLOURS:
-        yield f"enclosure-ranges{suffix}.svg", bars(order, levels, suffix)
+        yield f"enclosure-ranges{suffix}.svg", overview(order, levels, suffix)
         for name in order:
-            yield f"{name}-range{suffix}.svg", curve(name, levels, suffix)
+            yield f"{name}-range{suffix}.svg", graph(name, levels, suffix)
 
 
 if __name__ == "__main__":
