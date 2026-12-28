@@ -15,15 +15,19 @@ from ranges import graphs
 from response import (
     AIR,
     AIR_SPEED,
+    BOXES,
     DRIVER,
     FREQUENCIES,
+    GAP,
     LOUD,
     OPENED,
     SOUND,
     VOLTS,
+    fallen,
     levels_of,
     loudest,
     network,
+    outside,
     ranges,
     reach,
     solve,
@@ -92,30 +96,54 @@ class TextbookTest(unittest.TestCase):
 
     def test_no_box_gives_more_power_than_it_takes(self):
         for name in names():
-            with self.subTest(name):
-                found = solve(box(name))
-                self.assertGreater(found["power_out"].min(), 0)
-                self.assertTrue((found["power_out"] < found["power_in"] - found["power_heat"]).all())
+            for boxes in (1, BOXES):
+                with self.subTest(name, boxes=boxes):
+                    found = solve(box(name), boxes=boxes)
+                    self.assertGreater(found["power_out"].min(), 0)
+                    self.assertTrue((found["power_out"] < found["power_in"] - found["power_heat"]).all())
+
+
+class RowTest(unittest.TestCase):
+    def test_boxes_far_from_each_other_only_add_up(self):
+        for name in ("folded-horn", "w-bin"):
+            found = replace(box(name), wide=1e5)
+            gain = solve(found, boxes=BOXES)["level"] - solve(found)["level"]
+            self.assertLess(np.abs(gain - 20 * math.log10(BOXES)).max(), 0.01)
+
+    def test_two_small_openings_that_touch_give_twice_the_power_for_the_same_flow(self):
+        omega, area = 2 * np.pi * np.array([20.0]), 1e-4
+        alone, = np.linalg.inv(outside(omega, [(area, (0, 0))]))
+        pair, = np.linalg.inv(outside(omega, [(area, (0, 0)), (area, (0.02, 0))]))
+        self.assertAlmostEqual(2, pair[0].sum().real / alone[0, 0].real, places=2)
+
+    def test_the_openings_of_a_box_lie_within_its_front(self):
+        for name in names():
+            data, found = load(name), box(name)
+            across = data["height"] if data["seen"] == "from the side" else 0
+            self.assertAlmostEqual(data["width"], 1000 * found.wide)
+            for area, (aside, up) in found.openings.values():
+                self.assertTrue(0 <= aside <= found.wide and 0 <= 1000 * up <= across and area > 0, (name, aside, up))
 
 
 class LimitTest(unittest.TestCase):
-    def test_a_sealed_box_is_at_the_lowest_notes_as_loud_as_its_cone_can_move(self):
+    def test_sealed_boxes_are_at_the_lowest_notes_as_loud_as_their_cones_can_move(self):
         omega = 2 * np.pi * FREQUENCIES[FREQUENCIES < 40]
-        moved = AIR * omega ** 2 * DRIVER.area * DRIVER.travel / math.sqrt(2) / (2 * np.pi)
+        moved = BOXES * AIR * omega ** 2 * DRIVER.area * DRIVER.travel / math.sqrt(2) / (2 * np.pi)
         level = loudest(box("sealed"))[:len(omega)]
         self.assertLess(np.abs(level - 20 * np.log10(moved / 20e-6)).max(), 0.5)
 
     def test_the_power_of_the_driver_limits_the_higher_notes(self):
         found = box("sealed")
-        gain = loudest(found) - solve(found)["level"]
+        gain = loudest(found) - solve(found, boxes=BOXES)["level"]
         self.assertAlmostEqual(20 * np.log10(DRIVER.volts() / VOLTS), gain.max(), places=6)
         self.assertEqual(gain.max(), gain[-1])
 
     def test_the_air_in_a_port_takes_level_around_its_tuning(self):
         found = box("bass-reflex", OPENED)
         (_, tuned), = ports(found)
-        volts = 10 ** ((loudest(found) - solve(found)["level"]) / 20) * VOLTS
-        moved = solve(found)["excursion"] * volts / VOLTS / DRIVER.travel
+        row = solve(found, boxes=BOXES)
+        volts = 10 ** ((loudest(found) - row["level"]) / 20) * VOLTS
+        moved = row["excursion"] * volts / VOLTS / DRIVER.travel
         around = np.abs(np.log2(FREQUENCIES / tuned)) < 0.2
         self.assertLess(moved[around].max(), 0.9)
         self.assertLess(volts[around].max(), 0.9 * DRIVER.volts())
@@ -139,8 +167,19 @@ class RangeTest(unittest.TestCase):
         self.assertEqual("from 40 to 90 Hz", str(reach(level)))
 
     def test_only_front_and_back_of_the_cone_against_each_other_make_a_gap(self):
-        ended = {name for name in names() if reach(levels_of(name)[0]) != ranges(levels_of(name)[0])[0]}
-        self.assertEqual({"paraflex", "scoop", "tapped-horn"}, ended)
+        ended = {"paraflex", "scoop", "tapped-horn"}
+        levels = {name: levels_of(name)[0] for name in names()}
+        self.assertEqual(ended, {name for name, level in levels.items() if reach(level) != ranges(level)[0]})
+
+        level = levels["bandpass-sixth-order"]
+        gap, *_ = np.flatnonzero((FREQUENCIES > 60) & (fallen(level) >= GAP))
+        self.assertAlmostEqual(190, FREQUENCIES[gap], delta=2.5)
+        self.assertLess(level[gap:].max(), LOUD)
+
+        for name in levels.keys() - ended - {"bandpass-sixth-order"}:
+            found = reach(levels[name])
+            inside = slice(*np.searchsorted(FREQUENCIES, (found.low, found.high or math.inf)))
+            self.assertLess(fallen(levels[name])[inside].max(), 4, name)
 
 
 class PageTest(unittest.TestCase):
@@ -156,19 +195,32 @@ class PageTest(unittest.TestCase):
             self.assertIn(f"over {LOUD} dB {reach(levels_of(name)[0])}]({name}-range.svg)", page)
 
     def test_the_page_says_where_two_types_start_with_other_assumptions(self):
-        def start(name, driver=DRIVER, limit=LOUD, air=AIR_SPEED):
+        def start(name, driver=DRIVER, limit=LOUD, air=AIR_SPEED, boxes=BOXES):
             with patch("response.AIR_SPEED", air):
-                return f"{ranges(loudest(box(name), driver), limit)[0].low:.0f} Hz"
+                return f"{ranges(loudest(box(name), driver, boxes=boxes), limit)[0].low:.0f} Hz"
 
         page = (PAGE / "README.md").read_text(encoding="utf-8")
         for words, other in {
             f"34 m/s in the port, {LOUD} dB": {},
-            "Two side by side": {"limit": LOUD - 6},
+            "Two side by side": {"boxes": 2},
+            "Twelve side by side": {"boxes": 12},
             "900 W and 9 mm of travel": {"driver": replace(DRIVER, power=900, travel=0.009)},
             "17 m/s": {"air": 17},
-            "117 dB": {"limit": 117},
+            "127 dB": {"limit": 127},
         }.items():
             self.assertIn(f"{words} | {start('sealed', **other)} | {start('bass-reflex', **other)} |", page)
+        self.assertIn(f"One box of these two types stays below {LOUD} dB at every note.", page)
+        self.assertLess(max(loudest(box(name), boxes=1).max() for name in ("sealed", "bass-reflex")), LOUD)
+
+    def test_the_page_says_how_much_louder_a_row_is_than_one_box(self):
+        def gain(name):
+            level = [loudest(box(name), boxes=boxes)[np.searchsorted(FREQUENCIES, 80)] for boxes in (1, BOXES)]
+
+            return f"{level[1] - level[0]:.0f} dB"
+
+        page = " ".join((PAGE / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn(f"At 80 Hz six of our folded horns are {gain('folded-horn')} louder than one, and six sealed "
+                      f"boxes {gain('sealed')}.", page)
 
     def test_the_page_says_where_a_data_sheet_would_let_our_examples_start(self):
         def start(name, below):
