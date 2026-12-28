@@ -65,6 +65,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `TODO.md`: WEB-25 takes in 21″ drivers, whose boxes are bigger
 - `docs/enclosures/README.md`: portable Bluetooth speakers often have a passive radiator, and why.
 - `published/skram/README.md`: a graph of the hall measurement with four open vents and with two of them closed. Both
   cabinets played in it, not one
