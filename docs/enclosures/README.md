@@ -27,10 +27,21 @@ The cuts are our own examples for one 18″ driver. They show how a type works a
 
 ![Loudest level of the twelve examples from 12 to 200 Hz, and the size of each](enclosure-ranges.svg)
 
-The areas show how loud one box gets at every note before its cone, its driver's power or the air in its port reaches a
-limit. The range beside each name is the one over 120 dB, and "up" means beyond the end of the graph. All examples hold
-the same driver, but the boxes differ in size. This is [calculated from the cuts](#how-the-levels-are-calculated) and
-not measured.
+The areas show how loud one box gets at every note. The range beside each name is the one over 120 dB, and "up" means
+beyond the end of the graph. A range ends at the first gap, where the front and the back of the cone cancel each other.
+A box is crossed over below its gap, so what it plays above is drawn pale.
+
+The levels are [calculated from the cuts](#how-the-levels-are-calculated) and not measured. The boxes are our examples
+and differ in size and tuning. The table names the other assumptions, and where two of the types start when one of them
+changes:
+
+| Assumption | Value | Sealed box | Bass reflex |
+|---|---|---|---|
+| **All graphs** | One box on the ground, an 18″ driver with 1800 W and 14 mm of travel, 34 m/s in the port, 120 dB | 49 Hz | 29 Hz |
+| Boxes | Two side by side | 34 Hz | 27 Hz |
+| Driver | 900 W and 9 mm of travel | 65 Hz | 31 Hz |
+| Air in the port | 17 m/s | 49 Hz | 34 Hz |
+| Level that counts as loud | 117 dB | 41 Hz | 28 Hz |
 
 Where a box with a port starts is its builder's choice, because the port sets the tuning. The orange lines show the same
 boxes with three quarters of the port closed. They reach deeper and lose level above that. The SKRAM in the table below
@@ -50,8 +61,10 @@ These are the ranges of real boxes, as their makers or plans state them. The SKR
 | Folded horn hybrid | [SKRAM](../../published/skram/README.md#tuning) | Tuned to 29.5, 25.5, 20.5 or 14.5 Hz with four, three, two or one open vents |
 | Tapped horn | [Danley TH118](https://www.danleysoundlabs.com/wp-content/uploads/2022/10/TH118-Spec-Sheet-v.202209231214.pdf) | 37 to 213 Hz within 3 dB, 29 to 300 Hz within 10 dB |
 
-Makers count from the box's own average level. A horn that is very loud higher up therefore starts at a higher note in
-such a table than in the graphs.
+Makers count from the box's own average level and not from 120 dB. A horn that is very loud higher up therefore starts
+at a higher note in such a table than in the graphs. Counted like that, within 10 dB of the average from 40 to 120 Hz,
+our bass reflex box starts at 25 Hz and our tapped horn at 30 Hz. Our folded horn starts at 40 Hz, because it is only
+1.1 m long and that of the WSX 2.1 m.
 
 ## Sealed box
 
@@ -157,8 +170,8 @@ type. The SKRAM has four vents, and closing some of them [tunes it lower](../../
 
 This cut is seen from above. The cone faces the back wall, where the horn splits and leads around the chamber to both
 sides of the front. The chamber has a port, so a W-bin is a hybrid, too. The plan that D. B. Keele drew for JBL in 1977
-gives 55 to 400 Hz for one box with an 18″ driver on the ground. It names a colouration of the midrange in every W-bin
-and recommends a crossover at 300 Hz or lower.
+gives 55 to 400 Hz for one box with an 18″ driver on the ground. Within 3 dB of its average, our example starts at 58
+Hz. The plan names a colouration of the midrange in every W-bin and recommends a crossover at 300 Hz or lower.
 
 ![Loudest level of the W-bin, over 120 dB from 33 Hz up](w-bin-range.svg)
 
@@ -171,10 +184,10 @@ The front of the cone plays straight out of the box, and its back plays into a f
 opposite phase they cancel. Rog Mogale, who drew the
 [Super Scooper](https://www.speakerplans.com/index.php?id=18superscooper) for one 18″ driver,
 [names a dip of 3 to 6 dB](https://www.speakerplans.com/index.php?id=faq12) in most scoops, around 70 to 90 Hz with 15″
-and 18″ drivers. Our example has its hole between about 115 and 155 Hz. His plan asks for a high-pass filter at about
-30 Hz, because the horn no longer holds the cone below that.
+and 18″ drivers. Our example has its gap at about 135 Hz. His plan asks for a high-pass filter at about 30 Hz, because
+the horn no longer holds the cone below that.
 
-![Loudest level of the scoop, over 120 dB from 33 to 115 Hz](scoop-range.svg)
+![Loudest level of the scoop, over 120 dB from 33 to 105 Hz](scoop-range.svg)
 
 ## Tapped horn
 
@@ -187,7 +200,7 @@ tapped horn needs a steep low-pass filter and serves as a subwoofer only. The ho
 developed the design. The [Cubo](https://freespeakerplans.com/plans?view=article&id=44:cubo15&catid=14) is a free plan
 for such a box, which its author calls a hybrid.
 
-![Loudest level of the tapped horn, over 120 dB from 32 Hz up](tapped-horn-range.svg)
+![Loudest level of the tapped horn, over 120 dB from 32 to 160 Hz](tapped-horn-range.svg)
 
 ## Paraflex
 
@@ -201,7 +214,7 @@ M. Morgan J., D. Morgan and J. Vansickle developed the design, and
 [a thesis at Graz University of Technology](https://download.spsc.tugraz.at/thesis/BA_Hovorka.pdf) explains it. A single
 line of this kind behind the cone is a transmission line, which is known from hi-fi and studio speakers.
 
-![Loudest level of the Paraflex, over 120 dB from 31 to 130 Hz](paraflex-range.svg)
+![Loudest level of the Paraflex, over 120 dB from 31 to 125 Hz](paraflex-range.svg)
 
 ## How the levels are calculated
 
@@ -214,6 +227,9 @@ level is that at a distance of 1 m. At every note the voltage rises until one of
 - The cone moves 14 mm to each side, the limit in its data sheet. A passive cone may move twice as far.
 - The driver gets the 1800 W of its data sheet.
 - The air in a port moves at 34 m/s, a tenth of the speed of sound. Faster air gets noisy and loses level.
+
+A gap begins where the level falls by 6 dB within a quarter of an octave. In all three types that have one, the front
+and the back of the cone play in opposite phase there. The other types fall by less than 5 dB.
 
 Over hours a box stays quieter, because
 [its coil gets hot](https://sdwa5.org/docs/sound-reinforcement/14-loudspeakers.html#how-loudspeakers-fail).

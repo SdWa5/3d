@@ -30,6 +30,8 @@ CHAMBER_LOSS, WAY_LOSS = 0.07, 0.01
 FREQUENCIES = np.geomspace(12, 200, 189)
 # A box plays a note when it gets to this level at 1 m.
 LOUD = 120
+# A level that falls by this much within a quarter of an octave falls into a gap.
+GAP = 6
 # How much of the port stays open in the box that is tuned lower.
 OPENED = 1 / 4
 # Length of the pipes along a way, and of the grid that measures how wide the cut is there, in millimetres.
@@ -220,8 +222,11 @@ def ranges(level, limit=LOUD, frequencies=FREQUENCIES):
 
 
 def reach(level, frequencies=FREQUENCIES):
-    """The widest range in which a box is loud. A hole ends it."""
-    return max(ranges(level, LOUD, frequencies), key=lambda one: (one.high or frequencies[-1]) / one.low)
+    """From the lowest note at which a box is loud up to its first gap, or to where it gets quieter by and by."""
+    first = np.searchsorted(frequencies, frequencies / 2 ** 0.25)
+    fallen = np.array([level[start:note + 1].max() - level[note] for note, start in enumerate(first)])
+
+    return ranges(np.minimum(level - LOUD, GAP - fallen), 0, frequencies)[0]
 
 
 def levels_of(name):
