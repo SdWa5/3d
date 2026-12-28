@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-23, a photorealistic style in the builder with grass as the floor, and WEB-22 holds a comic style as well,
   later also in green.
 - TODO: WEB-24, a bug: a speaker tipped over twice in the builder can end up inside the one above it.
+- TODO: WEB-25, a speaker designer that shows what an enclosure reaches with the chosen driver.
 - TODO: WEB-21, one press saves a picture of the builder's view. WEB-22, the view switches between render styles. Both
   hold what trying them showed. SPEC-2 holds a quicker way to a front for the SKRAM.
 - TODO: SPEC-19 names the second search for terms of the SKRAM and the next way to its designer. Both this and a front
