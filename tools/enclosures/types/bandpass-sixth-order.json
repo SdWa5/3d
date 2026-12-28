@@ -1,0 +1,13 @@
+{
+  "name": "Sixth-order bandpass",
+  "seen": "from the side",
+  "depth": 740,
+  "height": 700,
+  "width": 560,
+  "openings": {"front": [[18, 94], [577, 682]]},
+  "panels": [[[430, 103], [430, 700]], [[210, 103], [740, 103]], [[600, 568], [740, 568]]],
+  "borders": [[[210, 18], [210, 94]], [[600, 577], [600, 682]]],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[215, 640]]}, {"name": "Front chamber", "kind": "front", "at": [[580, 165]]}, {"name": "Port", "kind": "port", "at": [[600, 56], [680, 630]]}],
+  "driver": {"inch": 18, "at": [439, 385], "faces": [1, 0]},
+  "paths": [{"by": "Port", "way": [[455, 385], [540, 385], [540, 630], [890, 630]]}, {"by": "Port", "way": [[215, 385], [110, 385], [110, 56], [890, 56]]}]
+}

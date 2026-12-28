@@ -3,11 +3,13 @@
 #
 #     tools/enclosures/draw.sh [--quick] [TYPE…]
 #
-# A type becomes `<type>.svg`, the cut that section.py draws, and `<type>-cutaway.webp`, the box cut open in 3D that
-# cutaway.py renders in Blender. `enclosure-types.webp` shows all of them. Every picture also comes on a light ground, as
+# A type becomes `<type>.svg`, the cut that section.py draws, `<type>-cutaway.webp`, the box cut open in 3D that
+# cutaway.py renders in Blender, and `<type>-range.svg`, the graph of its level that ranges.py draws.
+# `enclosure-types.webp` and `enclosure-ranges.svg` show all of them. Every picture also comes on a light ground, as
 # `<name>-light`. With --quick the renders are small and coarse and stay in build/enclosures/render/.
 #
-# It needs shapely (requirements.txt) and ImageMagick, and Blender in the ddev container. PYTHON and BLENDER name others.
+# It needs the packages of requirements.txt and ImageMagick, and Blender in the ddev container. PYTHON and BLENDER name
+# others.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -51,3 +53,4 @@ for type in "${types[@]}"; do
 done
 
 "$python" "$tool/overview.py" "$page"
+"$python" "$tool/ranges.py" "$page"

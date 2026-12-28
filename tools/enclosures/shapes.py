@@ -1,20 +1,24 @@
 """The types of speaker enclosures as plain geometry, one small data file per type in `types/`.
 
 A file describes one cut in millimetres. `x` runs from the back of the box to its front. `y` runs up when the box is
-seen from the side, and across it when it is seen from above. `section.py` draws the cut from it and `cutaway.py` the
-box in 3D, so both show the same shape.
+seen from the side, and across it when it is seen from above. `section.py` draws the cut from it, `cutaway.py` the
+box in 3D and `response.py` how loud it plays, so all of them show the same shape.
 
 seen       "from the side" or "from above"
 openings   the parts of the front that are open, as ranges of y
 panels     lines through the middle of every inner panel; the outer walls follow from the size of the box
 borders    lines where one part of the air ends and the next one starts, such as the inner end of a port
 air        a name, its kind and points in it, which are also where its label stands. The kind is horn, port, chamber
-           for one behind the cone or front for a chamber in front of it
+           for one behind the cone or front for a chamber or a line in front of it
 closed     points in spaces that no sound reaches, such as the one behind a bent reflector
 driver     size in inches, the middle of its hole in the panel, and the direction in which its cone looks
-paths      the ways of the sound, each from the cone to the outside, and what it leaves the box by
+drivers    several instead of one `driver`. One with `passive`, its mass in kilograms and its resonance in hertz, has no
+           motor
+paths      the ways of the sound, each from the cone to the outside, and what it leaves the box by. `line` is the middle
+           of its line from the closed end on, where that lies behind the cone
+shared     from which x on two lines run side by side without a panel between them
 
-    python shapes.py                       prints what every type would do
+    python shapes.py                       prints the larger parts of the air that have no name
     python shapes.py OUT_FOLDER [TYPE…]    writes the types as polygons for Blender, which has no geometry library
 
 `draw.sh` runs it together with the scripts that draw.
@@ -31,7 +35,6 @@ from shapely.affinity import affine_transform
 
 TYPES = Path(__file__).parent / "types"
 PANEL = 18
-SOUND = 343.0
 
 # One picture for dark pages and one for light ones, with the same meaning of every colour in both and in 3D.
 COLOURS = {
@@ -61,19 +64,27 @@ def spans(data):
     return data["height"], data["width"]
 
 
-def driver_profile(inch):
+def drivers(data):
+    return data.get("drivers") or [data["driver"]]
+
+
+def driver_profile(driver):
     """Half of a cone driver as closed outlines of (radius, place on its axis), 0 being the front of its panel."""
-    size = inch * 25.4
+    size = driver["inch"] * 25.4
     rim, reach = 0.5 * size, 0.46 * size
+    cone = [(rim, -5), (reach, -5), (0.435 * size, 7), (0.4 * size, -5), (0.105 * size, -0.2 * size)]
 
     def sheet(points, thickness):
         return LineString(points).buffer(thickness / 2, cap_style="flat", join_style="mitre")
+
+    if "passive" in driver:
+        return {"cone": sheet([*cone, (0, -0.2 * size)], 6)}
 
     return {
         "motor": Polygon([(0, -0.15 * size), (0.08 * size, -0.165 * size), (0.11 * size, -0.2 * size),
                           (0.11 * size, -0.25 * size), (0.25 * size, -0.25 * size), (0.25 * size, -0.4 * size),
                           (0, -0.4 * size)]),
-        "cone": sheet([(rim, -5), (reach, -5), (0.435 * size, 7), (0.4 * size, -5), (0.105 * size, -0.2 * size)], 6),
+        "cone": sheet(cone, 6),
         "basket": sheet([(reach, -6), (0.43 * size, -0.06 * size), (0.235 * size, -0.255 * size)], 7),
     }
 
@@ -119,7 +130,7 @@ def pieces(shape):
 
 
 def shapes(data):
-    """Panels, driver and every part of the air as polygons of the cut."""
+    """Panels, drivers and every part of the air as polygons of the cut."""
     across, _ = spans(data)
     outline = box(0, 0, data["depth"], across)
     walls = outline - box(PANEL, PANEL, data["depth"] - PANEL, across - PANEL)
@@ -128,15 +139,19 @@ def shapes(data):
     inner = [LineString(line).buffer(PANEL / 2, cap_style="flat", join_style="mitre") for line in data["panels"]]
     panels = unary_union([walls, *inner]) & outline
 
-    at, faces = data["driver"]["at"], data["driver"]["faces"]
-    driver = {part: placed(shape, at, faces) for part, shape in driver_profile(data["driver"]["inch"]).items()}
-    hole = placed(box(0, -2 * PANEL, 0.46 * data["driver"]["inch"] * 25.4, 2 * PANEL), at, faces)
+    placed_drivers, holes, membranes = [], [], []
+    for driver in drivers(data):
+        at, faces, size = driver["at"], driver["faces"], driver["inch"] * 25.4
+        placed_drivers.append({part: placed(shape, at, faces) for part, shape in driver_profile(driver).items()})
+        holes.append(placed(box(0, -2 * PANEL, 0.46 * size, 2 * PANEL), at, faces))
+        membranes.append(placed(box(0, -0.01, 0.48 * size, 0.01), at, faces))
+    section = panels - unary_union(holes)
 
     # The basket has windows, so the air behind the cone belongs to the chamber.
-    free = outline - unary_union([panels - hole, driver["motor"], driver["cone"]])
+    free = outline - unary_union([section, *(shape for driver in placed_drivers for part, shape in driver.items()
+                                             if part != "basket")])
     # The same air as the wall behind the driver shows it, where the cone only is the line between two parts.
-    membrane = placed(box(0, -0.01, 0.48 * data["driver"]["inch"] * 25.4, 0.01), at, faces)
-    behind = outline - unary_union([panels - hole, membrane])
+    behind = outline - unary_union([section, *membranes])
     for line in data["borders"]:
         border = LineString(line).buffer(0.01, cap_style="flat")
         free, behind = free - border, behind - border
@@ -146,37 +161,12 @@ def shapes(data):
     return {
         "outline": outline,
         "panels": panels,
-        "section": panels - hole,
-        "driver": driver,
+        "section": section,
+        "drivers": placed_drivers,
         "air": air,
         "rest": [piece for piece in pieces(free) if not any(part["shape"].contains(piece) for part in air)],
         "paths": [{**path, "way": rounded(path["way"])} for path in data["paths"]],
     }
-
-
-def facts(data, parts):
-    """What the shape would do: volume and tuning of the chamber, and how the horn opens along its way."""
-    _, behind = spans(data)
-    inside = (behind - 2 * PANEL) / 1000
-    result = {}
-
-    chambers = [part["shape"] for part in parts["air"] if part["kind"] in ("chamber", "front")]
-    ports = [part["shape"] for part in parts["air"] if part["kind"] == "port"]
-    result["chamber_l"] = [round(shape.area / 1000 * inside) for shape in chambers]
-    if ports:
-        chamber = min(chambers, key=ports[0].distance).area / 1e6 * inside
-        left, low, right, high = ports[0].bounds
-        area = (high - low) / 1000 * inside
-        length = (right - left) / 1000 + 0.85 * math.sqrt(area / math.pi) * 1.5
-        result["tuned_hz"] = round(SOUND / (2 * math.pi) * math.sqrt(area / (chamber * length)), 1)
-
-    horn = horns(parts)
-    ways = [path["way"] for path in data["paths"] if path["by"] == "Horn"]
-    if horn:
-        result["horn_m"] = round((LineString(ways[0]) & horn[0].buffer(1)).length / 1000, 2)
-        result["horn_cm2"] = [round(width * inside * 10) * len(ways) for width in widths(ways[0], horn[0])]
-
-    return result
 
 
 def horns(parts):
@@ -218,10 +208,10 @@ def export(data, parts):
         "behind": behind,
         "panels": rings(parts["panels"]),
         "air": [{"kind": part["kind"], "shape": rings(part["wall"])} for part in parts["air"]],
-        "driver": {
-            **data["driver"],
-            "parts": {part: rings(shape)[0][0] for part, shape in driver_profile(data["driver"]["inch"]).items()},
-        },
+        "drivers": [{
+            **driver,
+            "parts": {part: rings(shape)[0][0] for part, shape in driver_profile(driver).items()},
+        } for driver in drivers(data)],
         "paths": [path["way"] for path in parts["paths"]],
         "panel": PANEL,
         "colours": COLOURS,
@@ -234,7 +224,7 @@ if __name__ == "__main__":
         parts = shapes(data)
         rest = [f"{piece.area / 100:.0f} cm² at {piece.centroid.x:.0f} {piece.centroid.y:.0f}"
                 for piece in parts["rest"] if piece.area > 5000]
-        print(name, facts(data, parts), "nobody's air", rest)
+        print(name, "nobody's air", rest)
         if len(sys.argv) > 1:
             folder = Path(sys.argv[1])
             folder.mkdir(parents=True, exist_ok=True)

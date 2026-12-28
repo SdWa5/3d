@@ -224,7 +224,7 @@ src/Scene/      the solver and the scene compiler — five layered classes, see 
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
-tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (the pictures of the enclosure types), and the scripts writing the scenes/_solo/ mock-ups
+tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (the pictures and graphs of the enclosure types), and the scripts writing the scenes/_solo/ mock-ups
 scenes/         setups as YAML — one file per event layout
 scenes/generated/  the sweep's output, one folder per inventory — committed so it can be read on the web
 events/         one file per event: the room, how each system is set up and what each system brings
@@ -305,7 +305,7 @@ models" stays visible — see [docs/measuring.md](docs/measuring.md) and [`TODO.
 - [Spec format](docs/spec-format.md) — every field, and what the validator rejects
 - [Pipeline](docs/pipeline.md) — how a spec becomes a model, and the failure modes
 - [Blender](docs/blender.md) — version pinning, asset library, building setups
-- [Enclosure types](docs/enclosures/README.md) — how each type of box works, cut open in 2D and 3D
+- [Enclosure types](docs/enclosures/README.md) — how each type of box works, cut open in 2D and 3D, and what it reaches
 - [Measuring the size and weight of a cabinet](docs/measuring.md) — checklist for turning a real cabinet into a spec
 - [Room scanning](docs/room-scanning.md) — single-phone capture and a 3 cm validation protocol
 - [Inventory](docs/inventory.md) — the gear list, and Drive access via rclone
@@ -322,7 +322,7 @@ Org-level documentation lives in the association's [`docs`](https://github.com/S
 ```bash
 python3 -B -m unittest discover -s .github/tests -v  # CI installer, print export and model check
 python3 -B -m unittest discover -s tools/flexy-plan -v  # Flexy parts data, cut list and cut plan
-tools/enclosures/.venv/bin/python -B -m unittest discover -s tools/enclosures -v  # shapes of the enclosure types, see docs/blender.md
+tools/enclosures/.venv/bin/python -B -m unittest discover -s tools/enclosures -v  # shapes and levels of the enclosure types, see docs/blender.md
 ddev exec composer test                          # PHPUnit
 ddev exec composer static                        # PHPStan level 5 + Symfony coding standards
 ddev exec composer cs-fix                        # apply the coding standards
