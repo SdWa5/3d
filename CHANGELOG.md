@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: WEB-1, what Build Your Soundsystem and STM-D can do beyond the builder in the browser.
 - TODO: SCN-17, a person for scale in the renders.
+- TODO: SPEC-5, the driver of the Achenbach and its power (proposal).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
 - TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.

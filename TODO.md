@@ -495,6 +495,12 @@ Reference photo: the owner's `GMSS.jpeg`, not in this repository
    the model draws them 99 mm wide to fit [the 100 mm hole of the CAD](docs/sources.md#the-18sounds-horn-woofer-and-ports).
 8. **The grain of our textured paint**, on a photo with a ruler. The model draws bumps ca. 2.5 mm apart and up to
    0.35 mm high, which is an estimate. The numbers stand in `tools/paint-tile.py`.
+9. (proposal) **The Achenbach's driver and its power.** Two records name
+   [different drivers](docs/sources.md#the-audio-routing-sheet-and-the-four-places-it-contradicts-this-file), so read the
+   label when a box is open. The spec gives the B&C 18TBW100 1000 W, and
+   [its page at B&C](https://www.bcspeakers.com/en/products/lf-driver/18-0/8/18tbw100) says 1500 W (2026-12-28). With
+   1500 W the Achenbach would have more power per area than the Flexy in
+   [the table that orders a stack](docs/spec-format.md#the-continuous-power).
 
 #### SPEC-2 — geometry still missing
 
