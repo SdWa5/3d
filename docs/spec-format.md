@@ -149,7 +149,7 @@ the solver happens to need it.
 
 | Device | Covers |
 |--------|--------|
-| `skram` | 15 – 120 Hz |
+| `skram` | 20 – 120 Hz |
 | `concert-audio-esx` | 33 – 220 Hz |
 | `thebox-tp218-1600` | 34 – 150 Hz |
 | `thebox-tp118-800` | 35 – 150 Hz |

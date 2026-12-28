@@ -71,7 +71,7 @@ They also compare the calculation with the formulas of the textbook, and the pag
 ```bash
 python3 -m venv tools/enclosures/.venv
 tools/enclosures/.venv/bin/pip install -r tools/enclosures/requirements.txt
-tools/enclosures/.venv/bin/python tools/enclosures/response.py scoop   # its range and mean level
+tools/enclosures/.venv/bin/python tools/enclosures/response.py scoop   # where it gets over 120 dB
 tools/enclosures/draw.sh --quick scoop   # a coarse look, in build/enclosures/render/
 tools/enclosures/draw.sh scoop           # the pictures of the page, of every type when none is named
 ```

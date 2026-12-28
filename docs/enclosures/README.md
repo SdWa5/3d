@@ -18,20 +18,40 @@ orange, and a chamber or a short line in front of it is violet.
 | [Folded horn hybrid](#folded-horn-hybrid) | Loud for its power, and deeper than its horn alone | Many panels, falls steeply below its tuning |
 | [W-bin](#w-bin) | Loud up to the low mids | Colours the midrange |
 | [Scoop](#scoop) | The bass of Reggae sound systems since the 1960s | A dip where cone and horn cancel |
-| [Tapped horn](#tapped-horn) | Loud for its size | Plays one to two octaves only |
+| [Tapped horn](#tapped-horn) | Loud and deep for its size | Cancels at some notes above its band |
 | [Paraflex](#paraflex) | Loud and deep, because both sides of the cone play | Plays about two octaves only |
 
 The cuts are our own examples for one 18″ driver. They show how a type works and are not building plans.
 
 ## What they reach
 
-![Range, mean level and size of the twelve examples, as bars](enclosure-ranges.svg)
+![Loudest level of the twelve examples from 12 to 200 Hz, and the size of each](enclosure-ranges.svg)
 
-A bar shows how far down and up from its loudest note a box plays before its level has fallen by 10 dB. The level beside
-it is the mean over this range. All examples hold the same driver and get the same voltage, so their levels compare, but
-the boxes differ in size. The graph of each type below shows its level with this range shaded. The grey line in it is
-the bass reflex box for comparison. All of this is [calculated from the cuts](#how-the-ranges-are-calculated) and not
-measured.
+The areas show how loud one box gets at every note before its cone, its driver's power or the air in its port reaches a
+limit. The range beside each name is the one over 120 dB, and "up" means beyond the end of the graph. All examples hold
+the same driver, but the boxes differ in size. This is [calculated from the cuts](#how-the-levels-are-calculated) and
+not measured.
+
+Where a box with a port starts is its builder's choice, because the port sets the tuning. The orange lines show the same
+boxes with three quarters of the port closed. They reach deeper and lose level above that. The SKRAM in the table below
+has four vents for this.
+
+The graph of each type below shows the same level, with the range over 120 dB shaded. The grey line in it is the bass
+reflex box for comparison.
+
+These are the ranges of real boxes, as their makers or plans state them. The SKRAM holds a 21″ driver, the others an
+18″ one.
+
+| Type | Box | Range |
+|---|---|---|
+| Bass reflex | [JBL SRX818S](https://jblpro.com/en-US/products/srx818s) | 45 to 150 Hz within 3 dB, 28 to 150 Hz within 10 dB |
+| Bandpass | [TW Audio B18](https://twaudio.de/wp-content/-pdf_files/TW-AUDiO_B18_Datasheet_EN_V1.0.pdf) | 32 to 160 Hz |
+| Folded horn | [Martin Audio WSX](https://www.manualsdir.com/manuals/123459/martin-audio-wsx.html) | 35 to 150 Hz within 3 dB, from 28 Hz within 10 dB |
+| Folded horn hybrid | [SKRAM](../../published/skram/README.md#tuning) | Tuned to 29.5, 25.5, 20.5 or 14.5 Hz with four, three, two or one open vents |
+| Tapped horn | [Danley TH118](https://www.danleysoundlabs.com/wp-content/uploads/2022/10/TH118-Spec-Sheet-v.202209231214.pdf) | 37 to 213 Hz within 3 dB, 29 to 300 Hz within 10 dB |
+
+Makers count from the box's own average level. A horn that is very loud higher up therefore starts at a higher note in
+such a table than in the graphs.
 
 ## Sealed box
 
@@ -41,7 +61,7 @@ measured.
 The chamber behind the cone is closed, so only the front of the cone plays. The air in the chamber acts as a spring that
 holds the cone. Below the resonance the level falls by 12 dB per octave, half as steeply as with a port.
 
-![Level of the sealed box, which plays from 43 to over 300 Hz](sealed-range.svg)
+![Loudest level of the sealed box, over 120 dB from 49 Hz up](sealed-range.svg)
 
 ## Bass reflex
 
@@ -55,7 +75,7 @@ octave and the port no longer holds the cone, so the box needs
 [Achenbach 18″](../../published/achenbach-18/README.md) and
 [Eighteen Sound 15″ top](../../published/eighteensound-2way-15/README.md) are of this type.
 
-![Level of the bass reflex box, which plays from 27 to over 300 Hz](bass-reflex-range.svg)
+![Loudest level of the bass reflex box, over 120 dB from 29 Hz up](bass-reflex-range.svg)
 
 ## Passive radiator
 
@@ -64,9 +84,10 @@ octave and the port no longer holds the cone, so the box needs
 
 A second cone without a motor takes the place of the port. The air in the chamber moves it, and its weight sets the
 tuning, so the box plays nearly like a bass reflex box. It makes no port noise and also works in boxes that have no
-room for a long port. Below its tuning the level falls even more steeply.
+room for a long port. The second cone has to move further than the driver, so at the lowest notes it reaches its limit
+first. Below its tuning the level falls even more steeply.
 
-![Level of the passive radiator box, which plays from 29 to over 300 Hz](passive-radiator-range.svg)
+![Loudest level of the passive radiator box, over 120 dB from 35 Hz up](passive-radiator-range.svg)
 
 ## Bandpass
 
@@ -77,7 +98,7 @@ The driver sits inside the box, on a wall between two chambers. The rear one is 
 through the port of the front one. The box is loud over one to two octaves and falls off on both sides of that band. Its
 port has to be large to stay quiet, and the box delays the bass more than a bass reflex box does.
 
-![Level of the bandpass box, which plays from 31 to 71 Hz](bandpass-range.svg)
+![Loudest level of the bandpass box, over 120 dB from 33 to 77 Hz](bandpass-range.svg)
 
 ## Sixth-order bandpass
 
@@ -85,10 +106,10 @@ port has to be large to stay quiet, and the box delays the bass more than a bass
 ![Sixth-order bandpass cut open, one port runs along the bottom and one along the top](bandpass-sixth-order-cutaway.webp)
 
 The rear chamber has a port, too, which is tuned lower than that of the front chamber. The box plays from the lower
-tuning to a little above the upper one, so it covers a wider band than a simple bandpass, which builders call fourth
-order. Below the lower tuning nothing holds the cone, so it needs a high-pass filter.
+tuning to above the upper one, so it covers a wider band than a simple bandpass, which builders call fourth order.
+Below the lower tuning nothing holds the cone, so it needs a high-pass filter.
 
-![Level of the sixth-order bandpass, which plays from 31 to 110 Hz](bandpass-sixth-order-range.svg)
+![Loudest level of the sixth-order bandpass, over 120 dB from 30 to 135 Hz](bandpass-sixth-order-range.svg)
 
 ## Straight horn
 
@@ -101,7 +122,7 @@ long in free air. The mouth in this cut is large enough from about 125 Hz. The w
 [2×12″ top](../../published/self-built-top-2x12/README.md) and of the
 [Community RS660](../../standalone/community-rs660/README.md) play into straight horns, and the RS660 also has ports.
 
-![Level of the straight horn, which plays from 74 to over 300 Hz](straight-horn-range.svg)
+![Loudest level of the straight horn, over 120 dB from 44 Hz up](straight-horn-range.svg)
 
 ## Folded horn
 
@@ -109,11 +130,12 @@ long in free air. The mouth in this cut is large enough from about 125 Hz. The w
 ![Folded horn cut open, the chamber behind the cone is closed](folded-horn-cutaway.webp)
 
 A horn for bass is too long to build straight, so its way is folded inside the box. The edge of a mouth for 40 Hz
-would be 8.6 m long in free air. One box has only a part of that, and several side by side act as one larger mouth. The
-chamber behind the cone is closed, and the level falls steeply below the range of the horn. MrFlexySMP drew
+would be 8.6 m long in free air. One box has only a part of that, and several side by side act as one larger mouth. A
+longer horn reaches deeper. The one in this cut is 1.1 m long, and the WSX of the table above folds 2.1 m into 570 l.
+The chamber behind the cone is closed, and the level falls steeply below the range of the horn. MrFlexySMP drew
 [two versions of the Flexy](../sources.md#the-flexy-and-its-two-versions-without-ports) of this type.
 
-![Level of the folded horn, which plays from 54 to over 300 Hz](folded-horn-range.svg)
+![Loudest level of the folded horn, over 120 dB from 40 Hz up](folded-horn-range.svg)
 
 ## Folded horn hybrid
 
@@ -123,9 +145,10 @@ chamber behind the cone is closed, and the level falls steeply below the range o
 This is the same horn with a port in the chamber behind the cone. The port adds output below the range of the horn, in
 the same way as in a bass reflex box. [Flexy](../../published/flexy-folded-horn-hybrid/README.md),
 [SKRAM](../../published/skram/README.md) and [Fighter horn](../../standalone/tha-fighter-horn-15/README.md) are of this
-type.
+type. The SKRAM has four vents, and closing some of them [tunes it lower](../../published/skram/README.md#tuning), from
+29.5 down to 14.5 Hz.
 
-![Level of the folded horn hybrid, which plays from 44 to over 300 Hz](folded-horn-hybrid-range.svg)
+![Loudest level of the folded horn hybrid, over 120 dB from 32 Hz up](folded-horn-hybrid-range.svg)
 
 ## W-bin
 
@@ -137,7 +160,7 @@ sides of the front. The chamber has a port, so a W-bin is a hybrid, too. The pla
 gives 55 to 400 Hz for one box with an 18″ driver on the ground. It names a colouration of the midrange in every W-bin
 and recommends a crossover at 300 Hz or lower.
 
-![Level of the W-bin, which plays from 40 to over 300 Hz](w-bin-range.svg)
+![Loudest level of the W-bin, over 120 dB from 33 Hz up](w-bin-range.svg)
 
 ## Scoop
 
@@ -148,23 +171,23 @@ The front of the cone plays straight out of the box, and its back plays into a f
 opposite phase they cancel. Rog Mogale, who drew the
 [Super Scooper](https://www.speakerplans.com/index.php?id=18superscooper) for one 18″ driver,
 [names a dip of 3 to 6 dB](https://www.speakerplans.com/index.php?id=faq12) in most scoops, around 70 to 90 Hz with 15″
-and 18″ drivers. Our example has its hole between about 110 and 160 Hz. His plan asks for a high-pass filter at about
+and 18″ drivers. Our example has its hole between about 115 and 155 Hz. His plan asks for a high-pass filter at about
 30 Hz, because the horn no longer holds the cone below that.
 
-![Level of the scoop, which plays from 37 to 110 Hz](scoop-range.svg)
+![Loudest level of the scoop, over 120 dB from 33 to 115 Hz](scoop-range.svg)
 
 ## Tapped horn
 
 ![Tapped horn from the side, with the driver between the two parts of the horn](tapped-horn.svg)
 ![Tapped horn cut open, both ways of the sound end at the same mouth](tapped-horn-cutaway.webp)
 
-Both sides of the cone play into the same horn, one near its narrow end and the other near its mouth. Over one to two
-octaves the two add up, which makes the box loud for its size. Above that band they cancel at some notes, so a tapped
-horn needs a steep low-pass filter and serves as a subwoofer only. Tom Danley developed the design. The
-[Cubo](https://freespeakerplans.com/plans?view=article&id=44:cubo15&catid=14) is a free plan for such a box, which its
-author calls a hybrid.
+Both sides of the cone play into the same horn, one near its narrow end and the other near its mouth. Over two to
+three octaves the two add up, which makes the box loud for its size. Above that band they cancel at some notes, so a
+tapped horn needs a steep low-pass filter and serves as a subwoofer only. The horn in this cut is 2.5 m long. Tom Danley
+developed the design. The [Cubo](https://freespeakerplans.com/plans?view=article&id=44:cubo15&catid=14) is a free plan
+for such a box, which its author calls a hybrid.
 
-![Level of the tapped horn, which plays from 46 to 200 Hz](tapped-horn-range.svg)
+![Loudest level of the tapped horn, over 120 dB from 32 Hz up](tapped-horn-range.svg)
 
 ## Paraflex
 
@@ -178,21 +201,32 @@ M. Morgan J., D. Morgan and J. Vansickle developed the design, and
 [a thesis at Graz University of Technology](https://download.spsc.tugraz.at/thesis/BA_Hovorka.pdf) explains it. A single
 line of this kind behind the cone is a transmission line, which is known from hi-fi and studio speakers.
 
-![Level of the Paraflex, which plays from 35 to 125 Hz](paraflex-range.svg)
+![Loudest level of the Paraflex, over 120 dB from 31 to 130 Hz](paraflex-range.svg)
 
-## How the ranges are calculated
+## How the levels are calculated
 
 [`response.py`](../../tools/enclosures/response.py) turns the air of a cut into springs, weights and short pipes, which
 are as wide as the drawing is along the way of the sound. Every box holds an
-[Eighteen Sound 18NLW9601](https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601), gets 2.83 V and plays
-into [half space](https://sdwa5.org/docs/sound-reinforcement/06-sound-outdoors.html#half-quarter-and-eighth-space), and
-the level is that at a distance of 1 m. The method ends at about 300 Hz, where half a wave gets as short as the boxes
-are wide.
+[Eighteen Sound 18NLW9601](https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601) and plays into
+[half space](https://sdwa5.org/docs/sound-reinforcement/06-sound-outdoors.html#half-quarter-and-eighth-space), and the
+level is that at a distance of 1 m. At every note the voltage rises until one of these is reached:
 
-As a check we calculated our Flexy and our SKRAM in the same way. The difference between the two agrees with
-[the one we measured in the hall](https://sdwa5.org/docs/dsp/measurements.html#s2-subs) to about 2.5 dB from 31.5 to
-160 Hz, and to 5 dB at the worst note. A built box can differ more, because its wood, its braces and its driver count,
-too.
+- The cone moves 14 mm to each side, the limit in its data sheet. A passive cone may move twice as far.
+- The driver gets the 1800 W of its data sheet.
+- The air in a port moves at 34 m/s, a tenth of the speed of sound. Faster air gets noisy and loses level.
+
+Over hours a box stays quieter, because
+[its coil gets hot](https://sdwa5.org/docs/sound-reinforcement/14-loudspeakers.html#how-loudspeakers-fail).
+
+We checked the method with two of our own boxes:
+
+- The tuning of our SKRAM comes out at 31, 28, 23 and 17 Hz with four, three, two and one open vents. Its plans give
+  29.5, 25.5, 20.5 and 14.5 Hz.
+- The difference between our Flexy and our SKRAM agrees with
+  [the one we measured in the hall](https://sdwa5.org/docs/dsp/measurements.html#s2-subs) to about 3 dB from 31.5 to
+  200 Hz, and to 5 dB at the worst note. The graphs end there, because calculation and measurement differ more above it.
+
+A built box can differ more, because its wood, its braces and its driver count, too.
 
 ## The theory
 
