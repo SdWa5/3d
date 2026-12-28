@@ -41,7 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-20, the wall of the builder is kept in the browser over a reload.
 - TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity, and it stands on them when it lies on its back.
   WEB-13 turns an item into every way it can lie, and WEB-14 holds what trying a real game pad showed.
-- TODO: WEB-23, a photorealistic style in the builder with grass as the floor, and WEB-22 holds a comic style as well.
+- TODO: WEB-23, a photorealistic style in the builder with grass as the floor, and WEB-22 holds a comic style as well,
+  later also in green.
 - TODO: WEB-24, a bug: a speaker tipped over twice in the builder can end up inside the one above it.
 - TODO: WEB-21, one press saves a picture of the builder's view. WEB-22, the view switches between render styles. Both
   hold what trying them showed. SPEC-2 holds a quicker way to a front for the SKRAM.
