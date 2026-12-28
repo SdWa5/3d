@@ -39,8 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-19, a wizard in the builder that goes through the axes of a stack for each sound system, its subs and
   its tops, and solves live.
 - TODO: WEB-20, the wall of the builder is kept in the browser over a reload.
-- TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity. WEB-13 lays an item on its side as well, and WEB-14
-  holds what trying a real game pad showed.
+- TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity, and it stands on them when it lies on its back.
+  WEB-13 turns an item into every way it can lie, and WEB-14 holds what trying a real game pad showed.
 - TODO: VIS-1 names the link to sdwa5-dsp and to the speaker simulation.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
