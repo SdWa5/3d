@@ -1,0 +1,13 @@
+{
+  "name": "Passive radiator",
+  "seen": "from the side",
+  "depth": 400,
+  "height": 1000,
+  "width": 560,
+  "openings": {},
+  "panels": [],
+  "borders": [],
+  "air": [{"name": "Rear chamber", "kind": "chamber", "at": [[225, 500]]}],
+  "drivers": [{"inch": 18, "at": [400, 735], "faces": [1, 0]}, {"inch": 18, "at": [400, 265], "faces": [1, 0], "passive": {"mass": 0.2, "resonance": 14}}],
+  "paths": [{"by": "Cone", "way": [[390, 735], [550, 735]]}, {"by": "Passive radiator", "way": [[185, 735], [60, 735], [60, 265], [550, 265]]}]
+}

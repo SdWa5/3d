@@ -1,4 +1,4 @@
-"""Renders an enclosure type cut open: the far half of the box with its driver, and the way of the sound as an arrow.
+"""Renders an enclosure type cut open: the far half of the box with its drivers, and the way of the sound as an arrow.
 
 The shape comes from the same data file as the drawing of `section.py`. `shapes.py` writes it as polygons, because
 Blender has no geometry library of its own.
@@ -100,20 +100,22 @@ def box(model, cut):
     outline = [[0, 0], [data["depth"], 0], [data["depth"], data["across"]], [0, data["across"]]]
     model.mesh_object("far-wall", prism(cut, [outline], cut.half - wall, cut.half), "Box", wood)
 
-    driver = data["driver"]
-    radius = 0.46 * driver["inch"] * 25.4
-    cylinder = [[0, -3 * wall], [radius, -3 * wall], [radius, 3 * wall], [0, 3 * wall]]
-    hole = model.mesh_object("hole", turned(cut, driver, cylinder, -90, 270), "Box", wood)
+    holes = []
+    for driver in data["drivers"]:
+        radius = 0.46 * driver["inch"] * 25.4
+        cylinder = [[0, -3 * wall], [radius, -3 * wall], [radius, 3 * wall], [0, 3 * wall]]
+        holes.append(model.mesh_object("hole", turned(cut, driver, cylinder, -90, 270), "Box", wood))
     for index, polygon in enumerate(data["panels"]):
         panel = model.mesh_object(f"panel-{index + 1}", prism(cut, polygon, 0, cut.half - wall), "Box", wood)
-        common.difference(panel, [hole])
+        common.difference(panel, holes)
         panel.data.materials.append(edge)
         towards = (cut.place(0, 0, 0) - cut.place(0, 0, 1)).normalized()
         plane = cut.place(0, 0, 0).dot(towards)
         for face in panel.data.polygons:
             if face.normal.dot(towards) > 0.99 and abs(face.center.dot(towards) - plane) < 1e-5:
                 face.material_index = len(panel.data.materials) - 1
-    bpy.data.objects.remove(hole)
+    for hole in holes:
+        bpy.data.objects.remove(hole)
 
     zones = {}
     for part in data["air"]:
@@ -127,15 +129,15 @@ def box(model, cut):
 
 
 def speaker(model, cut):
-    driver = cut.data["driver"]
     metal = model.material("driver", "8a8a94", roughness=0.45, metallic=0.3)
     paper = model.material("cone", "33333a", roughness=0.8)
-    for name, outline in driver["parts"].items():
-        # The basket has windows, through which the back of the cone reaches the chamber.
-        spokes = [(0, 7), (53, 67), (113, 127), (173, 180)] if name == "basket" else [(0, 180)]
-        for index, (start, end) in enumerate(spokes):
-            model.mesh_object(f"{name}-{index + 1}", turned(cut, driver, outline, start, end), "Driver",
-                              paper if name == "cone" else metal)
+    for number, driver in enumerate(cut.data["drivers"], start=1):
+        for name, outline in driver["parts"].items():
+            # The basket has windows, through which the back of the cone reaches the chamber.
+            spokes = [(0, 7), (53, 67), (113, 127), (173, 180)] if name == "basket" else [(0, 180)]
+            for index, (start, end) in enumerate(spokes):
+                model.mesh_object(f"{name}-{number}-{index + 1}", turned(cut, driver, outline, start, end), "Driver",
+                                  paper if name == "cone" else metal)
 
 
 def dashes(way):
