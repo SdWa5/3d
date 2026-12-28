@@ -97,8 +97,9 @@ octave and the port no longer holds the cone, so the box needs
 
 A second cone without a motor takes the place of the port. The air in the chamber moves it, and its weight sets the
 tuning, so the box plays nearly like a bass reflex box. It makes no port noise and also works in boxes that have no
-room for a long port. The second cone has to move further than the driver, so at the lowest notes it reaches its limit
-first. Below its tuning the level falls even more steeply.
+room for a long port. Portable Bluetooth speakers often have one, because a box without an opening keeps out water and
+dust. The second cone has to move further than the driver, so at the lowest notes it reaches its limit first. Below its
+tuning the level falls even more steeply.
 
 ![Loudest level of the passive radiator box, over 120 dB from 35 Hz up](passive-radiator-range.svg)
 
