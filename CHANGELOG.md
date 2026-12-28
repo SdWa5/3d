@@ -41,9 +41,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-20, the wall of the builder is kept in the browser over a reload.
 - TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity, and it stands on them when it lies on its back.
   WEB-13 turns an item into every way it can lie, and WEB-14 holds what trying a real game pad showed.
-- TODO: WEB-21, one press saves a picture of the builder's view. WEB-22, the view switches between render styles. SPEC-2
-  holds a quicker way to a front for the SKRAM.
-- TODO: SPEC-19 names the second search for terms of the SKRAM and the next way to its designer.
+- TODO: WEB-21, one press saves a picture of the builder's view. WEB-22, the view switches between render styles. Both
+  hold what trying them showed. SPEC-2 holds a quicker way to a front for the SKRAM.
+- TODO: SPEC-19 names the second search for terms of the SKRAM and the next way to its designer. Both this and a front
+  for the SKRAM wait for now.
+- `achenbach-18`: a second photo confirms the pitch of the grille and how far the sheet reaches.
 - TODO: VIS-1 names the link to sdwa5-dsp and to the speaker simulation.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.

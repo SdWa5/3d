@@ -74,7 +74,9 @@ audio:
     # the grille sits inside the walls rather than any measured depth.
     # The cabinet stands open unless a scene asks for its grille, as the owner wants it (2026-12-26). The real sheet
     # has square holes of 8 mm every 10 mm as the owner remembers it (2026-12-26), and a photo of one reads a pitch
-    # of ca. 10 mm. Drawn are the holes every grille of this library has, see docs/spec-format.md.
+    # of ca. 10 mm. A second photo (owner, 2026-12-28) reads 9.8 to 10.1 mm on two cabinets. There the sheet fills
+    # the front between the walls as drawn, and four plates on the slanted edges of the baffle seem to hold it. They
+    # are not drawn. Drawn are the holes every grille of this library has, see docs/spec-format.md.
     provenance: plans
     inset_m: 0.004
     features:
