@@ -90,6 +90,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.175.0] - 2026-12-28
+
+### Added
+
+- A grille may state the square holes of its sheet with `hole_m` and `pitch_m`. Unstated, they are 10 mm wide every
+  12 mm as before
+
+### Changed
+
+- `achenbach-18`: the grille has the holes of the real sheet, 8 mm wide every 10 mm. Its model and its pictures in
+  `published/achenbach-18/` show them
+
 ## [0.174.0] - 2026-12-28
 
 ### Added
