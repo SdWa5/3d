@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from overview import in_order
-from response import AIR_SPEED, DRIVER, FREQUENCIES, LOUD, levels_of, ranges, reach
+from response import AIR_SPEED, BOXES, DRIVER, FREQUENCIES, LOUD, levels_of, ranges, reach
 from shapes import COLOURS, load, spans
 
 WIDTH, RIGHT = 520, 500
@@ -20,14 +20,15 @@ BLUE, ORANGE = "#257de0", "#f47230"
 GRID = {"": "#3a3a46", "-light": "#c4c4d0"}
 MARKS = (15, 20, 30, 40, 50, 70, 100, 150, 200)
 # The levels at the lower and the upper edge of a graph, and the one at which a box appears in the overview.
-LOWEST, LOUDEST, FAINT = 90, 140, 110
+LOWEST, LOUDEST, FAINT = 100, 155, 120
 # The box that most readers know stands in the graph of every other one.
 KNOWN = "bass-reflex"
 CLOSED = "three quarters of the port closed"
-# What every graph assumes, so that it can stand without its page.
-ASSUMED = (
-    "Assumed: one box on the ground, the same 18″ driver in all,",
-    f"at most {DRIVER.power} W, {1000 * DRIVER.travel:g} mm of travel and {AIR_SPEED} m/s in the port",
+# What every graph shows and assumes, so that it can stand without its page.
+SAID = (
+    "Loudest level at 1 m, calculated. At 10 m it is 20 dB lower.",
+    f"Assumed: {BOXES} boxes in a row on the ground, the same 18″ driver",
+    f"in all, at most {DRIVER.power} W, {1000 * DRIVER.travel:g} mm of travel and {AIR_SPEED} m/s in the port",
 )
 
 
@@ -114,7 +115,7 @@ def graph(name, levels, suffix):
             parts.append(f'<path d="M{left} {height(level):.1f}H{RIGHT}" stroke="{GRID[suffix]}"/>')
         parts.append(text(left - 8, round(height(level) + 5.5, 1), level, "end"))
     parts += axis(left, low, ink)
-    parts += [text(left, low + 52, ASSUMED[0]), text(left, low + 72, ASSUMED[1])]
+    parts += [text(left, low + 52 + 20 * index, words) for index, words in enumerate(SAID)]
     behind = np.searchsorted(FREQUENCIES, found.high or math.inf)
     if drawn[behind:].max(initial=0) > LOUD:
         deepest = behind + np.argmin(drawn[behind:])
@@ -130,16 +131,15 @@ def graph(name, levels, suffix):
     parts.append(curve(drawn, left, height, BLUE, 3, "plot"))
     parts.append(text((start + end) / 2, low - 12, f"over {LOUD} dB {found}", "middle"))
 
-    return svg(low + 82, f"{title}, loudest level at 1 m, over {LOUD} dB {found}", suffix, parts)
+    return svg(low + 102, f"{title}, loudest level at 1 m, over {LOUD} dB {found}", suffix, parts)
 
 
 def overview(order, levels, suffix):
     """How loud every type gets at every note, as one area per type above a common axis."""
-    left, top, row = 20, 164, 54
+    left, top, row = 20, 164, 57
     low = top + row * len(order)
     ink, ground = COLOURS[suffix]["ink"], COLOURS[suffix]["ground"]
-    parts = [text(left, 22, "Loudest level at 1 m, calculated and not measured"),
-             text(left, 44, ASSUMED[0]), text(left, 64, ASSUMED[1])]
+    parts = [text(left, 24 + 20 * index, words) for index, words in enumerate(SAID)]
     parts += [f'<path d="M{across(hz, left):.1f} {top}V{low}" stroke="{GRID[suffix]}"/>' for hz in MARKS]
     for x, opacity, words in ((left, 1, f"over {LOUD} dB, up to the first gap"), (left + 280, 0.4, f"over {FAINT} dB")):
         parts.append(f'<path d="M{x} 84h24v12h-24Z" fill="{BLUE}" fill-opacity="{opacity}"/>')
@@ -147,7 +147,7 @@ def overview(order, levels, suffix):
     parts.append(key(left, 120, ORANGE, CLOSED, 2))
     parts.append(f'<path d="M{left + 308} 105h8m-4 0v20m-4 0h8" stroke="{ink}" fill="none"/>')
     parts.append(text(left + 324, 120, "height of 20 dB"))
-    parts += [text(430, 152, f"over {LOUD} dB", "end"), text(RIGHT, 152, "size", "end")]
+    parts += [text(430, 152, f"over {LOUD} dB", "end"), text(RIGHT, 152, "per box", "end")]
     # The letters keep the lines behind them away.
     parts.append(f'<g stroke="{ground}" stroke-width="6" paint-order="stroke">')
     for index, name in enumerate(order):
@@ -164,14 +164,16 @@ def overview(order, levels, suffix):
         def height(level, base=base):
             return base - (level - FAINT)
 
-        parts.append(f'<clipPath id="row-{index}"><path d="M{left} {base - 32}H{RIGHT}V{base}H{left}Z"/></clipPath>')
+        parts.append(f'<clipPath id="row-{index}"><path d="M{left} {base - 34}H{RIGHT}V{base}H{left}Z"/></clipPath>')
         parts.append(f'<path d="M{left} {base}H{RIGHT}" stroke="{GRID[suffix]}"/>')
         parts += [area(drawn, one, left, height, 0.4) for one in ranges(drawn, FAINT)]
         parts.append(area(drawn, reach(drawn), left, height, 1))
         parts += [curve(level, left, height, ORANGE, 2, f"row-{index}") for level in closed]
     parts += axis(left, low, ink)
 
-    return svg(low + 34, "How loud every type gets from 12 to 200 Hz, and its size", suffix, parts)
+    title = f"How loud {BOXES} boxes of every type get from 12 to 200 Hz, and the size of one"
+
+    return svg(low + 34, title, suffix, parts)
 
 
 def graphs(folder):

@@ -2,13 +2,15 @@
 
 The air of the box becomes a network. A chamber is a spring, a port or a horn is a row of short pipes with the widths
 that the cut has along the way of the sound, and every opening plays into the half space in front of the box. The cone
-drives the air on both of its sides. All types hold the same driver, so their curves compare. The voltage rises until
-the cone, the driver's power or the air in a port gives out. Sound travels along the ways only, which holds as long as
-its wavelength is long compared with their width.
+drives the air on both of its sides. Several boxes of a type stand side by side, and all of their openings feel each
+other. All types hold the same driver, so their curves compare. The voltage rises until the cone, the driver's power or
+the air in a port gives out. Sound travels along the ways only, which holds as long as its wavelength is long compared
+with their width.
 
     python response.py [TYPE…]    prints where every type gets loud, as drawn and with most of its port closed
 """
 
+import math
 import sys
 from dataclasses import dataclass, field
 from itertools import pairwise
@@ -28,8 +30,10 @@ PASSIVE = 2
 # What the wood and the joints take from the sound in a chamber and along a way.
 CHAMBER_LOSS, WAY_LOSS = 0.07, 0.01
 FREQUENCIES = np.geomspace(12, 200, 189)
-# A box plays a note when it gets to this level at 1 m.
-LOUD = 120
+# So many boxes stand side by side.
+BOXES = 6
+# They play a note when they get to this level at 1 m, which is 20 dB less at 10 m.
+LOUD = 130
 # A level that falls by this much within a quarter of an octave falls into a gap.
 GAP = 6
 # How much of the port stays open in the box that is tuned lower.
@@ -82,10 +86,11 @@ DRIVER = Driver(resonance=39, resistance=4.7, inductance=2.19e-3, force=31, mass
 
 @dataclass
 class Network:
-    """The air as places with one pressure each, and what lies between them."""
+    """The air of a box as places with one pressure each, and what lies between them. `wide` is the box from outside."""
 
     front: str
     rear: str
+    wide: float
     chambers: dict = field(default_factory=dict)
     ways: list = field(default_factory=list)
     cones: list = field(default_factory=list)
@@ -108,7 +113,7 @@ def piston(omega, area):
 
 
 def outside(omega, openings):
-    """The admittance of the air in front of the box between all of its openings, which also feel each other."""
+    """The admittance of the air between all openings, which also feel each other."""
     count = len(openings)
     impedance = np.empty((len(omega), count, count), dtype=complex)
     for row, (area, place) in enumerate(openings):
@@ -116,7 +121,7 @@ def outside(omega, openings):
             if row == column:
                 impedance[:, row, column] = piston(omega, area)
             else:
-                apart = abs(place - other)
+                apart = math.dist(place, other)
                 impedance[:, row, column] = 1j * omega * AIR * np.exp(-1j * omega / SOUND * apart) / (2 * np.pi * apart)
 
     return np.linalg.inv(impedance)
@@ -135,8 +140,11 @@ def way(omega, slices):
     return np.array([[d / b, -1 / b], [-1 / b, a / b]]).transpose(2, 0, 1)
 
 
-def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
-    """The level at 1 m, what cone and openings move and what power goes in and out, at 2.83 V and every frequency."""
+def solve(network, driver=DRIVER, frequencies=FREQUENCIES, boxes=1):
+    """The level at 1 m and the power that goes in and out of a row of boxes, at 2.83 V and every frequency.
+
+    What cone and openings move is that of the box in which they move most.
+    """
     omega = 2 * np.pi * np.asarray(frequencies, dtype=float)
     places = {name: index for index, name in enumerate(dict.fromkeys([
         network.front, network.rear, *network.chambers, *(end for start, end, _ in network.ways),
@@ -156,36 +164,40 @@ def solve(network, driver=DRIVER, frequencies=FREQUENCIES):
     for start, end, area, mass, spring in network.cones:
         hold = (1j * omega * mass + spring / (1j * omega) + 0.02 * np.sqrt(mass * spring)) / area ** 2
         between([start, end], line / hold[:, None, None])
-    air = outside(omega, list(network.openings.values()))
-    between(network.openings, air)
     held = driver.impedance(omega)
     between([network.rear, network.front], line / held[:, None, None])
 
     source = np.zeros((len(omega), len(places)), dtype=complex)
     source[:, places[network.front]] += driver.pressure(omega) / held
     source[:, places[network.rear]] -= driver.pressure(omega) / held
-    pressure = np.linalg.solve(matrix, source[..., None])[..., 0]
 
-    front, rear = (pressure[:, places[side]] for side in (network.front, network.rear))
+    # Inside all boxes are the same, and only the air in front of them joins them.
+    matrix = np.kron(np.eye(boxes)[None], matrix)
+    outer = [one * len(places) + places[name] for one in range(boxes) for name in network.openings]
+    air = outside(omega, [(area, (one * network.wide + aside, up)) for one in range(boxes)
+                          for area, (aside, up) in network.openings.values()])
+    matrix[np.ix_(range(len(omega)), outer, outer)] += air
+    pressure = np.linalg.solve(matrix, np.tile(source, boxes)[..., None])[..., 0]
+
+    front, rear = (pressure[:, places[side]::len(places)].T for side in (network.front, network.rear))
     cone = (driver.pressure(omega) - front + rear) / held
-    mouths = pressure[:, [places[name] for name in network.openings]]
-    flow = (air @ mouths[..., None])[..., 0]
+    flow = (air @ pressure[:, outer, None])[..., 0]
+    most = np.abs(flow).reshape(len(omega), boxes, -1).max(axis=1)
     current = (VOLTS - driver.force * cone / driver.area) / driver.coil(omega)
 
     return {
         "level": 20 * np.log10(np.abs(omega * AIR * flow.sum(axis=1) / (2 * np.pi)) / 20e-6),
-        "excursion": np.abs(cone) / omega / driver.area * np.sqrt(2),
-        "flow": dict(zip(network.openings, np.abs(flow.T) * np.sqrt(2), strict=True)),
-        "impedance": VOLTS / current,
-        "power_in": (VOLTS * current.conj()).real,
-        "power_heat": np.abs(current) ** 2 * driver.resistance,
-        "power_out": (mouths * flow.conj()).sum(axis=1).real,
+        "excursion": np.abs(cone).max(axis=0) / omega / driver.area * np.sqrt(2),
+        "flow": dict(zip(network.openings, most.T * np.sqrt(2), strict=True)),
+        "power_in": (VOLTS * current.conj()).real.sum(axis=0),
+        "power_heat": (np.abs(current) ** 2).sum(axis=0) * driver.resistance,
+        "power_out": (pressure[:, outer] * flow.conj()).sum(axis=1).real,
     }
 
 
-def loudest(network, driver=DRIVER, frequencies=FREQUENCIES):
+def loudest(network, driver=DRIVER, frequencies=FREQUENCIES, boxes=BOXES):
     """The level at 1 m when the cone, the driver's power or the air in a port gives out, whichever comes first."""
-    found, omega = solve(network, driver, frequencies), 2 * np.pi * frequencies
+    found, omega = solve(network, driver, frequencies, boxes), 2 * np.pi * frequencies
     # Each of these is the share of a limit that 2.83 V use up, and all of them grow with the voltage.
     used = [found["excursion"] / driver.travel, np.full(len(omega), VOLTS / driver.volts())]
     used += [found["flow"][opening] / area / AIR_SPEED for _, opening, (_, area) in network.ports()]
@@ -221,12 +233,16 @@ def ranges(level, limit=LOUD, frequencies=FREQUENCIES):
                   crossed(end - 1) if end < len(level) else None) for first, end in edges.reshape(-1, 2)]
 
 
+def fallen(level, frequencies=FREQUENCIES):
+    """By how much the level at every note lies below the loudest one of the quarter octave below it."""
+    first = np.searchsorted(frequencies, frequencies / 2 ** 0.25)
+
+    return np.array([level[start:note + 1].max() - level[note] for note, start in enumerate(first)])
+
+
 def reach(level, frequencies=FREQUENCIES):
     """From the lowest note at which a box is loud up to its first gap, or to where it gets quieter by and by."""
-    first = np.searchsorted(frequencies, frequencies / 2 ** 0.25)
-    fallen = np.array([level[start:note + 1].max() - level[note] for note, start in enumerate(first)])
-
-    return ranges(np.minimum(level - LOUD, GAP - fallen), 0, frequencies)[0]
+    return ranges(np.minimum(level - LOUD, GAP - fallen(level, frequencies)), 0, frequencies)[0]
 
 
 def levels_of(name):
@@ -299,16 +315,20 @@ def network(data, parts, driver=DRIVER, opened=1):
         inside -= box(data["shared"], low, data["depth"], high)
     motor, *passive = sorted(drivers(data), key=lambda one: "passive" in one)
     at, faces = np.array(motor["at"]), np.array(motor["faces"]) / np.hypot(*motor["faces"])
-    result = Network("Cone", "Cone")
+    result = Network("Cone", "Cone", data["width"] / 1000)
     cone = placed(box(0, -2 * GRID, 0.48 * motor["inch"] * 25.4, 2 * GRID), at, faces)
     left_by = {path["by"] for path in parts["paths"]}
     lines = [part for part in parts["air"] if part["kind"] in ("horn", "front") and part["name"] in left_by]
+
+    def spot(y):
+        """Where an opening lies in the front, aside and up. In a cut from above its places lie side by side."""
+        return (y / 1000, 0) if data["seen"] == "from above" else (0, y / 1000)
 
     def mouth(place):
         """The opening in the front that a way leaves by."""
         low, high = min(data["openings"]["front"], key=lambda span: abs(sum(span) / 2 - place))
         name = f"mouth at {(low + high) / 2:.0f}"
-        result.openings[name] = ((high - low) / 1000 * width, (low + high) / 2000)
+        result.openings[name] = ((high - low) / 1000 * width, spot((low + high) / 2))
 
         return name
 
@@ -317,7 +337,7 @@ def network(data, parts, driver=DRIVER, opened=1):
         beside = Point(at + sign * 30 * faces)
         part = next((part for part in parts["air"] if part["wall"].contains(beside)), None)
         if part is None:
-            result.openings["Cone"] = (driver.area, at[1] / 1000)
+            result.openings["Cone"] = (driver.area, spot(at[1]))
         elif part in lines:
             setattr(result, side, side)
             entries[side] = (part["name"], beside)
@@ -327,7 +347,7 @@ def network(data, parts, driver=DRIVER, opened=1):
 
     for one in passive:
         area, spring = driver.area * (one["inch"] / motor["inch"]) ** 2, (2 * np.pi * one["passive"]["resonance"]) ** 2
-        result.openings["Passive radiator"] = (area, one["at"][1] / 1000)
+        result.openings["Passive radiator"] = (area, spot(one["at"][1]))
         result.cones.append((result.rear, "Passive radiator", area, one["passive"]["mass"],
                              one["passive"]["mass"] * spring))
 

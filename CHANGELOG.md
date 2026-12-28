@@ -94,6 +94,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.177.0] - 2026-12-28
+
+### Added
+
+- `tools/enclosures/response.py`: several boxes side by side, whose openings all feel each other
+
+### Changed
+
+- `docs/enclosures/`: the graphs show six boxes side by side instead of one, and count as loud what is over 130 dB at
+  1 m instead of 120 dB. The page says how much louder six boxes are than one
+- `TODO.md`: WEB-25 names what the owner wants after trying a local page
+
 ## [0.176.0] - 2026-12-28
 
 ### Added
