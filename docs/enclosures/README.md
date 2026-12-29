@@ -32,8 +32,8 @@ The areas show how loud six boxes side by side get at every note. The range besi
 and the back of the cone cancel each other. A box is crossed over below its gap, so what it plays above is drawn pale.
 
 The levels are [calculated from the cuts](#how-the-levels-are-calculated) and not measured. The boxes are our examples
-and differ in size and tuning. The table names the other assumptions, and where two of the types start when one of them
-changes:
+and differ in [volume and tuning](#how-the-levels-are-calculated). The table names the other assumptions, and where two
+of the types start when one of them changes:
 
 | Assumption | Value | Sealed box | Bass reflex |
 |---|---|---|---|
@@ -223,7 +223,26 @@ line of this kind behind the cone is a transmission line, which is known from hi
 ## How the levels are calculated
 
 [`response.py`](../../tools/enclosures/response.py) turns the air of a cut into springs, weights and short pipes, which
-are as wide as the drawing is along the way of the sound. Every box holds an
+are as wide as the drawing is along the way of the sound. The table shows the air it counts with, without the wood and
+without the 7 l of the driver. The hertz are what a port, or the second cone of the passive radiator, tunes its chamber
+to:
+
+| Type | Box from outside | Chamber behind the cone | Chamber in front of it, horn or lines |
+|---|---|---|---|
+| Sealed box | 176 l | 141 l | – |
+| Bass reflex | 233 l | 172 l, 35 Hz | – |
+| Passive radiator | 231 l | 192 l, 35 Hz | – |
+| Bandpass | 312 l | 105 l | 130 l, 48 Hz |
+| Sixth-order bandpass | 290 l | 127 l, 36 Hz | 77 l, 77 Hz |
+| Straight horn | 454 l | 205 l | 174 l |
+| Folded horn | 403 l | 142 l | 183 l |
+| Folded horn hybrid | 403 l | 131 l, 35 Hz | 183 l |
+| W-bin | 540 l | 135 l, 40 Hz | 286 l |
+| Scoop | 515 l | – | 409 l |
+| Tapped horn | 426 l | – | 340 l |
+| Paraflex | 476 l | – | 400 l |
+
+Every box holds an
 [Eighteen Sound 18NLW9601](https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601) and plays into
 [half space](https://sdwa5.org/docs/sound-reinforcement/06-sound-outdoors.html#half-quarter-and-eighth-space). The
 level is that in front of the row, counted back to a distance of 1 m. At every note the voltage rises until one of these
