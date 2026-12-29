@@ -1,6 +1,7 @@
 # SdWa5 2×12″ top
 
 ![The SdWa5 2×12″ top](preview-closed.png)
+![The SdWa5 2×12″ top with a banana for scale](preview-scale.png)
 
 A three-way [horn top](../../docs/enclosures/README.md#straight-horn) with five drivers that SdWa5 designed and built.
 It is modelled on the Tecnare M2122 and no copy of it: the front, the crossover, the HF drivers and the sockets are our
@@ -15,6 +16,14 @@ own.
 
 The model takes its outer size of 500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm,
 and what lies behind the mouths is an estimate.
+
+## Inside
+
+![The SdWa5 2×12″ top cut open, seen from the side](section.svg)
+![The SdWa5 2×12″ top cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horns are blue and the chamber behind the cones is orange. Everything
+behind the mouths is an estimate here as well.
 
 ## Drivers
 

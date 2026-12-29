@@ -1,6 +1,8 @@
 # Achenbach 18″ subwoofer
 
 ![The Achenbach 18](preview-closed.png)
+![The Achenbach 18 with its grille](preview-grille.png)
+![The Achenbach 18 with a banana for scale](preview-scale.png)
 
 An 18″ [bass reflex](../../docs/enclosures/README.md#bass-reflex) subwoofer of the Achenbach design, 600 × 600 × 700 mm. SdWa5
 drew the FreeCAD model, whose panel geometry matches the panel sizes Achenbach publishes.
@@ -8,15 +10,17 @@ drew the FreeCAD model, whose panel geometry matches the panel sizes Achenbach p
 | | |
 |---|---|
 | Build plan | [Achenbach's plan](https://lsv-achenbach.de/images/lautsprecher/plaene/pdf/18-195l.pdf) with a parts list, in German |
-| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18.glb) · [GLB](achenbach-18.glb) · [CAD](#cad) |
+| 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18.glb) · [with its grille](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18-grille.glb) · [GLB](achenbach-18.glb) · [GLB with its grille](achenbach-18-grille.glb) · [CAD](#cad) |
 | Credits | Design by [Achenbach](https://lsv-achenbach.de/), CAD by SdWa5 |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
 
-## With its grille
+## Inside
 
-![The Achenbach 18 with its grille](preview-grille.png)
+![The Achenbach 18 cut open, seen from the side](section.svg)
+![The Achenbach 18 cut open in 3D](cutaway.webp)
 
-[Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18-grille.glb) · [GLB](achenbach-18-grille.glb)
+The dashed lines show the ways of the sound. The ports are green and the chamber behind the cone is orange. The ports
+stand in the corners, behind the cut.
 
 ## Files
 

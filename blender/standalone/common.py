@@ -245,11 +245,11 @@ class Previews:
         self.camera.rotation_euler = rotation
         self._render(path, res, hidden, out_dir)
 
-    def studio(self, views, banana=True):
+    def studio(self, views, scale=None):
         """Draw every view in the studio of the project's other previews: `<name>.png` on its dark ground, and
         `<name>-light.png` on its light one for pages in light mode. `views` maps the name to the direction the camera
-        stands in and the parts to hide. A banana lies on the model for scale, unless it shows no real size. Call it
-        after `save`, because it replaces the light of the scene.
+        stands in and the parts to hide. In the view named `scale` a banana lies on the model. Call it after `save`,
+        because it replaces the light of the scene.
         """
         width, height, depth = self.model.root["sdwa5_dimensions_m"]
         centre = Vector((0, 0, height / 2))
@@ -272,10 +272,10 @@ class Previews:
         } for light in STUDIO["lights"]]})
         self.camera.data.type = "PERSP"
         self.camera.data.lens = STUDIO["lens_mm"]
-        if banana:
-            # For scale, where App\Render\ScaleFigure lays it on the other speakers.
-            for part in figure.build({"kind": "banana", "at": (0.0, 0.09 - depth / 2, height)}):
-                scene.collection.objects.link(part)
+        # Where App\Render\ScaleFigure lays it on the other speakers.
+        banana = figure.build({"kind": "banana", "at": (0.0, 0.09 - depth / 2, height)}) if scale else []
+        for part in banana:
+            scene.collection.objects.link(part)
 
         for suffix, stage in STUDIO["stages"].items():
             render_scene._set_world({"color": stage["world"]})
@@ -284,7 +284,7 @@ class Previews:
                 # As far as RenderPlan's three-quarter camera stands from a single cabinet.
                 self.camera.location = centre + Vector(direction).normalized() * radius * 3.8
                 self.look_at(self.camera, centre)
-                self._render(name + suffix + ".png", (1200, 900), hidden)
+                self._render(name + suffix + ".png", (1200, 900), [*hidden, *(banana if name != scale else [])])
             bpy.data.objects.remove(bpy.data.objects["ground"])
 
     def _render(self, path, res, hidden, out_dir=None):

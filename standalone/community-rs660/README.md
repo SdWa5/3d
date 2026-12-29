@@ -1,6 +1,8 @@
 # Community RS660
 
-![The RS660, cut away](preview-cutaway.png)
+![The RS660](preview-closed.png)
+![The RS660 from behind](preview-rear.png)
+![The RS660 with a banana for scale](preview-scale.png)
 
 A three-way trapezoid [horn top](../../docs/enclosures/README.md#straight-horn) from 1995, 514 × 857 × 514 mm, modelled
 by hand from its data sheet.
@@ -18,6 +20,14 @@ the 3 mm steel and a shelf between the mid and the LF section that the faceplate
 
 The build prints the modelled LF chamber against the 98 L the data sheet states. It comes to about 87.5 L, so the
 shelf position or the depths behind the faceplate are somewhat off. The outside is not affected.
+
+## Inside
+
+![The RS660 cut open, seen from the side](section.svg)
+![The RS660 cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horns are blue, the port is green and the chamber behind the cones is
+orange. The port stands behind the cut. Everything behind the faceplate is estimated here as well.
 
 ## Files
 

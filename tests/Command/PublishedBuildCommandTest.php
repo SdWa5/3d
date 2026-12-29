@@ -39,13 +39,21 @@ final class PublishedBuildCommandTest extends TestCase
         $pictures = PublishedBuildCommand::pictures(true);
 
         self::assertSame(
-            ['preview-closed', 'preview-closed-light', 'preview-grille', 'preview-grille-light'],
+            ['preview-closed', 'preview-closed-light', 'preview-grille', 'preview-grille-light', 'preview-scale', 'preview-scale-light'],
             array_keys($pictures),
         );
         self::assertArrayNotHasKey('--grilles', $pictures['preview-closed-light']);
         self::assertTrue($pictures['preview-grille-light']['--grilles']);
         self::assertSame('studio-light', $pictures['preview-grille-light']['--lighting']);
-        self::assertCount(2, PublishedBuildCommand::pictures(false));
+        self::assertCount(4, PublishedBuildCommand::pictures(false));
+    }
+
+    /** The first picture of a page also stands on its card, so the banana gets a picture of its own. */
+    public function testOnlyThePictureForScaleCarriesTheBanana(): void
+    {
+        $withBanana = array_filter(PublishedBuildCommand::pictures(true), static fn (array $options): bool => isset($options['--for-scale']));
+
+        self::assertSame(['preview-scale', 'preview-scale-light'], array_keys($withBanana));
     }
 
     #[DataProvider('refusals')]
@@ -78,7 +86,7 @@ final class PublishedBuildCommandTest extends TestCase
 
         self::assertSame(Command::FAILURE, $tester->execute(['id' => ['self-built-top-2x12']]));
         self::assertStringContainsString('device: self-built-top-2x12', (string) $written);
-        self::assertStringContainsString('for_scale: true', (string) $written);
+        self::assertStringNotContainsString('for_scale', (string) $written);
         self::assertFileDoesNotExist($scene);
     }
 

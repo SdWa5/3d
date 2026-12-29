@@ -1,11 +1,11 @@
 # Published models
 
 The public package of a device, committed so that a link to it keeps working. A folder here holds the model, its
-preview, the CAD the model is built from and, where one exists, its build plan and cut list. Everything else the
+pictures, the CAD the model is built from and, where one exists, its build plan and cut list. Everything else the
 builder writes goes to `build/` and is regenerated on demand. A device belongs here when something outside this
 repository points at it, for example a QR code on a build plan, when its design is SdWa5's own, or when its source CAD
-may be published, because it is SdWa5's own drawing or its rights are recorded. The SKRAM has its page and its picture
-here only, because its CAD is Josh Ricci's.
+may be published, because it is SdWa5's own drawing or its rights are recorded. The SKRAM has only its page and
+its pictures here, because its CAD is Josh Ricci's.
 
 Each folder's `README.md` is also the device's page on
 [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/). A new folder gets its page with a line in
@@ -18,11 +18,11 @@ licence is recorded in [`docs/sources.md`](../docs/sources.md#licensing) is comm
 
 | Model | Spec | W × H × D (m) | Files |
 |-------|------|---------------|-------|
-| [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, preview, build plan EN and DE, cut plan, cut list CSV, CAD |
-| [SKRAM](skram/) | [`skram.yaml`](../specs/speakers/sdwa5/skram.yaml) | 0.610 × 0.914 × 0.813 | preview |
-| [SdWa5 2×12″ Top](self-built-top-2x12/) | [`self-built-top-2x12.yaml`](../specs/speakers/sdwa5/self-built-top-2x12.yaml) | 0.500 × 0.960 × 0.520, not measured | `.glb`, preview |
-| [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb` and preview, both also with the grille, CAD |
-| [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, preview, CAD |
+| [Flexy Folded Horn Hybrid](flexy-folded-horn-hybrid/) | [`flexy-folded-horn-hybrid.yaml`](../specs/speakers/sdwa5/flexy-folded-horn-hybrid.yaml) | 0.591 × 0.763 × 0.964 | `.glb`, pictures, build plan EN and DE, cut plan, cut list CSV, CAD |
+| [SKRAM](skram/) | [`skram.yaml`](../specs/speakers/sdwa5/skram.yaml) | 0.610 × 0.914 × 0.813 | pictures |
+| [SdWa5 2×12″ Top](self-built-top-2x12/) | [`self-built-top-2x12.yaml`](../specs/speakers/sdwa5/self-built-top-2x12.yaml) | 0.500 × 0.960 × 0.520, not measured | `.glb`, pictures |
+| [Achenbach 18](achenbach-18/) | [`achenbach-18.yaml`](../specs/speakers/sepp/achenbach-18.yaml) | 0.600 × 0.600 × 0.700 | `.glb`, also with the grille, pictures, CAD |
+| [Eighteen Sound 2-Way 15″](eighteensound-2way-15/) | [`eighteensound-2way-15.yaml`](../specs/speakers/sepp/eighteensound-2way-15.yaml) | 0.466 × 0.836 × 0.427 | `.glb`, pictures, CAD |
 
 The cover of the Flexy's build plan carries two QR codes. One opens the `.glb` in
 [3dviewer.net](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb),
@@ -46,7 +46,7 @@ the other opens the Flexy's folder. So the file name and the folder name are fix
 
 A package with a `cad/` builds from it, because its spec's `mesh_override` points there. Any checkout therefore builds
 the real cabinet rather than the generated block. The SdWa5 2×12″ top has no CAD and is generated from the numbers in
-its spec, so its `.glb` and its preview are built again when those change.
+its spec, so its `.glb` and its pictures are built again when those change.
 
 ```bash
 ddev exec bin/console published:build <id>          # without an id: every package
@@ -54,10 +54,17 @@ python3 tools/check-glb.py 'published/*/*.glb'
 ```
 
 It builds the model, draws the pictures and replaces the `.glb` files. The pictures are 1200 × 900 from the default
-camera, with a banana [for scale](../docs/scenes.md#for-scale) on the speaker. `preview-closed.png` stands on the dark
-stage, and `preview-closed-light.png` on a light ground for pages in light mode.
-[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. A speaker whose spec has a grille gets
-the same two with the grille on, as `preview-grille.png` and `preview-grille-light.png`.
+camera:
+
+| Picture | What it shows |
+|---------|---------------|
+| `preview-closed.png` | The speaker, on its page and wherever it is listed |
+| `preview-grille.png` | The same with the grille on, when its spec has one |
+| `preview-scale.png` | The same with a banana [for scale](../docs/scenes.md#for-scale), on its page only |
+
+Each stands on the dark stage, and as `<name>-light.png` on a light ground for pages in light mode.
+[sdwa5.org/docs](https://sdwa5.org/docs/build-plans/) shows the one that fits. `section` and `cutaway` are the speaker
+cut open, which [`tools/enclosures/draw.sh`](../docs/blender.md#drawing-enclosures-cut-open) draws.
 
 A model file is only replaced and never added, so a package without one stays without. The first one of a new package
 is copied from `build/glb/` by hand.

@@ -3,6 +3,7 @@
     python -B -m unittest discover -s tools/enclosures
 """
 
+import re
 import unittest
 from pathlib import Path
 
@@ -10,7 +11,8 @@ from section import draw
 from shapely import LineString, Point, unary_union
 from shapes import CABINETS, COLOURS, TYPES, horns, load, names, shapes, widths
 
-PAGE = Path(__file__).resolve().parents[2] / "docs/enclosures"
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = ROOT / "docs/enclosures"
 
 
 class PageTest(unittest.TestCase):
@@ -27,6 +29,28 @@ class PageTest(unittest.TestCase):
             for suffix, colours in COLOURS.items():
                 drawn = (PAGE / f"{name}{suffix}.svg").read_text(encoding="utf-8")
                 self.assertEqual(drawn, draw(load(name), colours), f"tools/enclosures/draw.sh {name}")
+
+
+class SpeakerPagesTest(unittest.TestCase):
+    def test_every_speaker_is_drawn_from_its_data(self):
+        for name in names(CABINETS):
+            data = load(name)
+            for suffix, colours in COLOURS.items():
+                with self.subTest(name + suffix):
+                    file = ROOT / data["page"] / f"section{suffix}.svg"
+                    self.assertEqual(draw(data, colours), file.read_text(encoding="utf-8"))
+
+    def test_a_page_with_one_cut_shows_both_on_both_grounds(self):
+        pages = {file.parent for shelf in ("published", "standalone") for file in ROOT.glob(f"{shelf}/*/cutaway*")}
+        self.assertLessEqual({ROOT / load(name)["page"] for name in names(CABINETS)}, pages)
+        for page in pages:
+            with self.subTest(page.name):
+                readme = (page / "README.md").read_text(encoding="utf-8")
+                shown = re.findall(r"\]\(((?:section|cutaway)\.\w+)\)", readme)
+                self.assertEqual(["section", "cutaway"], [Path(file).stem for file in shown])
+                for file in map(page.joinpath, shown):
+                    self.assertTrue(file.is_file(), file)
+                    self.assertTrue(file.with_stem(f"{file.stem}-light").is_file(), file)
 
 
 class ShapesTest(unittest.TestCase):
