@@ -143,6 +143,8 @@ export function createRoom(canvas) {
         plan: { camera: orthographic([0, 0, 50], [0, 1, 0]), from: new THREE.Vector3(0, 0, 1) },
     };
     let active = views.room;
+    /** Whether the whole wall is in sight since `fit`. Then it stays so while the room changes its size. */
+    let whole = false;
     const draw = () => renderer.render(scene, active.camera);
     // A phone can take the graphics from a page in the background. What was there is drawn once they are back.
     canvas.addEventListener('webglcontextrestored', draw);
@@ -151,6 +153,7 @@ export function createRoom(canvas) {
         view.controls = new OrbitControls(view.camera, canvas);
         view.controls.enabled = view === active;
         view.controls.addEventListener('change', draw);
+        view.controls.addEventListener('start', () => { whole = false; });
         if (view !== active) {
             view.controls.enableRotate = false;
             view.controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
@@ -172,7 +175,7 @@ export function createRoom(canvas) {
             }
             camera.updateProjectionMatrix();
         }
-        draw();
+        whole ? room.fit() : draw();
     }).observe(canvas);
 
     const ray = new THREE.Raycaster();
@@ -190,7 +193,7 @@ export function createRoom(canvas) {
     /** The box of an item where it is shown, also while it is dragged or ahead of PHP. */
     const boxAt = ({ userData, position }) => userData.box.clone().translate(position);
 
-    return {
+    const room = {
         look(name) {
             active.controls.enabled = false;
             active = views[name];
@@ -223,6 +226,7 @@ export function createRoom(canvas) {
                 controls.target.copy(centre);
                 controls.update();
             }
+            whole = true;
             draw();
         },
         /**
@@ -335,4 +339,6 @@ export function createRoom(canvas) {
             return ray.ray.intersectPlane(plane, new THREE.Vector3())?.toArray() ?? null;
         },
     };
+
+    return room;
 }

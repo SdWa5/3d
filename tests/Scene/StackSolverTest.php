@@ -739,6 +739,21 @@ final class StackSolverTest extends TestCase
         self::assertSame([], StackChecks::supportChecks($mixed, $stack)['problems']);
     }
 
+    /** A stack keeps its answers, and PHP gives the number of an object that is gone to the next one. */
+    public function testAKeptAnswerIsNotGivenForAnotherDevice(): void
+    {
+        $above = Tier::of($this->devices['flexy-folded-horn-hybrid'], 4);
+        $check = static fn (DeviceSpec $below, Stack $stack): array => StackChecks::supportChecks([Tier::of($below, 1), $above], $stack);
+        $new = static fn (): Stack => new Stack(from: [], interfaceHeightM: 0.0, gapM: 0.02);
+        $asked = $new();
+
+        $gone = clone $this->devices['skram'];
+        $check($gone, $asked);
+        unset($gone);
+        $next = clone $this->devices['achenbach-18'];
+        self::assertSame($check($next, $new()), $check($next, $asked));
+    }
+
     /**
      * And a row whose end cabinets reach past their support **stands**, because a row is one body.
      *

@@ -76,7 +76,7 @@ await cp(join(root, 'scenes'), join(site, 'scenes'), {
 });
 const scenes = (await readdir(join(root, 'scenes'), { recursive: true })).filter((name) => name.endsWith('.yaml'));
 await writeFile(join(site, 'scenes.json'), JSON.stringify(scenes.map((name) => name.slice(0, -'.yaml'.length)).sort()));
-await cp(join(root, 'build/answers/listed.json'), join(site, 'answers/listed.json'));
+await cp(join(root, 'build/answers'), join(site, 'answers'), { recursive: true });
 
 // What esbuild took in, plus the YAML library, which PHP loads.
 const bundled = Object.keys(metafile.inputs)

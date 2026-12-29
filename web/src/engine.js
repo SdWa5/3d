@@ -29,6 +29,11 @@ function launch() {
     return fresh;
 }
 
+/** Starts PHP before anybody asks it something. */
+export function warm() {
+    worker ??= launch();
+}
+
 function settle(answer) {
     const question = waiting;
     waiting = null;
@@ -64,7 +69,8 @@ export function ask(request, use, progress, signal) {
         signal.throwIfAborted();
         const question = await request(signal);
         signal.throwIfAborted();
-        const answer = await new Promise((resolve, reject) => {
+        // A wall that is solved already comes in the place of a question.
+        const answer = question.action === undefined ? question : await new Promise((resolve, reject) => {
             worker ??= launch();
             waiting = { resolve, reject, progress, signal };
             try {

@@ -45,15 +45,14 @@ async function start() {
     return php;
 }
 
-let started;
+// Behind the page, so PHP is there when the first edit asks for it. That question also gets a failure of the start.
+const started = start();
+started.catch(() => {});
 
 self.onmessage = async ({ data: request }) => {
     try {
-        started ??= start();
         const php = await started;
-        if (request.action !== 'devices') {
-            self.postMessage({ ready: true });
-        }
+        self.postMessage({ ready: true });
         php.FS.writeFile('/request.json', JSON.stringify(request));
         const { exitCode, stdout, stderr } = await php.runFile('/app/run.php');
         self.postMessage(exitCode === 0 ? JSON.parse(stdout) : { failed: stderr.split('\n')[0] || `PHP ended with ${exitCode}` });

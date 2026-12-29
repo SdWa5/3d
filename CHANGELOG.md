@@ -102,6 +102,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.181.0] - 2026-12-30
+
+### Added
+
+- 3D builder: the side bars get another width at their edge and hide with a button, and their sections fold. On a phone
+  two buttons open them below the room.
+- 3D builder: arranges speakers for a stage of your own. It draws the shapes of a `stack` that fit a width and a height,
+  and the pressed one opens.
+- 3D builder: a drawing of every listed rig.
+
+### Changed
+
+- 3D builder: a listed rig opens ready solved.
+- 3D builder: the list leaves out the rigs of one event and hides what is bigger than the stage.
+- `StackChecks::supportChecks()` keeps its answers for a stack, so a solve takes less time.
+
+### Removed
+
+- TODO: WEB-3, WEB-4, WEB-5 and WEB-12, pictures of the listed rigs, their faster opening, side bars that can be resized
+  and hidden, and a list that does not hang on one event.
+
 ## [0.180.0] - 2026-12-30
 
 ### Added

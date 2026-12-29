@@ -11,14 +11,18 @@ use App\Scene\PlacementChecks;
 use App\Scene\SceneCompiler;
 use App\Scene\SceneReport;
 use App\Scene\SceneSpec;
+use App\Scene\StackDeal;
+use App\Scene\StackShape;
 use App\Spec\Category;
 use App\Spec\DeviceSpec;
+use App\Spec\FillOrder;
 use App\Spec\InvalidSpecException;
 use App\Spec\Violation;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Answers the browser builder: opens a scene, applies one edit to a wall, checks it and writes it as a scene file.
+ * Answers the browser builder: opens a scene, arranges speakers for a stage, applies one edit to a wall, checks it and
+ * writes it as a scene file.
  *
  * A wall is a list of rows, and a row is one placement as a scene file holds it. The page keeps the rows it was given
  * and sends them back, so nothing is remembered between two requests.
@@ -29,6 +33,9 @@ final class Builder
     private const SAME_HEIGHT_M = 1e-5;
 
     private const TRUSS_FLY_ID = 'truss';
+
+    /** Air between two stacks, as `scene:stack` leaves it. */
+    private const CLEARANCE_M = 0.5;
 
     /** @param array<string, DeviceSpec> $devices by id */
     public function __construct(private readonly array $devices)
@@ -47,6 +54,7 @@ final class Builder
         return match ($request['action'] ?? null) {
             'devices' => ['devices' => $this->deviceList()],
             'open' => $this->open((string) $request['text']),
+            'arrange' => ['walls' => $this->arranged($request['speakers'], $request['stage'])],
             'edit' => $this->wall($this->edited($request['rows'], $request['change'])),
             'write' => $this->write($request['rows'], (string) $request['name']),
             default => throw new InvalidSpecException('unknown action'),
@@ -79,6 +87,83 @@ final class Builder
         $scene = SceneSpec::fromArray($data, 'opened file');
 
         return ['name' => $scene->name] + $this->wall($this->placed($scene), renumber: true);
+    }
+
+    /**
+     * Speakers for a stage, stacked in every shape that fits it, each wall once.
+     *
+     * @param array<string, int> $speakers how many of each device
+     * @param array{width_m: float|int, height_m: float|int, stacks: int} $stage
+     *
+     * @return non-empty-list<array<string, mixed>>
+     */
+    private function arranged(array $speakers, array $stage): array
+    {
+        $order = FillOrder::everySpeaker(array_values($this->devices));
+        $stacks = [];
+        for ($stack = 0; $stack < $stage['stacks']; ++$stack) {
+            foreach ($order as $device) {
+                $count = StackDeal::dealAll($speakers[$device] ?? 0, $stack, $stage['stacks']);
+                if ($count > 0) {
+                    $stacks[$stack][] = ['device' => $device, 'count' => $count];
+                }
+            }
+        }
+        if ([] === $stacks || count($stacks) < $stage['stacks']) {
+            throw new InvalidSpecException('A stack would stay empty. Take fewer stacks or more speakers.');
+        }
+
+        $walls = [];
+        $refusals = [];
+        foreach (StackShape::cases() as $shape) {
+            try {
+                $placed = $this->placed($this->stacked($stacks, $shape, $stage));
+            } catch (InvalidSpecException $refused) {
+                $refusals[] = $refused->getMessage();
+
+                continue;
+            }
+            $wall = ['name' => ucfirst($shape->value).' wall'] + $this->wall($placed, renumber: true);
+            $boxes = array_column($wall['cabinets'], 'box');
+            sort($boxes);
+            $walls[serialize($boxes)] ??= $wall;
+        }
+        if ([] === $walls) {
+            // Rows are filled as wide as they may be, so a narrower stage can take what a wider one refuses.
+            throw new InvalidSpecException(sprintf('These speakers do not fit on %s × %s m. Take fewer, or try another width or more height. (%s)', $stage['width_m'], $stage['height_m'], $refusals[0]));
+        }
+
+        return array_values($walls);
+    }
+
+    /**
+     * Stacks side by side, each with its share of the width. They follow what `scene:stack` does: only a stack on its
+     * own may slide, and the left one of a pair is the mirror of the right one.
+     *
+     * @param non-empty-list<non-empty-list<array{device: string, count: int}>> $stacks
+     * @param array{width_m: float|int, height_m: float|int, stacks: int} $stage
+     */
+    private function stacked(array $stacks, StackShape $shape, array $stage): SceneSpec
+    {
+        $last = count($stacks) - 1;
+        $width = ($stage['width_m'] - self::CLEARANCE_M * $last) / count($stacks);
+        $placements = [];
+        foreach ($stacks as $index => $from) {
+            $placements[] = [
+                'id' => 'stack-'.($index + 1),
+                'at' => [($index - $last / 2) * ($width + self::CLEARANCE_M), 0.0],
+                'stack' => [
+                    'from' => $from,
+                    'shape' => $shape->value,
+                    'max_width_m' => $width,
+                    'max_height_m' => $stage['height_m'],
+                    'gap_m' => 0.02,
+                    'mirror' => 2 * $index < $last,
+                ] + (0 === $last ? ['slide_slack_m' => \INF] : []),
+            ];
+        }
+
+        return SceneSpec::fromArray(['id' => 'arranged', 'name' => 'arranged', 'placements' => $placements], 'arranged');
     }
 
     /**

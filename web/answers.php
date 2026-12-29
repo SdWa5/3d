@@ -28,13 +28,16 @@ foreach ((new SpecLoader("$root/specs"))->loadAll()['specs'] as $spec) {
     $devices[$spec->id] = $spec;
 }
 $builder = new Builder($devices);
+$write('devices', $builder->answer(['action' => 'devices']));
 
-// Generated scenes are far too many for a list, except those for the next event. The search finds the others.
+// The list shows examples for any stage. The rigs of one event, the drawing checks, the product picture and the loaded
+// van are none, and the generated rigs are far too many. The search finds all of them.
+const NOT_LISTED = '~^(generated|packs)/|^detail-check|^_solo/(ach-stereo|fav-ours|product-|solo-ours$)~';
 $loader = new SceneLoader("$root/scenes");
 $listed = [];
 foreach ($loader->files() as $file) {
     $name = $loader->keyOf($file);
-    if (!str_starts_with($name, 'generated/') || str_starts_with($name, 'generated/next-event-light/')) {
+    if (1 !== preg_match(NOT_LISTED, $name)) {
         $listed[$name] = $file;
     }
 }
@@ -50,9 +53,12 @@ $solved = Parallel::map($listed, $solve);
 foreach (array_filter($solved, is_string(...)) as $name => $reason) {
     echo "$name is not listed: $reason\n";
 }
-$solved = array_filter($solved, is_array(...));
-foreach ($solved as $name => $answer) {
+$list = [];
+foreach (array_filter($solved, is_array(...)) as $name => $answer) {
     $write("rigs/$name", $answer);
+    $list[] = ['file' => $name, 'name' => $answer['name'], 'totals' => $answer['totals']];
 }
-$write('listed', array_keys($solved));
-echo count($solved), " rigs solved\n";
+// The widest first, because those differ most and use a stated stage best.
+usort($list, static fn (array $a, array $b): int => $b['totals']['width_m'] <=> $a['totals']['width_m']);
+$write('listed', $list);
+echo count($list), " rigs solved\n";

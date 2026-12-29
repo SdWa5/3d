@@ -24,7 +24,7 @@
 #     3.090 m row, so it overhangs 11 mm each side
 #
 id: a4-paired
-name: "Solved rig — one stack, tiers split left and right"
+name: "Solved rig — one stack, tiers split left and right, mouths paired"
 
 focus:
   far:
