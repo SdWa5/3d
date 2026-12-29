@@ -69,6 +69,9 @@ stand on that page. [`shapes.py`](../tools/enclosures/shapes.py) explains the fo
 not work: no panel stands in the way of the sound, a horn only widens, and volume and tuning are those of a bass box.
 They also compare the calculation with the formulas of the textbook, and the page with the calculation.
 
+[`crossover.py`](../tools/enclosures/crossover.py) draws the graph of the crossover on the page of the
+[SdWa5 2×12″ top](../published/self-built-top-2x12/README.md#crossover) from the table of parts above it.
+
 ```bash
 python3 -m venv tools/enclosures/.venv
 tools/enclosures/.venv/bin/pip install -r tools/enclosures/requirements.txt

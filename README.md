@@ -256,7 +256,7 @@ web/            the 3D builder in the browser: page, PHP entry, build script and
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
-tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (speakers and enclosure types cut open, and the graphs of the types), and the scripts writing the scenes/_solo/ mock-ups
+tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (speakers and enclosure types cut open, the graphs of the types and of a crossover), and the scripts writing the scenes/_solo/ mock-ups
 scenes/         setups as YAML — one file per event layout
 scenes/generated/  the sweep's output, one folder per inventory — committed so it can be read on the web
 events/         one file per event: the room, how each system is set up and what each system brings
@@ -355,7 +355,7 @@ Org-level documentation lives in the association's [`docs`](https://github.com/S
 ```bash
 python3 -B -m unittest discover -s .github/tests -v  # CI installer, print export and model check
 python3 -B -m unittest discover -s tools/flexy-plan -v  # Flexy parts data, cut list and cut plan
-tools/enclosures/.venv/bin/python -B -m unittest discover -s tools/enclosures -v  # shapes and levels of the enclosure types, see docs/blender.md
+tools/enclosures/.venv/bin/python -B -m unittest discover -s tools/enclosures -v  # shapes and levels of the enclosure types, and a crossover, see docs/blender.md
 ddev exec composer test                          # PHPUnit
 ddev exec composer static                        # PHPStan level 5 + Symfony coding standards
 ddev exec composer cs-fix                        # apply the coding standards
