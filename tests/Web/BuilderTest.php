@@ -235,8 +235,8 @@ final class BuilderTest extends TestCase
 
     public function testSpeakersAreArrangedInEveryShapeThatFitsTheStageAndEachWallOnce(): void
     {
-        $wide = self::arranged(['sub' => 6, 'cube' => 2], 4.5, 3.0, 1);
-        $narrow = self::arranged(['sub' => 6, 'cube' => 2], 3.2, 3.0, 1);
+        $wide = self::arranged(['sub-cube' => 6, 'cube' => 2], 4.5, 3.0, 1);
+        $narrow = self::arranged(['sub-cube' => 6, 'cube' => 2], 3.2, 3.0, 1);
 
         self::assertSame(['Pyramid wall', 'Mixed wall'], array_column($wide, 'name'));
         self::assertSame(['Pyramid wall'], array_column($narrow, 'name'));
@@ -247,7 +247,7 @@ final class BuilderTest extends TestCase
 
     public function testStacksShareTheSpeakersAndKeepAirBetweenThem(): void
     {
-        [$wall] = self::arranged(['sub' => 7, 'cube' => 3], 9.0, 4.0, 2);
+        [$wall] = self::arranged(['sub-cube' => 7, 'cube' => 3], 9.0, 4.0, 2);
         $left = array_filter($wall['cabinets'], static fn (array $cabinet): bool => $cabinet['box']['max'][0] <= -0.25);
         $right = array_filter($wall['cabinets'], static fn (array $cabinet): bool => $cabinet['box']['min'][0] >= 0.25);
 
@@ -267,8 +267,8 @@ final class BuilderTest extends TestCase
     /** @return iterable<string, array{array<string, int>, int, string}> */
     public static function impossibleStages(): iterable
     {
-        yield 'too many speakers' => [['sub' => 3], 1, 'do not fit on 2.5 × 1.5 m'];
-        yield 'fewer speakers than stacks' => [['sub' => 1], 2, 'would stay empty'];
+        yield 'too many speakers' => [['sub-cube' => 3], 1, 'do not fit on 2.5 × 1.5 m'];
+        yield 'fewer speakers than stacks' => [['sub-cube' => 1], 2, 'would stay empty'];
         yield 'no speaker' => [[], 1, 'would stay empty'];
     }
 
@@ -312,7 +312,8 @@ final class BuilderTest extends TestCase
         return new Builder([
             'cube' => SpecFactory::spec(['id' => 'cube', 'geometry' => $size(1.0, 1.0)]),
             'low' => SpecFactory::spec(['id' => 'low', 'geometry' => $size(1.0, 0.6)]),
-            'sub' => SpecFactory::spec(['id' => 'sub', 'subtype' => 'sub', 'geometry' => $size(1.0, 1.0)]),
+            // No other test may use this ID with another size, because RolledBox keeps a size by its ID.
+            'sub-cube' => SpecFactory::spec(['id' => 'sub-cube', 'subtype' => 'sub', 'geometry' => $size(1.0, 1.0)]),
             'truss' => SpecFactory::spec(['id' => 'truss', 'category' => 'truss', 'subtype' => 'straight', 'geometry' => $size(5.0, 0.3)]),
             'tower' => SpecFactory::spec(['id' => 'tower', 'category' => 'truss', 'subtype' => 'tower', 'geometry' => $size(0.5, 4.0)]),
         ]);
