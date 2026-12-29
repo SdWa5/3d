@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" font-family="Arial, Liberation Sans, sans-serif" font-size="20">
+<title>Achenbach 18, cut open, seen from the side</title>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#e8e8f0"/></marker></defs>
+<rect width="640" height="480" fill="#08080c"/>
+<path d="M469.1 366.9L463.4 372.3L463.4 373.1L457.7 373.1L457.7 418.5L37.4 418.5L37.4 61.5L457.7 61.5L457.7 106.9L463.4 106.9L463.4 107.7L469.1 113.1L469.1 116.0L463.7 123.2L409.2 208.2L396.1 208.2L396.1 167.7L352.7 167.7L352.7 240.0L352.7 312.3L396.1 312.3L396.1 271.8L409.2 271.8L463.7 356.8L469.1 364.0Z" fill="#6e3315"/>
+<path d="M469.1 418.5L469.1 319.1L298.2 319.1L298.2 418.5Z" fill="#05685a" stroke="#c9a27a" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M469.1 160.9L469.1 61.5L298.2 61.5L298.2 160.9Z" fill="#05685a" stroke="#c9a27a" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M469.1 50.1L469.1 106.9L457.7 106.9L457.7 61.5L37.4 61.5L37.4 418.5L457.7 418.5L457.7 373.1L469.1 373.1L469.1 429.9L26.0 429.9L26.0 50.1Z" fill="#c9a27a" fill-rule="evenodd"/>
+<path d="M420.7 263.2L410.5 271.8L396.1 271.8L396.1 312.3L352.7 312.3L352.7 240.0L352.7 167.7L396.1 167.7L396.1 208.2L410.5 208.2L420.7 216.8L425.0 240.0Z" fill="#b9b9c6"/>
+<path d="M470.3 365.7L463.7 356.8L409.0 271.4L412.1 269.4L466.8 354.7L475.4 366.1L467.2 373.9L467.2 384.7L463.4 384.7L463.4 372.3ZM463.4 95.3L467.2 95.3L467.2 106.1L475.4 113.9L466.8 125.3L412.1 210.6L409.0 208.6L463.7 123.2L470.3 114.3L463.4 107.7Z" fill="#b9b9c6"/>
+<path d="M393.1 309.6L396.2 306.4L452.5 362.7L465.8 371.2L463.4 375.0L449.7 366.2ZM463.4 105.0L465.8 108.8L452.5 117.3L396.2 173.6L393.1 170.4L449.7 113.8Z" fill="#b9b9c6"/>
+<path d="M462.7 240.0L564.0 240.0" fill="none" stroke="#e8e8f0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>
+<path d="M234.9 284.3L234.9 334.3L235.3 342.3L236.5 349.6L238.4 356.2L241.2 362.1L244.8 367.3L249.1 371.8L254.3 375.6L260.2 378.8L266.9 381.2L274.4 382.9L282.7 384.0L291.8 384.3L564.0 384.3" fill="none" stroke="#e8e8f0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>
+<path d="M234.9 195.7L234.9 145.7L235.3 137.7L236.5 130.4L238.4 123.8L241.2 117.9L244.8 112.7L249.1 108.2L254.3 104.4L260.2 101.2L266.9 98.8L274.4 97.1L282.7 96.0L291.8 95.7L564.0 95.7" fill="none" stroke="#e8e8f0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>
+<g fill="#e8e8f0" text-anchor="middle">
+<text x="162.1" y="247.0">Rear chamber</text>
+</g>
+<g fill="#e8e8f0">
+<text x="574.0" y="247.0">Cone</text>
+<text x="574.0" y="391.3">Port</text>
+<text x="574.0" y="102.7">Port</text>
+</g>
+</svg>

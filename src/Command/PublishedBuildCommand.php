@@ -70,18 +70,19 @@ final class PublishedBuildCommand extends BaseCommand
 
     /**
      * What `scene:render` is asked for, by the name of the picture: each view on the dark stage, and a twin on a light
-     * ground for pages in light mode.
+     * ground for pages in light mode. `scale` is the closed speaker again, with the banana.
      *
      * @return array<string, array<string, bool|string>>
      */
     public static function pictures(bool $hasGrille): array
     {
         $pictures = [];
-        foreach ($hasGrille ? ['closed', 'grille'] : ['closed'] as $view) {
-            $options = ['--resolution' => '1200x900', '--samples' => '128'];
-            if ('grille' === $view) {
-                $options['--grilles'] = true;
-            }
+        foreach (['closed', ...($hasGrille ? ['grille'] : []), 'scale'] as $view) {
+            $options = ['--resolution' => '1200x900', '--samples' => '128'] + match ($view) {
+                'grille' => ['--grilles' => true],
+                'scale' => ['--for-scale' => true],
+                default => [],
+            };
             $pictures['preview-'.$view] = $options;
             $pictures['preview-'.$view.'-light'] = $options + ['--lighting' => LightingPreset::StudioLight->value];
         }
@@ -115,7 +116,6 @@ final class PublishedBuildCommand extends BaseCommand
         file_put_contents($file, Yaml::dump([
             'id' => $scene,
             'name' => 'Preview',
-            'for_scale' => true,
             'placements' => [['id' => 'one', 'device' => $id, 'at' => [0.0, 0.0]]],
         ]));
 

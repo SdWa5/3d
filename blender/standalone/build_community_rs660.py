@@ -265,13 +265,10 @@ M = {
 }
 
 parts = []          # every visible mesh, for the checks
-by_side = {-1: [], 1: []}
 
 
-def keep(obj, sgn=None):
+def keep(obj):
     parts.append(obj)
-    if sgn is not None:
-        by_side[sgn].append(obj)
     return obj
 
 
@@ -289,7 +286,7 @@ sides = {}
 for sgn, label in ((-1, "-X"), (1, "+X")):
     poly = [side_point(sgn, Y_F, 0, 0)[:2], side_point(sgn, Y_B, 0, 0)[:2],
             side_point(sgn, Y_B, WALL, 0)[:2], side_point(sgn, Y_F, WALL, 0)[:2]]
-    sides[sgn] = keep(prism_z(f"Side {label}", poly, Z0, Z1, "Shell", M["paint"]), sgn)
+    sides[sgn] = keep(prism_z(f"Side {label}", poly, Z0, Z1, "Shell", M["paint"]))
 yb_in = Y_B - WALL
 back = keep(prism_z("Back", [side_point(-1, yb_in, WALL, 0)[:2], side_point(1, yb_in, WALL, 0)[:2],
                              side_point(1, Y_B, WALL, 0)[:2], side_point(-1, Y_B, WALL, 0)[:2]],
@@ -411,7 +408,7 @@ for sgn in (-1, 1):
 
         where = "top" if zs < 0 else "bottom"
         keep(solid(f"Steel edge {label} {where}", steel_loop(sgn, sec, Y_F, z_edge, zs),
-                   steel_loop(sgn, sec, Y_B, z_edge, zs), "Hardware", M["steel"]), sgn)
+                   steel_loop(sgn, sec, Y_B, z_edge, zs), "Hardware", M["steel"]))
         steel_cuts.append((sgn, cutter(solid(f"cut steel {label} {where}", steel_loop(sgn, grown, Y_F - 1, z_edge, zs),
                                              steel_loop(sgn, grown, Y_B + 1, z_edge, zs),
                                              "Cutters", M["cutter"]))))
@@ -423,7 +420,7 @@ for sgn in (-1, 1):
                        for a in (2 * math.pi * k / 16 for k in range(16))]
             ring_out = [(x - n[0] * 2, y - n[1] * 2, z) for x, y, z in ring_in]
             add_solid(bm, ring_in, ring_out)
-    keep(finish(f"Steel bolts {label}", bm, "Hardware", M["steel"]), sgn)
+    keep(finish(f"Steel bolts {label}", bm, "Hardware", M["steel"]))
 
 # Handles: flange, dish, grip; dish pockets cut the side panel and notch the shelf
 pocket_cuts = {-1: [], 1: []}
@@ -434,16 +431,16 @@ for sgn in (-1, 1):
         zc = HANDLE_ZC
         name = f"Handle {label} {('front', 'rear')[k]}"
         flange = keep(obox(f"{name} flange", frame, (-FLANGE[0], FLANGE[0]), (-STEEL_T, 0),
-                           (zc - FLANGE[1], zc + FLANGE[1]), "Hardware", M["steel"]), sgn)
+                           (zc - FLANGE[1], zc + FLANGE[1]), "Hardware", M["steel"]))
         hole = cutter(obox(f"cut {name} hole", frame, (-POCKET[0], POCKET[0]), (-10, 10),
                            (zc - POCKET[1], zc + POCKET[1]), "Cutters", M["cutter"]))
         difference(flange, [hole])
         cup = keep(obox(f"{name} dish", frame, (-POCKET[0] - 2, POCKET[0] + 2), (0, POCKET_DEPTH + 2),
-                        (zc - POCKET[1] - 2, zc + POCKET[1] + 2), "Hardware", M["steel"]), sgn)
+                        (zc - POCKET[1] - 2, zc + POCKET[1] + 2), "Hardware", M["steel"]))
         inner_cut = cutter(obox(f"cut {name} dish", frame, (-POCKET[0], POCKET[0]), (-10, POCKET_DEPTH),
                                 (zc - POCKET[1], zc + POCKET[1]), "Cutters", M["cutter"]))
         difference(cup, [inner_cut])
-        keep(obox(f"{name} grip", frame, (-POCKET[0], POCKET[0]), (3, 15), GRIP_Z, "Hardware", M["steel"]), sgn)
+        keep(obox(f"{name} grip", frame, (-POCKET[0], POCKET[0]), (3, 15), GRIP_Z, "Hardware", M["steel"]))
         pocket_cuts[sgn].append(cutter(obox(f"cut {name} pocket", frame, (-POCKET[0] - 2, POCKET[0] + 2),
                                             (-5, POCKET_DEPTH + 2), (zc - POCKET[1] - 2, zc + POCKET[1] + 2),
                                             "Cutters", M["cutter"])))
@@ -544,5 +541,5 @@ common.save(MODEL, OUT)
 previews.studio({
     "preview-closed": ((-1.15, -1.55, 0.73), []),
     "preview-rear": ((1.25, 1.55, 0.68), []),
-    "preview-cutaway": ((-1.65, -0.75, 0.58), [sides[-1], *by_side[-1]]),
-})
+    "preview-scale": ((-1.15, -1.55, 0.73), []),
+}, scale="preview-scale")

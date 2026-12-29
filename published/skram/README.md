@@ -1,6 +1,7 @@
 # SKRAM
 
 ![The SKRAM](preview-closed.png)
+![The SKRAM with a banana for scale](preview-scale.png)
 
 A [folded horn hybrid](../../docs/enclosures/README.md#folded-horn-hybrid) for one 21″ driver, 610 × 914 × 813 mm, with four
 vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
@@ -11,6 +12,14 @@ vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
 | 3D model | In the same package, because the CAD is Josh Ricci's |
 | Credits | Design by [Josh Ricci](https://www.jwsound.live/designs/riccis-skram-subwoofer) |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+
+## Inside
+
+![The SKRAM cut open, seen from the side](section.webp)
+![The SKRAM cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horn is blue, the vents are green and the chamber behind the cone is
+orange.
 
 ## Tuning
 
@@ -60,5 +69,5 @@ The SKRAM gets these filters in our system. The curves show the processing alone
 
 ## Licence
 
-The design, its plans and its CAD are Josh Ricci's, and the picture is drawn from his CAD. Text and graphs are SdWa5's
+The design, its plans and its CAD are Josh Ricci's, and the pictures are drawn from them. Text and graphs are SdWa5's
 own, published under CC BY-SA 4.0 like the rest of this repository's data.

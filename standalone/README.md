@@ -10,8 +10,8 @@ these files are the deliverable itself, and somebody who wants one should not ne
 
 | Model | Type | W × H × D (m) | Basis | Files |
 |-------|------|---------------|-------|-------|
-| [THA 15″ Fighter horn](tha-fighter-horn-15/) | folded front-loaded horn sub, one 15″ | 0.450 × 0.873 × 0.630 | plans | `.blend`, `.glb`, two previews |
-| [Community RS660](community-rs660/) | three-way trapezoid top, 1995 | 0.514 × 0.857 × 0.514 | data sheet | `.blend`, `.glb`, three previews |
+| [THA 15″ Fighter horn](tha-fighter-horn-15/) | folded front-loaded horn sub, one 15″ | 0.450 × 0.873 × 0.630 | plans | `.blend`, `.glb`, pictures |
+| [Community RS660](community-rs660/) | three-way trapezoid top, 1995 | 0.514 × 0.857 × 0.514 | data sheet | `.blend`, `.glb`, pictures |
 
 Inside each `.blend` a text block named `README` lists every dimension with its basis: **D** for a figure printed on
 the source, **S** for one scaled off its drawing, **E** for an estimate. The same table heads each build script.
@@ -30,9 +30,9 @@ Each build asserts that every part is a closed solid and that the union is the d
 same `sdwa5_metadata` a generated model carries, so `tools/check-glb.py` checks both alike. `StandaloneModelsTest`
 reads the committed `.glb` files on every `composer test`.
 
-It draws every preview twice in the studio of [the other previews](../published/README.md#rebuilding), on the dark
-ground and as `<name>-light.png` on the light one, with the same banana for scale. The numbers of that studio are in
-[`studio.json`](../blender/standalone/studio.json), and the same test compares them with the lighting presets.
+It draws the same pictures as [the published models](../published/README.md#rebuilding) have, and the RS660 also from
+behind as `preview-rear.png`. The numbers of their studio are in [`studio.json`](../blender/standalone/studio.json), and
+the same test compares them with the lighting presets.
 
 ## Checking against the drawings
 

@@ -1,6 +1,6 @@
-"""Draws the cut of a type as `<type>.svg` for dark pages and `<type>-light.svg` for light ones.
+"""Draws the cut of a type or a cabinet as `<name>.svg` for dark pages and `<name>-light.svg` for light ones.
 
-    python section.py OUT_FOLDER [TYPE…]
+    python section.py OUT_FOLDER [NAME…]
 """
 
 import sys
@@ -41,6 +41,9 @@ def draw(data, colours):
     ]
     for part in parts["air"]:
         lines.append(f'<path d="{outline(part["shape"])}" fill="{colours[part["kind"]]}"/>')
+    for tube in parts["tubes"]:
+        lines.append(f'<path d="{outline(tube["shape"])}" fill="{colours[tube["kind"]]}" stroke="{colours["panel"]}" '
+                     'stroke-width="2" stroke-dasharray="5 4"/>')
     lines.append(f'<path d="{outline(parts["section"])}" fill="{colours["panel"]}" fill-rule="evenodd"/>')
     for driver in parts["drivers"]:
         for shape in driver.values():
@@ -55,10 +58,13 @@ def draw(data, colours):
             continue
         for point in part["at"]:
             x, y = place(*point).split()
-            lines.append(f'<text x="{x}" y="{float(y) + 7:.1f}">{part["name"]}</text>')
+            words = part["name"].split("\n")
+            for number, word in enumerate(words):
+                line = float(y) + 7 + 22 * (number - (len(words) - 1) / 2)
+                lines.append(f'<text x="{x}" y="{line:.1f}">{word}</text>')
     lines.append("</g>")
     lines.append(f'<g fill="{colours["ink"]}">')
-    named = [part["name"] for part in parts["air"] if part["kind"] != "port"]
+    named = [part["name"] for part in parts["air"] if part["kind"] != "port" and "name" in part]
     for path in parts["paths"]:
         if path["by"] in named:
             continue
@@ -75,4 +81,4 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[2:] or names():
         for suffix, colours in COLOURS.items():
-            (out / f"{name}{suffix}.svg").write_text(draw(load(name), colours), encoding="utf-8")
+            (out / f"{Path(name).stem}{suffix}.svg").write_text(draw(load(name), colours), encoding="utf-8")

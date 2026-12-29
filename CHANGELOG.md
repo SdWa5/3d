@@ -95,6 +95,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.178.0] - 2026-12-29
+
+### Added
+
+- `published/`, `standalone/`: the pages of seven speakers show them cut open, from the side and in 3D, with horn,
+  chambers, ports and drivers. The insides of the SdWa5 2×12″ top and of the RS660 are estimates, and their pages say so
+- `tools/enclosures/cabinets/`: the insides of six real speakers. The tool also draws horns, tubes and several drivers,
+  and takes the path of a file outside the repository
+- `published/`, `standalone/`: `preview-scale.png`, the speaker with a banana for scale
+
+### Changed
+
+- `published:build`, `blender/standalone/`: only `preview-scale.png` has the banana, so the picture that also stands in
+  lists shows the speaker alone
+- `published/flexy-folded-horn-hybrid/README.md`: build plan and cut plan are one section
+
+### Removed
+
+- `standalone/`: the cut-away previews of the RS660 and the THA 15″ Fighter horn, which the new cuts replace
+
 ## [0.177.0] - 2026-12-28
 
 ### Added

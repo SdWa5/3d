@@ -1,6 +1,7 @@
 # Flexy folded horn
 
-![The Flexy, closed](preview-closed.png)
+![The Flexy](preview-closed.png)
+![The Flexy with a banana for scale](preview-scale.png)
 
 A [folded horn subwoofer with ports](../../docs/enclosures/README.md#folded-horn-hybrid) for one 18″ driver, 591 × 763 ×
 964 mm. The design is MrFlexySMP's. He also drew
@@ -10,12 +11,23 @@ and a double 18″.
 | | |
 |---|---|
 | Build plan | [English](build-plan-rev-e-en.pdf) · [German](bauplan-rev-e-de.pdf), 26 sheets A3 |
-| Cut list | [Drawn on two sheets](#cut-plan) of 2500 × 1250 mm · [CSV](flexy-cutlist.csv) |
+| Cut list | [Drawn on two sheets](#build-and-cut-plan) of 2500 × 1250 mm · [CSV](flexy-cutlist.csv) |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb) · [GLB](flexy-folded-horn-hybrid.glb) · [CAD](#cad) |
 | Credits | Design by [MrFlexySMP](https://www.youtube.com/watch?v=64m3NYRPHXs), CAD and build plan by [Oliver Ripper](https://github.com/Oletarier/bassw-rfel-folded-horn) |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
 
-## Cut plan
+## Inside
+
+![The Flexy cut open, seen from the side](section.svg)
+![The Flexy cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horn is blue, the port green and the chamber behind the cone orange.
+The braces and the frame are left out.
+
+## Build and cut plan
+
+The build plan has 26 sheets A3, [in English](build-plan-rev-e-en.pdf) and [in German](bauplan-rev-e-de.pdf). The last
+one holds the parts list, the cut list and the recommended stock sizes.
 
 Two sheets of 18 mm multiplex hold every part, and larger sheets take the same plan. All cuts run from edge to edge, with
 4 mm for the blade and 10 mm of trim around each sheet. Each number is the part's page in the build plan, and number 22,
@@ -25,23 +37,23 @@ the top panel.
 ![Cut plan of the Flexy, sheet 1 of 2](cut-plan-1.svg)
 ![Cut plan of the Flexy, sheet 2 of 2](cut-plan-2.svg)
 
+[`flexy-cutlist.csv`](flexy-cutlist.csv) is the cut list for import into
+[cutlistoptimizer.com](https://www.cutlistoptimizer.com/), in the columns `Length,Width,Qty,Material,Label,Enabled`.
+Blanks are rounded up to whole millimetres, the optional parts are imported disabled, and the lid has no row of its own.
+
+The build plan is revision E of 26.12.2026. This is what changed since an older print:
+
+- Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the optional
+  parts.
+- Revision C states the material, 18 mm multiplex, on the cover and on every sheet. It also appends sheet 26.
+- Revision D credits MrFlexySMP's video on the cover and in the PDF metadata.
+- Revision E links the video that shows this cabinet. Revision D linked his double 18″ without ports. The drawings and
+  the parts are the same.
+
 ## Files
 
 - [`flexy-folded-horn-hybrid.glb`](flexy-folded-horn-hybrid.glb) is the SdWa5 build of the cabinet, including its
   castors and fittings. Its metadata names MrFlexySMP's video as `clone_of.url`.
-- [`build-plan-rev-e-en.pdf`](build-plan-rev-e-en.pdf) and [`bauplan-rev-e-de.pdf`](bauplan-rev-e-de.pdf) are the
-  26-sheet A3 build plan, revision E of 26.12.2026.
-  - Revision B added the sheet numbers, part names, the paper size in every scale field and the notes on the
-    optional parts.
-  - Revision C states the material, 18 mm multiplex, on the cover and on every sheet. It also appends sheet 26 with
-    the parts list, the cut list and the recommended stock sizes.
-  - Revision D credits MrFlexySMP's video on the cover and in the PDF metadata.
-  - Revision E links the video that shows this cabinet. Revision D linked his double 18″ without ports. The drawings
-    and the parts are the same.
-- [`flexy-cutlist.csv`](flexy-cutlist.csv) is the cut list for import into
-  [cutlistoptimizer.com](https://www.cutlistoptimizer.com/), in the columns `Length,Width,Qty,Material,Label,Enabled`.
-  Blanks are rounded up to whole millimetres, and the optional parts are imported disabled. The lid is cut out of the
-  top panel and has no row of its own.
 
 ## CAD
 

@@ -1,6 +1,7 @@
 # Eighteen Sound 15″ 2-way top
 
 ![The Eighteen Sound 2-way](preview-closed.png)
+![The Eighteen Sound 2-way with a banana for scale](preview-scale.png)
 
 A 15″ two-way [bass reflex](../../docs/enclosures/README.md#bass-reflex) top built from Eighteen Sound's published 15″ 2 Ways
 Kit. SdWa5 drew the FreeCAD model. Its outer box of
@@ -13,6 +14,14 @@ overhanging top and bottom panels.
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/eighteensound-2way-15/eighteensound-2way-15.glb) · [GLB](eighteensound-2way-15.glb) · [CAD](#cad) |
 | Credits | Design by [Eighteen Sound](https://www.eighteensound.it/), CAD by SdWa5 |
 | At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+
+## Inside
+
+![The Eighteen Sound 2-way cut open, seen from the side](section.svg)
+![The Eighteen Sound 2-way cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horn is blue, the port green and the chamber behind the cone orange.
+The port stands behind the cut. The front edges of the top and bottom panels are bowed and drawn straight here.
 
 ## Files
 

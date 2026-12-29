@@ -1,6 +1,7 @@
 # THA 15″ Fighter horn
 
-![The Fighter, closed and cut away](preview-cutaway.png)
+![The Fighter horn](preview-closed.png)
+![The Fighter horn with a banana for scale](preview-scale.png)
 
 A [folded horn hybrid](../../docs/enclosures/README.md#folded-horn-hybrid) for one 15″ driver, 450 × 873 × 630 mm, modelled by hand
 from its plan.
@@ -14,6 +15,14 @@ from its plan.
 Every panel is 15 mm and every panel position is dimensioned on the plan. Estimated are the port tunnel's side walls,
 the top opening's exact span and the driver, a generic rear-mounted 15″ whose frame is reduced to 363 mm so that it
 clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
+
+## Inside
+
+![The Fighter horn cut open, seen from the side](section.svg)
+![The Fighter horn cut open in 3D](cutaway.webp)
+
+The dashed lines show the ways of the sound. The horn is blue, the port green and the chamber behind the cone orange.
+The brace in the middle is left out.
 
 ## Files
 

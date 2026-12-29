@@ -313,7 +313,4 @@ if REF:
 common.bake_transforms(parts)
 common.save(MODEL, OUT)
 
-previews.studio({
-    "preview-closed": ((-1.15, -1.45, 0.68), []),
-    "preview-cutaway": ((-1.65, -0.85, 0.65), [panels["Side wall -X"], panels["Hatch lid"]]),
-})
+previews.studio(dict.fromkeys(("preview-closed", "preview-scale"), ((-1.15, -1.45, 0.68), [])), scale="preview-scale")

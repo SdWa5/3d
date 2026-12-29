@@ -73,7 +73,8 @@ final class PublishedModelsTest extends TestCase
     {
         foreach (self::WITHOUT_A_MODEL as $id) {
             $files = array_map(basename(...), glob(self::root()."/$id/*") ?: []);
-            self::assertSame(['README.md', 'preview-closed-light.png', 'preview-closed.png'], $files, $id);
+            $pictures = preg_grep('/^(preview-\w+|cutaway|section)(-light)?\.(png|webp)$/', $files);
+            self::assertSame(['README.md'], array_values(array_diff($files, $pictures)), $id);
         }
     }
 
