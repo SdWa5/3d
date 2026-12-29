@@ -102,6 +102,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.180.0] - 2026-12-30
+
+### Added
+
+- `published/self-built-top-2x12/`: a graph of the voltage that the crossover leaves for the MF and the HF drivers, and
+  two graphs of the measurement with and without the printed HF horns
+- `tools/enclosures/crossover.py`: draws the voltages from the table of parts on that page
+- TODO: SCN-23, the cut speakers as 3D models, and WEB-28, speakers cut open in the builder
+
 ## [0.179.1] - 2026-12-29
 
 ### Fixed

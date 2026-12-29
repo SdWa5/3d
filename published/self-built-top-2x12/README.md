@@ -44,6 +44,10 @@ channel between MF and HF. These are the values of its design. The built board h
 | HF, high-pass for 4 Ω, with both drivers in parallel | 4.08 µF in series, 0.07 mH across, 12.24 µF in series |
 | HF, L-pad of −5 dB behind the high-pass | 1.75 Ω in series, 5.14 Ω across, both 20 W wirewound |
 
+![Voltage that the crossover leaves for the MF driver and for the HF drivers](crossover.svg)
+
+The curves are calculated from these parts. They show the voltage at the drivers, not how loud they play.
+
 The HF drivers are connected with reversed polarity. The cabinet has two NL4 sockets.
 
 ## Measurements
@@ -57,6 +61,22 @@ its printed HF horns. Up to 2.5 kHz every third-octave band was within about 2 d
 0 dB is the mean of the first factory top from 250 Hz to 2.5 kHz. Each curve is the mean of three mics on the floor,
 2 and 4 m away. The hall sessions show [each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-full) and
 [each way of this top](https://sdwa5.org/docs/dsp/hall-sessions.html#tecnare-3), which they call Tecnare 3.
+
+On 2026-12-18 it played alone on the floor beside our stack, with its printed HF horns and a few minutes later without
+them. The three mics stood 1.6 m high and 4 to 10 m away, so these curves do not compare with the ones above. The horns
+changed the level in the room by 2 dB at most.
+
+![Level of the SdWa5 2×12″ top in a hall with and without its printed HF horns](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-horns.svg)
+
+0 dB is the mean from 250 Hz to 2.5 kHz with the horns. Each curve is the mean of the three mics.
+
+The horns change the direct sound more, which arrives before the reflections of the walls. Seen from above, two mics
+stood 7° and 13° beside the axis of the top. There the horns add 2 to 4.5 dB from 8 to 13 kHz. At the third mic, 23° to
+the side, they add 2.4 dB at most.
+
+![What the printed HF horns change in the direct sound of the SdWa5 2×12″ top](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-horns-direct.svg)
+
+Direct sound means the first 3 ms, which still hold the reflection of the floor.
 
 ## Filters
 
