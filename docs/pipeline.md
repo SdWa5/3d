@@ -4,8 +4,9 @@ How a spec file becomes a model you can drag into a scene.
 
 ## CI dependencies
 
-The GitHub workflow grants read-only contents access and pins checkout v5 and PHP setup v2 to
-reviewed commits from their upstream repositories. Checkouts do not retain credentials. An action
+The GitHub workflows grant read-only contents access and pin every action to a reviewed commit of
+its upstream repository. Checkouts do not retain credentials. The one job that may write is
+`publish` in `web.yml`. It replaces the branch `web` and runs none of the page's packages. An action
 update requires reviewing its upstream release and replacing its commit SHA while retaining the
 version-family comment.
 
@@ -24,6 +25,18 @@ The normal push workflow keeps PHP 8.3, its JIT checks and the existing three sa
 The exhaustive `full` job remains restricted to non-push events. Validate routine CI hardening with a
 push rather than dispatching the exhaustive job. Pinning dependencies does not expand test coverage
 beyond those selected jobs and samples.
+
+`web.yml` builds the models of the [3D builder](../README.md#speaker-simulator-5) at each run,
+with the Blender release of `.ddev/web-build/Dockerfile` checked against a committed SHA-256. A new
+Blender version changes both files. The archive comes from the Actions cache, where nothing but its
+version names it. The models are not cached, because a key that missed one input would serve old
+models silently.
+
+The page runs PHP 8.6 as WebAssembly, while the project is tested with PHP 8.3. `web/engine.sh` compiles it with
+[php-wasm-builder](https://github.com/lyrixx/php-wasm-builder), names the commit or version of everything that goes in
+and collects the licences. Compiling takes some minutes, so the files of the last build come from the branch
+`web` as long as the script is the same. `web/answers.php` solves every listed rig with the PHP of the project, and
+the tests of the page compare its answers with those of the page.
 
 ```
 specs/speakers/sdwa5/top-a.yaml    hand-written, the source of truth

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Speaker Simulator 5 | SdWa5</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/page.js"></script>
+</head>
+<body>
+<header>
+    <h1>Speaker Simulator 5</h1>
+</header>
+<main>
+    <section aria-label="Devices and rigs">
+        <h2><label for="device-search">Devices</label></h2>
+        <input id="device-search" type="search" placeholder="Name, category or id">
+        <ul id="devices"></ul>
+        <h2><label for="rig-search">Rigs</label></h2>
+        <input id="rig-search" type="search" placeholder="Search all rigs">
+        <ul id="rigs"></ul>
+        <label>Open a file <input id="file" disabled type="file" accept=".yaml,.yml"></label>
+    </section>
+    <section aria-label="Room">
+        <nav>
+            <button type="button" data-view="room" aria-pressed="true">Room</button>
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+            <button id="fit" type="button">Show all</button>
+            <label><input id="grid" type="checkbox" checked> Grid</label>
+        </nav>
+        <canvas id="room" role="img" aria-label="The wall in the room"></canvas>
+        <p>Drag a device into the room, or press it to put it beside the wall. Alt while dragging ignores the neighbours
+            and the grid. In the front view a hanging item also moves up and down.</p>
+    </section>
+    <section aria-label="Wall">
+        <h2>Wall</h2>
+        <p id="totals" role="status"></p>
+        <h2>Checks</h2>
+        <ul id="faults"></ul>
+        <p>Checked are items that float or overlap. Tipping, load and what holds a hanging item are not checked.
+            A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a
+            stand hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it
+            lie on the stand.</p>
+        <form id="selected">
+            <h2><label for="cabinet">Selected</label></h2>
+            <select id="cabinet"></select>
+            <fieldset id="fields" disabled>
+                <label>Across, m <input id="x" type="number" step="0.01"></label>
+                <label>Back, m <input id="y" type="number" step="0.01"></label>
+                <label>Turned, ° <input id="yaw" type="number" step="5"></label>
+                <label>Tilted down, ° <input id="pitch" type="number" step="1"></label>
+                <label>Rolled, ° <input id="roll" type="number" step="90"></label>
+                <label id="extend-label" hidden>Extended to, m <input id="extend" type="number" step="0.05"></label>
+                <label>Hangs <input id="hangs" type="checkbox"></label>
+                <label id="height-label" hidden>Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
+                <button id="turn" type="button">Turn 90°</button>
+                <button id="lay" type="button">Lay on its side</button>
+                <button id="copy" type="button">Copy</button>
+                <button id="remove" type="button">Remove</button>
+            </fieldset>
+        </form>
+        <h2>Stock</h2>
+        <ul id="stock"></ul>
+        <h2><label for="name">Save as a new file</label></h2>
+        <input id="name" type="text" maxlength="120" placeholder="Name of the wall">
+        <button id="save" disabled type="button">Download</button>
+        <p>The file holds every item on its own. Groups, grilles, notes, focus and aim points of an opened rig stay in its
+            own file.</p>
+    </section>
+</main>
+<footer>
+    <a href="https://sdwa5.org/">sdwa5.org</a>
+    <a href="https://sdwa5.org/Impressum/">Impressum</a>
+    <a href="https://sdwa5.org/Datenschutz/">Datenschutz</a>
+    <a href="/licences.txt">Licences and source</a>
+</footer>
+<div id="loading">
+    <p id="doing" role="status">Loading PHP and the device list, about 2.6 MB. If nothing moves any more, reload the page.</p>
+    <progress id="bar" aria-labelledby="doing"></progress>
+    <button id="cancel" type="button" hidden>Cancel</button>
+</div>
+<p id="status" role="status"></p>
+</body>
+</html>

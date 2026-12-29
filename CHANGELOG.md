@@ -102,6 +102,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.179.0] - 2026-12-29
+
+### Added
+
+- `web/`, `src/Web/Builder.php`: [Speaker Simulator 5](README.md#speaker-simulator-5), a 3D builder in the browser.
+  It opens project scenes and local files, adds, moves, turns and removes items, lines them up with their neighbours,
+  checks the wall with this project's PHP after each change and saves it as a new scene file.
+- `web/engine.sh`: compiles that PHP for the browser.
+- `.github/workflows/web.yml`: builds the builder, tests it in a browser and puts it on the branch `web`.
+
+### Changed
+
+- TODO: the group WEB holds what follows the first version, and TOOL-3 points to the model build in CI.
+
+### Removed
+
+- TODO: SCN-14, the builder in the browser.
+
 ## [0.178.0] - 2026-12-29
 
 ### Added

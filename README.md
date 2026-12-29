@@ -46,6 +46,7 @@ unchanged `SpecValidator::validate()` entry point.
 - Docker
 - Blender **4.3.2** on your machine, to look at the results:
   `sudo apt install blender` on Debian 13 gives exactly that version
+- Node.js 24, only to build the [Speaker Simulator 5](#speaker-simulator-5)
 
 ## Setup
 
@@ -202,6 +203,35 @@ its own papers, because shelving fitted after type approval appears in no regist
 | `load:plan`      | Assigns the gear across the transporters and reports weight and space as **two** verdicts. `--owner=sdwa5 --owner=sepp --exclude=generator-25kva` is the invocation this collective uses: only our gear and Sepp's travel in these vans — GMSS, PSL and Innschleife arrive in their own — and Sepp's 465 kg generator goes on a trailer. A payload overrun exits non-zero, since it is a legal problem rather than an inconvenience; a bounding-box volume over the bay is stated as evidence, and under it is never a permission. ([docs/load.md](docs/load.md)) |
 | `catalog`        | Equipment table plus total weight, total volume and how many specs still need measuring. Transporters are reported separately as a fleet, with payload and bay volume each, and are kept out of the library's weight and volume totals. `--write` also writes `docs/catalog.md` |
 
+## Speaker Simulator 5
+
+The 3D builder in the browser, SIM5 for short, is a page for laying out a wall by hand. It opens the scenes of this
+repository or a file of your own, shows items that float or overlap after each change and saves the wall as a new scene
+file.
+
+- **The rules stay in PHP.** The classes of `src/` run unchanged in the browser, by PHP as WebAssembly in a worker.
+  [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the wall and writes the file.
+  The JavaScript in [`web/`](web) draws it and previews a cabinet while it is dragged.
+- **Tipping is not checked**, and neither is load or what holds a hanging item. A turned item is judged by the box
+  around it, so one that barely stands can pass. The page says so too.
+- **A saved wall holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim
+  points of an opened scene stay in that scene's file. A wall that should stay is committed under `scenes/_solo/`,
+  with its `id` set to the name of the file.
+
+```bash
+ddev exec bin/console models:build  # the models in build/glb
+ddev exec php web/answers.php       # the listed rigs in build/answers, solved by the PHP of the project
+web/engine.sh                       # PHP as WebAssembly in build/php, needs Docker to compile it
+npm --prefix web ci --ignore-scripts
+npm --prefix web run build          # writes build/site/public
+CHROME=/usr/bin/chromium npm --prefix web test    # any Chrome or Chromium
+python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site/public
+```
+
+[`web.yml`](.github/workflows/web.yml) does the same on GitHub at each push and puts the result of `main` on the branch
+`web`. Hosting is described in
+[`SdWa5/vps`](https://github.com/SdWa5/vps/blob/main/docs/docs-site.md#speaker-simulator-5).
+
 ## Adding a device
 
 1. Copy an existing file from the owner's folder under [`specs/speakers/`](specs/speakers), for example
@@ -221,6 +251,8 @@ Field reference: [docs/spec-format.md](docs/spec-format.md).
 specs/          one YAML file per device — <category>/<owner>/<id>.yaml
 src/Load/       the pack: which unit rides in which van, and the two verdicts on it
 src/Scene/      the solver and the scene compiler — five layered classes, see docs/pipeline.md
+src/Web/        what the 3D builder asks PHP for
+web/            the 3D builder in the browser: page, PHP entry, build script and tests
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
@@ -236,10 +268,11 @@ build/          generated models, asset library, renders — gitignored
 docs/
 ```
 
-No *binary* artefact is committed, with two exceptions. `build/` and `meshes/` are reproducible or third-party, so the
+No *binary* artefact is committed, with three exceptions. `build/` and `meshes/` are reproducible or third-party, so the
 repository stays text-only and diffable. The exception is [`standalone/`](standalone/README.md), single loudspeakers
 modelled by hand for people who asked for a Blender file, where the `.blend` and `.glb` are the deliverable itself. The other is [`published/`](published/README.md), the public package of a device
-whose source CAD may be published or that a printed build plan links to by QR code, with the CAD it comes from. The generated scenes under `scenes/generated/` **are** committed, on purpose, so that any of
+whose source CAD may be published or that a printed build plan links to by QR code, with the CAD it comes from. The third is the icon of the 3D builder, `web/favicon.ico`.
+The generated scenes under `scenes/generated/` **are** committed, on purpose, so that any of
 them can be read on the web without a checkout and a solve — see [docs/scenes.md](docs/scenes.md).
 
 ## Current state
@@ -332,6 +365,7 @@ ddev exec bin/console models:build                # every model, with front phot
 ddev exec bin/console scene:build --dry-run      # scenes compile, no Blender needed — not a CI step, see below
 python3 tools/check-glb.py 'build/glb/*.glb' 'standalone/*/*.glb' 'published/*/*.glb'   # exported models match their own metadata
 python3 tools/check-glb.py --against <older copy of build/glb> 'build/glb/*.glb'   # which parts of which models a change altered
+CHROME=$(command -v chromium) npm --prefix web test   # the built 3D builder in a real browser
 gitleaks dir . --redact --config .gitleaks.toml   # no secret in the working tree
 gitleaks git . --redact --config .gitleaks.toml   # nor anywhere in the history
 ```
@@ -391,9 +425,9 @@ together list every test exactly once. A single shard runs locally the same way:
 ddev exec composer test -- --filter "$(jq -r '.["other-commands"]' .github/phpunit-shards.json)"
 ```
 
-The workflow grants `contents: read`, pins checkout and PHP setup to upstream commits and does not
-persist checkout credentials. Its gitleaks 8.30.1 archive must match a committed SHA-256 before
-extraction or installation. Five installer regression tests run in their own job, and Ruff includes
+Both workflows grant `contents: read`, pin their actions to upstream commits and do not persist checkout
+credentials. Only the job of `web.yml` that replaces the branch `web` may write. The gitleaks 8.30.1
+archive must match a committed SHA-256 before extraction or installation. Five installer regression tests run in their own job, and Ruff includes
 their Python source. See [CI dependency maintenance](docs/pipeline.md#ci-dependencies). The existing
 PHP 8.3 setup, JIT guards, shard filters and manually triggered exhaustive job keep their behavior.
 
@@ -410,12 +444,17 @@ see [docs/pipeline.md](docs/pipeline.md#why-php-and-python).
 
 Two licences, because this repository is part tooling and part writing.
 
-- **MIT** ([LICENSE](LICENSE)) for the code and configuration: `src/`, `tests/`, `bin/`, `blender/`, `.github/`, `.ddev/` and the build configuration
+- **MIT** ([LICENSE](LICENSE)) for the code and configuration: `src/`, `tests/`, `bin/`, `blender/`, `web/`, `.github/`, `.ddev/` and the build configuration
   (`composer.json`, `phpstan.neon`, `phpunit.xml`, `pyproject.toml`, `.php-cs-fixer.dist.php`).
 - **CC BY-SA 4.0** ([LICENSE-docs](LICENSE-docs)) for the prose and data: `docs/`, `README.md`, `CHANGELOG.md`, `TODO.md`, `specs/`, `events/`, `scenes/` and the models under `standalone/` and `published/`.
 
 Attribute as "Musikverein Schmeiß die Wand an 5 (SdWa5)" with a link to the repository. Share-alike applies to the prose, so a
 derivative of the documentation stays under the same licence. The code carries no such condition.
+
+**The built 3D builder** contains PHP, three.js and the YAML component of Symfony. Its `licences.txt` holds their
+licences and notices.
+
+**Not licensed**: `web/favicon.ico`, the association's mark.
 
 **Not ours to license**: any mesh referenced by a spec's `mesh_override`. Those files are third-party
 CAD, they are deliberately not committed, and `docs/sources.md` records where each one came from and

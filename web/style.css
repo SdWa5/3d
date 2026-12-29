@@ -1,0 +1,108 @@
+:root {
+    color-scheme: dark;
+    --bg: #0a0a0f;
+    --surface: #12121b;
+    --text: #e8e8f0;
+    --mute: #9d9db0;
+    --line: #606077;
+    --link: #7fe3aa;
+    --red: #ff6b66;
+}
+
+* { box-sizing: border-box; }
+
+/* A phone would reload the page when somebody pulls at its top, and an iPhone does not ask before a wall is gone. */
+html { overscroll-behavior-y: none; }
+
+body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1rem/1.4 system-ui, sans-serif;
+}
+
+header, footer { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .5rem 1rem; }
+h1 { margin: 0; font-size: 1.1rem; }
+h2 { margin: 1rem 0 .3rem; font-size: 1rem; }
+p { margin: .3rem 0; color: var(--mute); }
+#totals { color: var(--text); }
+a { color: var(--link); }
+
+main { display: grid; grid-template-columns: 17rem 1fr 17rem; gap: 1rem; padding: 0 1rem; }
+main > section { min-width: 0; }
+canvas { display: block; width: 100%; height: calc(100vh - 12rem); min-height: 24rem; border: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+nav label { display: flex; gap: .4rem; align-items: center; }
+nav [aria-pressed="true"] { border-color: var(--link); }
+
+ul { max-height: 16rem; margin: .3rem 0; padding: 0; overflow-y: auto; list-style: none; }
+li button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+#faults li { color: var(--red); }
+
+button, input, select {
+    padding: .35rem .5rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+}
+
+input[type="search"], input[type="text"], input[type="file"], select { width: 100%; }
+input[type="number"] { width: 6rem; }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+::placeholder { color: var(--mute); opacity: 1; }
+button:hover { border-color: var(--link); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+fieldset { margin: .5rem 0; padding: 0; border: 0; }
+fieldset label { display: flex; justify-content: space-between; align-items: center; margin: .2rem 0; }
+[hidden] { display: none !important; }
+
+/* Over the middle of the screen, which is the middle of the room. On a phone it shows wherever one has scrolled to. */
+#loading, #status {
+    position: fixed;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    max-width: min(26rem, 90vw);
+    margin: auto;
+    color: var(--text);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#status { pointer-events: none; top: auto; bottom: 8rem; }
+#loading, #status:not(:empty) { padding: 1rem; border: 1px solid var(--link); border-radius: 6px; background: var(--surface); }
+#doing { color: inherit; }
+
+/* Drawn by hand, because Firefox leaves the empty part white. Where no amount is known, a light runs through. */
+progress {
+    display: block;
+    width: 100%;
+    min-width: 14rem;
+    height: .5rem;
+    margin: .8rem 0;
+    border: 0;
+    border-radius: 4px;
+    appearance: none;
+    background: var(--line);
+    overflow: hidden;
+}
+progress::-webkit-progress-bar { background: none; }
+progress::-webkit-progress-value { background: var(--link); }
+progress::-moz-progress-bar { background: var(--link); }
+progress:indeterminate {
+    background: linear-gradient(90deg, var(--line) 30%, var(--link), var(--line) 70%) 0 / 200%;
+    animation: run 1.5s linear infinite;
+}
+progress:indeterminate::-moz-progress-bar { background: none; }
+@keyframes run { from { background-position: 100%; } to { background-position: -100%; } }
+@media (prefers-reduced-motion: reduce) { progress:indeterminate { animation: none; } }
+
+@media (max-width: 60rem) {
+    main { grid-template-columns: 1fr; }
+    main > section:nth-child(2) { order: -1; }
+    canvas { height: 60vh; }
+}
