@@ -46,7 +46,7 @@ jobs:
       - name: Fetch Blender
         if: steps.blender.outputs.cache-hit != 'true'
         run: >-
-          curl --fail --silent --show-error --location --output ~/blender.tar.xz
+          curl --fail --silent --show-error --location --retry 7 --retry-all-errors --output ~/blender.tar.xz
           "https://download.blender.org/release/Blender4.3/$BLENDER.tar.xz"
       - name: Build the models
         env:

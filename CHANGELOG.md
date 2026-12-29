@@ -102,6 +102,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.179.1] - 2026-12-29
+
+### Fixed
+
+- `web.yml` asks for Blender again when its download server answers with an error, up to seven times within about two
+  minutes. One such answer had ended the build of the page.
+
 ## [0.179.0] - 2026-12-29
 
 ### Added
