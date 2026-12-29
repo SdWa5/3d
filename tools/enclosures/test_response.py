@@ -51,6 +51,14 @@ def ports(found):
         yield chamber, SOUND / (2 * math.pi) * math.sqrt(area / (found.chambers[chamber] * length))
 
 
+def passive_cones(found):
+    """Every passive cone as its chamber and the frequency that the two are tuned to."""
+    for chamber, _, area, mass, spring in found.cones:
+        spring += AIR * SOUND ** 2 * area ** 2 / found.chambers[chamber]
+        mass += 8 / 3 * AIR * math.sqrt(area / math.pi) ** 3
+        yield chamber, math.sqrt(spring / mass) / (2 * math.pi)
+
+
 def calmest(found, low=25, high=60):
     """Where the cone moves least between two notes, which is around the tuning of a box."""
     first, last = np.searchsorted(FREQUENCIES, (low, high))
@@ -83,10 +91,7 @@ class TextbookTest(unittest.TestCase):
 
     def test_a_passive_radiator_holds_the_cone_at_its_tuning(self):
         found = box("passive-radiator")
-        (_, _, area, mass, spring), = found.cones
-        spring += AIR * SOUND ** 2 * area ** 2 / found.chambers["Rear chamber"]
-        mass += 8 / 3 * AIR * math.sqrt(area / math.pi) ** 3
-        tuned = math.sqrt(spring / mass) / (2 * math.pi)
+        (_, tuned), = passive_cones(found)
         self.assertAlmostEqual(1, calmest(found) / tuned, delta=0.05)
 
     def test_a_pipe_resonates_where_it_is_a_quarter_of_a_wave_long(self):
@@ -193,6 +198,24 @@ class PageTest(unittest.TestCase):
         self.assertEqual(names(), sorted(in_order(PAGE)))
         for name in names():
             self.assertIn(f"over {LOUD} dB {reach(levels_of(name)[0])}]({name}-range.svg)", page)
+
+    def test_the_page_names_the_volumes_and_the_tuning_of_every_type(self):
+        page = (PAGE / "README.md").read_text(encoding="utf-8")
+        for name in names():
+            data, found = load(name), box(name)
+            tuned = dict([*ports(found), *passive_cones(found)])
+
+            horn = sum(length * area for start, _, pipes in found.ways for length, area in pipes
+                       if start not in found.chambers)
+
+            def air(side, other=0, found=found, tuned=tuned):
+                litres = 1000 * found.chambers.get(side, other)
+
+                return (f"{litres:.0f} l" if litres else "–") + (f", {tuned[side]:.0f} Hz" if side in tuned else "")
+
+            outer = data["width"] * data["height"] * data["depth"] / 1e6
+            row = [data["name"], f"{outer:.0f} l", air(found.rear), air(found.front, horn)]
+            self.assertIn(f"| {' | '.join(row)} |", page)
 
     def test_the_page_says_where_two_types_start_with_other_assumptions(self):
         def start(name, driver=DRIVER, limit=LOUD, air=AIR_SPEED, boxes=BOXES):
