@@ -35,8 +35,9 @@ models silently.
 The page runs PHP 8.6 as WebAssembly, while the project is tested with PHP 8.3. `web/engine.sh` compiles it with
 [php-wasm-builder](https://github.com/lyrixx/php-wasm-builder), names the commit or version of everything that goes in
 and collects the licences. Compiling takes some minutes, so the files of the last build come from the branch
-`web` as long as the script is the same. `web/answers.php` solves every listed rig with the PHP of the project, and
-the tests of the page compare its answers with those of the page.
+`web` as long as the script is the same. `web/answers.php` solves every listed rig with the PHP of the project.
+The page draws and opens a listed rig from that answer, and its tests compare all of them with what the PHP in the page
+answers. When an answer cannot be read, the page solves the rig itself.
 
 ```
 specs/speakers/sdwa5/top-a.yaml    hand-written, the source of truth

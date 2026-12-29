@@ -205,13 +205,17 @@ its own papers, because shelving fitted after type approval appears in no regist
 
 ## Speaker Simulator 5
 
-The 3D builder in the browser, SIM5 for short, is a page for laying out a wall by hand. It opens the scenes of this
-repository or a file of your own, shows items that float or overlap after each change and saves the wall as a new scene
-file.
+The 3D builder in the browser, SIM5 for short, is a page for laying out a wall. It arranges speakers for a stage of
+your own, opens the scenes of this repository or a file of your own, shows items that float or overlap after each
+change and saves the wall as a new scene file.
 
 - **The rules stay in PHP.** The classes of `src/` run unchanged in the browser, by PHP as WebAssembly in a worker.
   [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the wall and writes the file.
   The JavaScript in [`web/`](web) draws it and previews a cabinet while it is dragged.
+- **A stage is a width, a height and a number of stacks.** The page draws every shape of a
+  [`stack`](docs/scenes.md#stack) that fits, by the rules of `scene:stack`, and the drawing you press opens.
+- **A listed rig opens ready solved.** The build has solved it already, and its drawing comes from the same answer.
+  The list hides what is bigger than the stage. A searched rig and a file of your own are solved in the page.
 - **Tipping is not checked**, and neither is load or what holds a hanging item. A turned item is judged by the box
   around it, so one that barely stands can pass. The page says so too.
 - **A saved wall holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim

@@ -47,6 +47,15 @@ final class StackChecks
     public const OUT_OF_BAND_PENALTY = 2.0;
 
     /**
+     * What {@see supportChecks} has answered for each stack. The search asks about the same rows again and again, and
+     * working that out each time was most of what a solve took. The rows stay beside the answer, because their devices
+     * go by number, and PHP gives the number of an object that is gone to the next one.
+     *
+     * @var \WeakMap<Stack, array<string, array{array{problems: list<string>, warnings: list<string>}, list<Tier>}>>|null
+     */
+    private static ?\WeakMap $checked = null;
+
+    /**
      * The first stack whose sub/top transition falls outside the band the scene asked for, or null when every stack
      * is inside it. **A sentence about the rig, never a reason to refuse it.**.
      *
@@ -310,6 +319,27 @@ final class StackChecks
      * @return array{problems: list<string>, warnings: list<string>}
      */
     public static function supportChecks(array $tiers, Stack $stack): array
+    {
+        // All that the check reads of a row. A new property of Tier that it reads belongs in here as well.
+        $rows = array_map(static fn (Tier $tier): array => [
+            $tier->gapM,
+            $tier->mouthRolls,
+            array_map(static fn (array $segment): array => [spl_object_id($segment[0]), $segment[1], Tier::rollOf($segment)], $tier->segments),
+        ], $tiers);
+        self::$checked ??= new \WeakMap();
+        self::$checked[$stack] ??= [];
+
+        [$answer] = self::$checked[$stack][serialize($rows)] ??= [self::checkSupport($tiers, $stack), $tiers];
+
+        return $answer;
+    }
+
+    /**
+     * @param list<Tier> $tiers
+     *
+     * @return array{problems: list<string>, warnings: list<string>}
+     */
+    private static function checkSupport(array $tiers, Stack $stack): array
     {
         $problems = [];
         $warnings = [];

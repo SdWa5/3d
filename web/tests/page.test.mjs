@@ -34,7 +34,8 @@ async function respond(route) {
     });
 }
 const FLEXY = 'Flexy Folded Horn Hybrid';
-const RIG = 'ach-stereo-two-rows-low-raised-ours';
+const RIG = 'full-rig-stereo';
+const UNLISTED = 'ach-stereo-two-rows-low-raised-ours';
 /** A scene that takes seconds to check, so there is time to press something else. */
 const LONG_SCENE = 'id: "long"\nname: "Long"\nplacements:\n'
     + Array.from({ length: 1000 }, (_, index) => `  - {id: "c${index}", device: "flexy-folded-horn-hybrid", at: [${index}, 0]}\n`).join('');
@@ -89,8 +90,8 @@ async function look(view) {
     await press('fit');
 }
 
-async function openRig() {
-    await page.locator('#rig-search').fill(RIG);
+async function openRig(name = RIG) {
+    await page.locator('#rig-search').fill(name);
     await page.locator('#rigs button').first().click();
 }
 
@@ -150,26 +151,313 @@ async function drag(right, up, id, [across, down] = [0.5, 0.5]) {
     return value(id);
 }
 
-test('a bar fills while PHP loads, and goes', async () => {
+test('the lists are there before PHP, and a bar fills while an edit waits for it', async () => {
+    const held = Promise.withResolvers();
+    await page.route('**/php/php.wasm', async (route) => {
+        await held.promise;
+        await route.fallback();
+    });
     await page.addInitScript(() => {
         window.filled = [];
         new MutationObserver((changes) => changes.forEach(({ target }) => window.filled.push(target.position)))
             .observe(document, { subtree: true, attributeFilter: ['value'] });
     });
     await page.reload();
-    await page.locator('#loading').waitFor({ state: 'hidden' });
-    const filled = await page.evaluate(() => window.filled);
+    await device(FLEXY).click();
+    held.resolve();
+    await wall(1);
+    // Before its first value and after its last one the bar runs without an amount, which is -1.
+    const filled = (await page.evaluate(() => window.filled)).filter((position) => position >= 0);
     assert.ok(filled.length > 0, `the bar moved ${filled.length} times`);
-    assert.deepEqual(filled, [...filled].sort((a, b) => a - b));
-    assert.equal(filled.at(-1), 1);
+    assert.ok(filled.some((position) => position === 1), `the bar ended at ${filled.at(-1)}`);
+});
+
+test('a listed rig opens without PHP, and with a broken answer PHP solves it', async () => {
+    await page.route('**/php/php.wasm', () => {});
+    await page.reload();
+    await openRig();
+    const ready = await wall('[1-9][0-9]*');
+
+    await page.unroute('**/php/php.wasm');
+    for (const body of ['{"name": "cut o', '{}']) {
+        await page.route('**/answers/rigs/**', (route) => route.fulfill({ contentType: 'application/json', body }));
+        await page.reload();
+        await openRig();
+        assert.deepEqual(await wall('[1-9][0-9]*'), ready);
+    }
+});
+
+test('speakers are arranged for a stage, and each drawing opens its own wall', async () => {
+    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
+    await number.fill('12');
+    await number.press('Enter');
+    assert.equal(await page.locator('#totals').textContent(), 'Empty', 'a stage without a size is not arranged');
+
+    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
+        await page.locator(`#stage-${field}`).fill(text);
+    }
+    await number.press('Enter');
+    const walls = page.locator('#walls button');
+    await walls.nth(1).waitFor();
+    // Adding a device does not change a typed number, and opening a wall does. The others follow the wall.
+    await device('Achenbach').click();
+    await wall(1);
+    assert.equal(await number.inputValue(), '12');
+    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 13 speakers');
+    page.once('dialog', (dialog) => dialog.accept());
+
+    const seen = new Set();
+    for (const entry of (await walls.all()).slice(0, 2)) {
+        assert.equal(await entry.locator('rect').count(), 13, 'twelve speakers and the person');
+        const [width, height] = (await entry.locator('small').textContent()).match(/[\d.]+/g).map(Number);
+        await entry.click();
+        await page.waitForFunction((name) => document.getElementById('name').value === name, (await entry.textContent()).replace(/wall.*/, 'wall'));
+        const opened = await wall(12);
+        assert.ok(Math.abs(opened.width - width) < 0.06 && Math.abs(opened.height - height) < 0.06, 'the drawing says another size');
+        seen.add((await page.locator('#room').screenshot()).toString('base64'));
+        assert.equal(await number.inputValue(), '12');
+    }
+    assert.equal(seen.size, 2);
+    await faults(0);
+});
+
+test('speakers that do not fit the stage are refused with a reason, and the wall stays', async () => {
+    await device(FLEXY).click();
+    await wall(1);
+    await page.locator('#stage-width').fill('1');
+    await page.locator('#stage-height').fill('1');
+    await page.locator('#stage-stacks').fill('1');
+    await page.locator('#devices input[name="flexy-folded-horn-hybrid"]').fill('9.5');
+    // Once a search has taken the field away, the browser does not check its number any more.
+    await page.locator('#device-search').fill('truss');
+    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 9 speakers');
+    await press('arrange');
+    await shows('status', 'These speakers do not fit on 1 × 1 m');
+    await wall(1);
+});
+
+test('a rig takes the place of speakers being arranged, and a number typed for the next ones keeps the wall', async () => {
+    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
+    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
+        await page.locator(`#stage-${field}`).fill(text);
+    }
+    await number.fill('12');
+    const answer = await holdPhp();
+    await number.press('Enter');
+    // The build has solved this one, so it needs no PHP.
+    await page.locator('#rigs button').first().click();
+    await page.waitForFunction(() => document.getElementById('cabinet').options.length > 2);
+    assert.equal(await page.locator('#walls button').count(), 0);
+    await answer();
+
+    const name = await page.locator('#name').inputValue();
+    await openLong();
+    await number.fill('7');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    assert.deepEqual([await number.inputValue(), await page.locator('#name').inputValue()], ['7', name]);
+});
+
+test('the speakers that are arranged are those of the press, however long PHP takes', async () => {
+    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
+        await page.locator(`#stage-${field}`).fill(text);
+    }
+    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
+    await number.fill('4');
+    const answer = await holdPhp();
+    // This one is still on its way, but was there first.
+    await device('Achenbach').click();
+    await press('arrange');
+    await number.fill('7');
+    await answer();
+    const drawing = page.locator('#walls button').first();
+    await drawing.waitFor();
+    assert.equal(await drawing.locator('rect').count(), 6, 'four Flexys, one Achenbach and the person');
+    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 8 speakers');
+});
+
+test('the list shows drawings of the rigs that fit the stage, and the search finds all by words', async () => {
+    const entries = page.locator('#rigs button');
+    const all = await entries.count();
+    await page.waitForFunction((count) => document.querySelectorAll('#rigs button rect:last-child').length >= count, all);
+    assert.equal(new Set(await entries.allTextContents()).size, all, 'two rigs have the same name and size');
+
+    await page.locator('#stage-width').fill('4');
+    const sizes = (await entries.locator('small').allTextContents()).map(parseFloat);
+    assert.ok(sizes.length > 0 && sizes.length < all && sizes.every((width) => width <= 4), `${sizes}`);
+    assert.match(await page.locator('#rigs').textContent(), new RegExp(`${all - sizes.length} are bigger than the stage$`));
+
+    await page.locator('#rig-search').fill('V, lying');
+    assert.match(await entries.first().textContent(), /: \d stacks?, .*V, lying/);
+    await page.locator('#rig-search').fill('widest stereo image');
+    assert.equal(await entries.count(), 1);
+});
+
+/** Gives the window another size. The page hides and shows its bars in the next frame. */
+async function size(width, height) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+}
+
+/** Drags the edge of the left bar by pixels to the right and up. */
+async function resize(right, up) {
+    const { x, y, width, height } = await page.locator('.edge[aria-controls=left]').boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + right, y + height / 2 - up, { steps: 3 });
+    await page.mouse.up();
+}
+
+test('side bars are resized, hidden and folded, and stay so', async () => {
+    const width = async (id) => (await page.locator(`#${id}`).boundingBox())?.width ?? 0;
+    const before = await width('left');
+    await resize(60, 0);
+    near(await width('left') / 100, (before + 60) / 100);
+    await page.locator('.edge[aria-controls=left]').press('ArrowLeft');
+    near(await width('left') / 100, (before + 36) / 100);
+    assert.equal(await page.locator('.edge[aria-controls=left]').getAttribute('aria-valuenow'), String(Math.round((before + 36) / 12.8)));
+    await page.locator('#of-stock summary').click();
+    await page.locator('nav [aria-controls=right]').click();
+    const bars = async () => [await width('left'), await width('right'), await page.locator('#of-stock').getAttribute('open')];
+    const left = await bars();
+    assert.equal(left[1], 0);
+    assert.equal(left[2], null);
+
+    await press('alone');
+    assert.deepEqual([await width('left'), await width('right')], [0, 0]);
+    await page.reload();
+    await press('alone');
+    assert.deepEqual(await bars(), left);
+
+    // Safari would drag a device instead, which this browser does not do.
+    const kept = await page.locator('.edge[aria-controls=left]').evaluate((edge) => edge.dispatchEvent(new MouseEvent('mousedown', { cancelable: true })));
+    assert.equal(kept, false);
+
+    // However far a bar is pulled, the drawing stays.
+    await page.locator('nav [aria-controls=right]').click();
+    await size(962, 540);
+    await resize(600, 0);
+    const room = await page.locator('#room').boundingBox();
+    assert.ok(Math.min(room.width, room.height) > 100);
+});
+
+test('the room keeps its size when there is something to check, which the button of the bar shows and says', async () => {
+    const bar = page.locator('nav [aria-controls=right]');
+    const colour = () => bar.locator('svg').evaluate((symbol) => getComputedStyle(symbol).color);
+    const calm = await colour();
+    const height = async () => (await page.locator('#room').boundingBox()).height;
+    const before = await height();
+    await device(FLEXY).click();
+    await wall(1);
+    await press('copy');
+    await wall(2);
+    await press('lay');
+    await faults(1);
+    assert.equal(await height(), before);
+
+    assert.notEqual(await colour(), calm);
+    // An open bar needs no name. The button of a closed one has it, and stays where it was pressed.
+    const open = await bar.boundingBox();
+    await bar.click();
+    const closed = await bar.boundingBox();
+    assert.ok(open.width < 50 && closed.width > 100, `${open.width}, ${closed.width}`);
+    assert.equal(await bar.innerText(), 'Wall, 1 to check');
+});
+
+test('the buttons of the bars stand where their bars open', async () => {
+    const boxes = (...places) => Promise.all(places.map((place) => page.locator(place).boundingBox()));
+    for (const [width, height] of [[1280, 800], [1024, 768], [844, 390]]) {
+        await size(width, height);
+        const [left, right, tools, room] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#tools', '#middle');
+        near(left.x / 100, room.x / 100);
+        near((right.x + right.width) / 100, (room.x + room.width) / 100);
+        assert.ok(left.y === tools.y && right.y === tools.y, 'not in the first row');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wider than the window');
+    }
+    for (const [width, height] of [[820, 1180], [390, 844], [320, 568]]) {
+        await size(width, height);
+        const [left, right, view, bar] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#view', '#left');
+        near(left.width / 100, right.width / 100);
+        near((left.x + left.width) / 100, right.x / 100);
+        assert.ok(left.y === right.y && left.y >= view.y + view.height - 1, 'not below the room');
+        near((left.y + left.height) / 100, bar.y / 100);
+    }
+});
+
+test('the whole wall stays in sight when the room changes its size, until somebody moves the view', async () => {
+    const picture = async () => (await page.locator('#room').screenshot()).toString('base64');
+    await openRig();
+    await wall('[1-9][0-9]*');
+    await press('alone');
+    const resized = await picture();
+    await press('fit');
+    assert.ok(resized === await picture(), 'the resized room shows something else than the whole wall');
+
+    await page.locator('#room').hover();
+    await page.mouse.wheel(0, -500);
+    await press('alone');
+    const moved = await picture();
+    await press('fit');
+    assert.ok(moved !== await picture(), 'the resized room has thrown away the view');
+});
+
+test('a narrow or upright window shows one bar at a time, and the buttons for an item without one', async () => {
+    const shown = () => page.$$eval('#left, #right, #quick', (elements) => elements.filter((element) => element.getClientRects().length > 0).map(({ id }) => id));
+    for (const [width, height] of [[1280, 1300], [390, 844]]) {
+        await size(width, height);
+        assert.deepEqual(await shown(), ['left']);
+    }
+    // Its upper edge is dragged there, and a double click puts it back.
+    const edge = page.locator('.edge[aria-controls=left][aria-orientation=horizontal]');
+    const high = async () => (await page.locator('#left').boundingBox()).height;
+    const before = await high();
+    await resize(0, 60);
+    near(await high() / 100, (before + 60) / 100);
+    await edge.dblclick();
+    near(await high() / 100, before / 100);
+    // However far up it is pulled, the drawing stays, also at the next visit.
+    await size(320, 568);
+    await resize(0, 200);
+    await page.reload();
+    await device(FLEXY).click();
+    await wall(1);
+    assert.ok((await page.locator('#room').boundingBox()).height > 100);
+    assert.deepEqual(await missing(), []);
+    await edge.dblclick();
+    await size(390, 844);
+    assert.deepEqual(await shown(), ['left', 'quick']);
+    await page.locator('[data-press=copy]').click();
+    await wall(2);
+
+    const { x, y, width, height } = await page.locator('#room').boundingBox();
+    await look('plan');
+    // Whoever drags goes on looking at the room, and only a press that selects asks for the fields.
+    await drag(40, 0, 'x');
+    assert.deepEqual(await shown(), ['left', 'quick']);
+    await look('plan');
+    await page.mouse.click(x + width / 2, y + height / 2);
+    assert.deepEqual(await shown(), ['left']);
+    await page.mouse.click(x + width / 2, y + height / 2);
+    assert.deepEqual(await shown(), ['right']);
+    const [bar, field] = await Promise.all(['right', 'x'].map((id) => page.locator(`#${id}`).boundingBox()));
+    assert.ok(field.y >= bar.y && field.y + field.height <= bar.y + bar.height, 'the fields are out of sight');
+    await page.locator('nav [aria-controls=right]').click();
+    assert.deepEqual(await shown(), ['quick']);
+    await page.locator('[data-press=lay]').click();
+    await page.waitForFunction(() => document.getElementById('roll').value === '90');
 });
 
 test('whatever can be pressed is there, on a screen and on a phone', async () => {
     await device(FLEXY).click();
     await wall(1);
     for (const [width, height] of [[1280, 800], [844, 390], [390, 844]]) {
-        await page.setViewportSize({ width, height });
-        assert.deepEqual(await missing(), []);
+        await size(width, height);
+        for (const bar of ['right', 'left']) {
+            const button = page.locator(`nav [aria-controls=${bar}]`);
+            if (await button.getAttribute('aria-expanded') === 'false') {
+                await button.click();
+            }
+            assert.deepEqual(await missing(), []);
+        }
     }
 });
 
@@ -178,6 +466,7 @@ test('when PHP cannot start, the page says so instead of waiting', async () => {
     const body = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);
     await page.route('**/php.wasm', (route) => route.fulfill({ contentType: 'application/wasm', body }));
     await page.reload();
+    await device(FLEXY).click();
     await shows('status', '.*Error');
     await page.locator('#loading').waitFor({ state: 'hidden' });
 });
@@ -696,12 +985,13 @@ test('leaving asks as soon as something has changed, until it is saved', async (
     assert.equal(await asks(), true);
 });
 
-test('two items in one place are named, and pressing the message selects one', async () => {
+test('two items in one place are named, also by the button of the bar, and pressing the message selects one', async () => {
     await device(FLEXY).click();
     await press('copy');
     await wall(2);
     await press('lay');
     await faults(1);
+    assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Wall, 1 to check');
     await page.locator('#faults button').click();
     assert.equal(await page.locator('#cabinet').inputValue(), 'p1');
 
@@ -875,10 +1165,10 @@ test('whatever is pressed next takes the place of a wall still being solved', as
 
 test('a repeated rig press keeps one read and a local file supersedes it', async () => {
     const held = [];
-    await page.route('**/scenes/**/*.yaml', (route) => { held.push(route); });
-    await openRig();
+    await page.route('**/scenes/**', (route) => { held.push(route); });
+    await openRig(UNLISTED);
     await page.locator('#loading').waitFor();
-    await openRig();
+    await openRig(UNLISTED);
     const text = 'id: local\nname: Local\nplacements:\n  - {device: flexy-folded-horn-hybrid, at: [0, 0]}\n';
     await page.locator('#file').setInputFiles({ name: 'local.yaml', mimeType: 'application/yaml', buffer: Buffer.from(text) });
     await wall(1);
@@ -924,7 +1214,7 @@ test('a name typed while the file is written is not lost without a question', as
 });
 
 test('PHP in the page solves the listed rigs like the PHP of the project', async () => {
-    const names = JSON.parse(await readFile(join(SITE, 'answers/listed.json'), 'utf8'));
+    const names = JSON.parse(await readFile(join(SITE, 'answers/listed.json'), 'utf8')).map(({ file }) => file);
     const solved = await page.evaluate(async (left) => {
         const answers = {};
         await Promise.all(Array.from({ length: navigator.hardwareConcurrency }, async () => {

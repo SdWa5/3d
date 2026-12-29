@@ -1,6 +1,9 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
+import { connectBars, showFields } from './bars.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
-import { ask } from './engine.js';
+import { ask, warm } from './engine.js';
+import { front } from './front.js';
+import { readable } from './names.js';
 import { createRoom } from './room.js';
 
 const RED = 0xff6b66;
@@ -19,19 +22,25 @@ const metres = (value) => `${value.toFixed(2)} m`;
 const has = (text, search) => search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
 
 let room;
-let scenes = [];
-let listed = [];
+/** Every rig as `{ file, name }`. The listed ones come first and have their totals. */
+let rigs = [];
+/** Solved walls by the file of the rig, from the build or since the page was opened. */
+const solved = new Map();
 let devices = [];
 let wall = { rows: [], cabinets: [], faults: [], totals: null, stock: [], models: [] };
+/** How many of a device somebody has typed for the stage. Every other number is that of the wall. */
+let typed = new Map();
 /** The item that every press means, also one that PHP has not put up yet. An answer never picks another one. */
 let selected = null;
 /** The highest number of an item so far. None is given twice, so a press for one that is gone hits no other. */
 let given = 0;
 let drag = null;
 let unsaved = false;
-/** What PHP has not done yet, each as `{ opens, stop }` with the name of the wall it opens, or null, and what ends it. */
+/** The key of a request for walls to pick from, which opens none. */
+const WALLS = Symbol('walls');
+/** What PHP has not done yet, each as `{ opens, stop }` with the key of the wall it opens, or null, and what ends it. */
 const requests = new Set();
-const opening = () => [...requests].filter(({ opens }) => opens !== null);
+const opening = () => [...requests].filter(({ opens }) => opens !== null && opens !== WALLS);
 /** The field that somebody types in, until the number is entered. */
 let typing = null;
 /** Edits that PHP has not answered yet, each with the `id` of its item and what the page shows of it until then. */
@@ -49,6 +58,8 @@ const hung = (id) => rowOf(id).fly !== undefined;
 const hanging = (id) => [...edits].findLast((one) => one.id === id && one.field === 'hangs')?.value ?? hung(id);
 const cabinetOf = (id) => wall.cabinets.find((cabinet) => cabinet.id === id);
 const deviceOf = (id) => devices.find((device) => device.id === id);
+/** How many of each device shall be arranged, by what was typed and else by the wall. */
+const gear = (numbers) => new Map([...wall.stock.map(({ device, used }) => [device, used]), ...numbers]);
 const offsetOf = (id) => ahead.get(id) ?? [0, 0, 0];
 /** The box of a cabinet where the room shows it. */
 const boxOf = ({ id, box }) => moved(box, offsetOf(id));
@@ -59,7 +70,7 @@ const say = (text) => { $('status').textContent = [refusal, text].filter(Boolean
 function items(list, entries) {
     list.replaceChildren(...entries.map((entry) => {
         const item = document.createElement('li');
-        item.append(entry);
+        item.append(...[entry].flat());
 
         return item;
     }));
@@ -99,12 +110,13 @@ function cancel(reason, which = requests) {
  * Asks PHP and uses its answer, or shows the reason.
  *
  * Everything is done in the order it was asked for, because each changes what the one before left. Only a wall being
- * opened is ended by whatever is asked next, so nobody waits for a rig pressed by mistake.
+ * opened is ended by whatever is asked next, so nobody waits for a rig pressed by mistake. Walls to pick from are ended
+ * by the one that is opened.
  *
- * @param {?string} opens name of the wall this opens
+ * @param {?(string|symbol)} opens the wall this opens
  */
 async function run(doing, request, use, opens = null) {
-    cancel('', opening());
+    cancel('', opens === null ? opening() : [...requests].filter((one) => one.opens !== null));
     const mine = { opens, stop: new AbortController() };
     requests.add(mine);
     // An edit of a large wall takes a third of a second, and a box that flashes by would only disturb.
@@ -117,7 +129,7 @@ async function run(doing, request, use, opens = null) {
             return request(signal);
         }, async (answer, signal) => {
             // Everything is here before anything changes, so whatever is ended leaves the wall as it was.
-            if (answer.text === undefined) {
+            if (answer.cabinets && answer.text === undefined) {
                 answer.models = await room.build(answer.cabinets, (loaded, all) => {
                     wait('Loading models …', loaded, all);
                 }, signal);
@@ -221,37 +233,60 @@ function add(device, place, free) {
  * Opens a wall in the place of this one.
  *
  * @param {string} name
- * @param {(signal: AbortSignal) => Promise<string>} read
+ * @param {(signal: AbortSignal) => Promise<object>} read returns the question for PHP, or the wall itself
+ * @param {string|symbol} key the file of a rig, so that a repeated press keeps the same download
  */
-function open(name, read) {
-    // A repeat press keeps the same download. Two local files can have the same name.
+function open(name, read, key = Symbol(name)) {
     const [current] = opening();
-    if ((read === rig && name === current?.opens) || (!current && (unsaved || edits.size > 0) && !window.confirm('Discard this wall?'))) {
+    if (key === current?.opens || (!current && (unsaved || edits.size > 0) && !window.confirm('Discard this wall?'))) {
         return;
     }
 
     endDrag();
-    run(`Solving ${name} …`, async (signal) => ({ action: 'open', text: await read(name, signal) }), (answer) => {
+    run(`Solving ${name} …`, read, (answer) => {
+        if (typeof key === 'string') {
+            solved.set(key, answer);
+        }
         selected = null;
         given = answer.rows.length;
         unsaved = false;
+        typed.clear();
         $('name').value = answer.name;
         show(answer);
+        listDevices();
         room.fit();
-        // On a phone the list is below the room.
-        canvas.scrollIntoView({ block: 'nearest' });
-    }, read === rig ? name : 'file:' + name);
+    }, key);
 }
 
-/** The text of a rig from the server. */
-async function rig(name, signal) {
-    const response = await fetch(`/scenes/${name}.yaml`, { signal });
+/** Opens a rig from the server. Any trouble with what the build has solved is no reason not to, because PHP is here too. */
+function openRig({ file, name }) {
+    open(name, async (signal) => {
+        const ready = await solved.get(file);
+        if (ready) {
+            return ready;
+        }
 
-    if (!response.ok) {
-        throw new Error(`${name} did not load`);
-    }
+        const response = await fetch(`/scenes/${file}.yaml`, { signal });
 
-    return response.text();
+        if (!response.ok) {
+            throw new Error(`${name} did not load`);
+        }
+
+        return { action: 'open', text: await response.text() };
+    }, file);
+}
+
+/** Shows what fits the stage, a drawing each. The one that is pressed goes into the room. */
+function arrange() {
+    const [width_m, height_m, stacks] = ['stage-width', 'stage-height', 'stage-stacks'].map((id) => $(id).valueAsNumber);
+    // What is typed from now on is for the next time.
+    const numbers = new Map(typed);
+    items($('walls'), []);
+    run(`Arranging for ${width_m} × ${height_m} m …`, () => ({
+        action: 'arrange', speakers: Object.fromEntries(speakers(numbers)), stage: { width_m, height_m, stacks },
+    }), ({ walls }) => {
+        items($('walls'), walls.map((answer) => card(answer, answer, () => open(answer.name, async () => answer))));
+    }, WALLS);
 }
 
 function save() {
@@ -276,7 +311,19 @@ function show(answer) {
     $('totals').textContent = totals
         ? `${totals.items} ${totals.items === 1 ? 'item' : 'items'}, ${totals.weight_kg} kg, ${metres(totals.width_m)} wide, ${metres(totals.height_m)} high, ${metres(totals.depth_m)} deep${signs}`
         : 'Empty';
-    items($('faults'), faults.map((fault) => button(fault.message, () => choose(fault.placements[0]))));
+    $('signs').textContent = signs;
+    items($('faults'), faults.map((fault) => button(fault.message, () => {
+        choose(fault.placements[0]);
+        showFields();
+    })));
+    const numbers = gear(typed);
+    document.querySelectorAll('#devices input').forEach((field) => {
+        // One that somebody types in stays as it is.
+        if (!typed.has(field.name)) {
+            field.value = numbers.get(field.name) ?? 0;
+        }
+    });
+    countSpeakers();
     items($('stock'), stock.map(({ device, used, listed }) => `${deviceOf(device).name}: ${used} used, ${listed} listed`));
     $('save').disabled = cabinets.length === 0;
     $('cabinet').replaceChildren(new Option('—', ''), ...cabinets.map(({ id, device }) => new Option(`${id} ${deviceOf(device).name}`, id)));
@@ -314,7 +361,7 @@ function select(id) {
     // What was entered since then stays there until its own answer.
     edits.forEach((one) => { if (one.id === id && one.field) values[one.field] = one.value; });
     $('cabinet').value = row ? id : '';
-    $('fields').disabled = id === null;
+    $('fields').disabled = $('quick').hidden = id === null;
     room.mark([
         ...wall.faults.flatMap((fault) => fault.placements.map((placement) => [boxOf(cabinetOf(placement)), RED])),
         ...(cabinet ? [[boxOf(cabinet), GREEN]] : []),
@@ -353,22 +400,71 @@ function pointer(event) {
 function listDevices() {
     const wanted = $('device-search').value;
     const found = devices.filter(({ id, name, category, subtype }) => has(`${id} ${name} ${category} ${subtype}`, wanted));
+    const numbers = gear(typed);
+    // What the wall is made of comes first, so its numbers are at hand.
+    found.sort((a, b) => numbers.has(b.id) - numbers.has(a.id));
     items($('devices'), found.length === 0 ? ['Nothing found'] : found.map((device) => {
         const entry = button(`${device.name}, ${device.weight_kg} kg`, () => add(device));
         entry.draggable = true;
         entry.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', device.id));
+        if (device.category !== 'speaker') {
+            return entry;
+        }
 
-        return entry;
+        const number = Object.assign(document.createElement('input'), {
+            type: 'number', min: 0, max: 99, name: device.id, value: numbers.get(device.id) ?? 0, ariaLabel: `Number of ${device.name}`,
+        });
+        // Part of the form, so the browser checks it, and Enter arranges.
+        number.setAttribute('form', 'stage');
+        number.addEventListener('input', () => {
+            keep();
+            typed.set(device.id, Math.floor(number.valueAsNumber) || 0);
+            countSpeakers();
+        });
+
+        return [entry, number];
     }));
+}
+
+const speakers = (numbers) => [...gear(numbers)].filter(([device, count]) => count > 0 && deviceOf(device).category === 'speaker');
+
+function countSpeakers() {
+    const count = speakers(typed).reduce((sum, [, number]) => sum + number, 0);
+    $('arrange').textContent = `Arrange ${count} ${count === 1 ? 'speaker' : 'speakers'}`;
+    $('arrange').disabled = count === 0;
+}
+
+/** A wall to pick, with its front view above its name and size. The view follows when the wall is still on its way. */
+function card({ name, totals }, answer, press) {
+    const entry = button(name, press);
+    const view = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    entry.prepend(view);
+    entry.append(' ', Object.assign(document.createElement('small'), {
+        textContent: `${totals.width_m.toFixed(1)} × ${totals.height_m.toFixed(1)} m`,
+    }));
+    Promise.resolve(answer).then((ready) => {
+        if (ready) {
+            view.outerHTML = front(ready.cabinets, deviceOf);
+        }
+    });
+
+    return entry;
 }
 
 function listRigs() {
     const wanted = $('rig-search').value.trim();
-    const found = wanted === '' ? listed : scenes.filter((name) => has(name, wanted));
+    const [width, height] = ['stage-width', 'stage-height'].map((id) => $(id).valueAsNumber || Infinity);
+    const listed = rigs.filter(({ totals }) => totals);
+    const found = wanted === ''
+        ? listed.filter(({ totals }) => totals.width_m <= width && totals.height_m <= height)
+        : rigs.filter(({ file, name }) => has(`${file} ${name}`, wanted));
     items($('rigs'), [
-        ...found.slice(0, 100).map((name) => button(name, () => open(name, rig))),
+        ...found.slice(0, 100).map((rig) => (rig.totals
+            ? card(rig, solved.get(rig.file), () => openRig(rig))
+            : button(rig.name, () => openRig(rig)))),
         found.length > 100 && `${found.length - 100} more, search for them`,
-        found.length === 0 && 'Nothing found',
+        wanted === '' && found.length < listed.length && `${listed.length - found.length} are bigger than the stage`,
+        wanted !== '' && found.length === 0 && 'Nothing found',
     ].filter(Boolean));
 }
 
@@ -407,8 +503,8 @@ function drop() {
 
     if (by.every((value) => value === 0)) {
         endDrag();
-        if (again && !moving) {
-            select(null);
+        if (!moving) {
+            again ? select(null) : showFields();
         }
 
         return;
@@ -527,12 +623,16 @@ function connect() {
         unsaved ||= wall.cabinets.length > 0;
     });
     $('device-search').addEventListener('input', listDevices);
-    $('rig-search').addEventListener('input', listRigs);
+    ['rig-search', 'stage-width', 'stage-height'].forEach((id) => $(id).addEventListener('input', listRigs));
+    $('stage').addEventListener('submit', (event) => {
+        event.preventDefault();
+        arrange();
+    });
     $('file').addEventListener('change', () => {
         const [file] = $('file').files;
         $('file').value = '';
         if (file) {
-            open(file.name, () => file.text());
+            open(file.name, async () => ({ action: 'open', text: await file.text() }));
         }
     });
 
@@ -577,6 +677,7 @@ function connect() {
             return { ...row, on: undefined, at: [tenthMillimetre(row.at[0] + max[0] - min[0]), row.at[1]] };
         }, $('hangs').checked);
     });
+    document.querySelectorAll('[data-press]').forEach((element) => element.addEventListener('click', () => $(element.dataset.press).click()));
     $('save').addEventListener('click', save);
     window.addEventListener('beforeunload', (event) => {
         if (unsaved || edits.size > 0 || typing) {
@@ -585,14 +686,16 @@ function connect() {
     });
 }
 
-const start = new AbortController();
-
 try {
+    connectBars();
     room = createRoom(canvas);
-    [scenes, listed] = await Promise.all([
-        ...['/scenes.json', '/answers/listed.json'].map((name) => fetch(name).then((response) => response.json())),
-        ask(() => ({ action: 'devices' }), (answer) => { devices = answer.devices; }, fill, start.signal),
-    ]);
+    const read = (name) => fetch(name).then((response) => response.json());
+    const [scenes, listed, about] = await Promise.all(['/scenes.json', '/answers/listed.json', '/answers/devices.json'].map(read));
+    devices = about.devices;
+    listed.forEach(({ file }) => solved.set(file, read(`/answers/rigs/${file}.json`)
+        .then((answer) => answer.cabinets && answer)
+        .catch(() => null)));
+    rigs = [...listed, ...scenes.filter((file) => !solved.has(file)).map((file) => ({ file, name: readable(file) }))];
     // Speakers first, because a wall is made of them.
     devices.sort((a, b) => (b.category === 'speaker') - (a.category === 'speaker') || a.name.localeCompare(b.name));
     connect();
@@ -604,8 +707,8 @@ try {
     show(wall);
     room.fit();
     $('cancel').hidden = false;
+    warm();
 } catch (error) {
-    start.abort(error);
     say(`The builder did not start. Reload the page to try again. (${error.message})`);
 }
 $('loading').hidden = true;

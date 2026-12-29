@@ -13,7 +13,8 @@ the generators cannot produce yet is a generator gap, and closing it is part of 
 existing feature that falls short is preferred over adding a new one. A hand-written scene is the fallback for a
 one-off look check, it stays under `scenes/_solo/`, and it names the gap it stands in for, because the next
 regeneration neither keeps nor learns from it. A wall laid out in the
-[3D builder](../README.md#speaker-simulator-5) is a hand-written scene too.
+[3D builder](../README.md#speaker-simulator-5) is a hand-written scene too. The builder lists every hand-written
+scene except those that `NOT_LISTED` in `web/answers.php` names, such as the rigs of one event.
 
 A mock-up that comes in variants is written by a script under `tools/` rather than by hand, so the next variant
 is one more entry in it. `tools/two-row-variants.py` writes the `ach-stereo-two-rows-*` scenes from their rows

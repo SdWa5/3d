@@ -13,56 +13,104 @@
     <h1>Speaker Simulator 5</h1>
 </header>
 <main>
-    <section aria-label="Devices and rigs">
-        <h2><label for="device-search">Devices</label></h2>
-        <input id="device-search" type="search" placeholder="Name, category or id">
-        <ul id="devices"></ul>
-        <h2><label for="rig-search">Rigs</label></h2>
-        <input id="rig-search" type="search" placeholder="Search all rigs">
-        <ul id="rigs"></ul>
+    <section id="left" aria-label="Devices and rigs">
+        <details id="of-devices" open>
+            <summary><h2>Devices</h2></summary>
+            <input id="device-search" type="search" aria-label="Search devices" placeholder="Name, category or id">
+            <ul id="devices"></ul>
+        </details>
+        <details id="of-stage" open>
+            <summary><h2>Own stage</h2></summary>
+            <form id="stage">
+                <label>Width, m <input id="stage-width" type="number" min="1" max="60" step="0.1" required></label>
+                <label>Height, m <input id="stage-height" type="number" min="1" max="20" step="0.1" required></label>
+                <label>Stacks <input id="stage-stacks" type="number" min="1" max="3" value="2" required></label>
+                <button id="arrange" disabled>Arrange</button>
+            </form>
+            <p>The numbers beside the speakers say how many.</p>
+            <ul id="walls"></ul>
+        </details>
+        <details id="of-rigs" open>
+            <summary><h2>Rigs</h2></summary>
+            <input id="rig-search" type="search" aria-label="Search rigs" placeholder="Search all rigs">
+            <ul id="rigs"></ul>
+        </details>
         <label>Open a file <input id="file" disabled type="file" accept=".yaml,.yml"></label>
     </section>
-    <section aria-label="Room">
+    <div class="edge" role="separator" tabindex="0" aria-controls="left" aria-label="Size of devices and rigs"></div>
+    <section id="middle" aria-label="Room">
         <nav>
-            <button type="button" data-view="room" aria-pressed="true">Room</button>
-            <button type="button" data-view="front" aria-pressed="false">Front</button>
-            <button type="button" data-view="plan" aria-pressed="false">Plan</button>
-            <button id="fit" type="button">Show all</button>
-            <label><input id="grid" type="checkbox" checked> Grid</label>
+            <button type="button" aria-controls="left" title="Devices and rigs">
+                <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M8 1H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5z"/></svg>
+                <span>Devices, rigs</span>
+            </button>
+            <div id="tools">
+                <button type="button" data-view="room" aria-pressed="true">Room</button>
+                <button type="button" data-view="front" aria-pressed="false">Front</button>
+                <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+                <button id="fit" type="button">Show all</button>
+                <label><input id="grid" type="checkbox" checked> Grid</label>
+                <button id="alone" type="button">Room alone</button>
+            </div>
+            <button type="button" aria-controls="right" title="Wall">
+                <span>Wall<span id="signs"></span></span>
+                <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M8 1H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5z"/></svg>
+            </button>
         </nav>
-        <canvas id="room" role="img" aria-label="The wall in the room"></canvas>
+        <div id="view">
+            <canvas id="room" role="img" aria-label="The wall in the room"></canvas>
+            <div id="quick" hidden>
+                <button type="button" data-press="turn">Turn 90°</button>
+                <button type="button" data-press="lay">Lay down</button>
+                <button type="button" data-press="copy">Copy</button>
+                <button type="button" data-press="remove">Remove</button>
+            </div>
+            <div id="loading">
+                <p id="doing" role="status">Loading the lists. If nothing moves any more, reload the page.</p>
+                <progress id="bar" aria-labelledby="doing"></progress>
+                <button id="cancel" type="button" hidden>Cancel</button>
+            </div>
+            <p id="status" role="status"></p>
+        </div>
         <p>Drag a device into the room, or press it to put it beside the wall. Alt while dragging ignores the neighbours
             and the grid. In the front view a hanging item also moves up and down.</p>
     </section>
-    <section aria-label="Wall">
+    <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of the wall's data"></div>
+    <section id="right" aria-label="Wall">
         <h2>Wall</h2>
         <p id="totals" role="status"></p>
-        <h2>Checks</h2>
-        <ul id="faults"></ul>
-        <p>Checked are items that float or overlap. Tipping, load and what holds a hanging item are not checked.
-            A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a
-            stand hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it
-            lie on the stand.</p>
-        <form id="selected">
-            <h2><label for="cabinet">Selected</label></h2>
-            <select id="cabinet"></select>
-            <fieldset id="fields" disabled>
-                <label>Across, m <input id="x" type="number" step="0.01"></label>
-                <label>Back, m <input id="y" type="number" step="0.01"></label>
-                <label>Turned, ° <input id="yaw" type="number" step="5"></label>
-                <label>Tilted down, ° <input id="pitch" type="number" step="1"></label>
-                <label>Rolled, ° <input id="roll" type="number" step="90"></label>
-                <label id="extend-label" hidden>Extended to, m <input id="extend" type="number" step="0.05"></label>
-                <label>Hangs <input id="hangs" type="checkbox"></label>
-                <label id="height-label" hidden>Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
-                <button id="turn" type="button">Turn 90°</button>
-                <button id="lay" type="button">Lay on its side</button>
-                <button id="copy" type="button">Copy</button>
-                <button id="remove" type="button">Remove</button>
-            </fieldset>
-        </form>
-        <h2>Stock</h2>
-        <ul id="stock"></ul>
+        <details id="of-checks" open>
+            <summary><h2>Checks</h2></summary>
+            <ul id="faults"></ul>
+            <p>Checked are items that float or overlap. Tipping, load and what holds a hanging item are not checked.
+                A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a
+                stand hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it
+                lie on the stand.</p>
+        </details>
+        <details id="of-selected" open>
+            <summary><h2>Selected</h2></summary>
+            <form id="selected">
+                <select id="cabinet" aria-label="Selected item"></select>
+                <fieldset id="fields" disabled>
+                    <label>Across, m <input id="x" type="number" step="0.01"></label>
+                    <label>Back, m <input id="y" type="number" step="0.01"></label>
+                    <label>Turned, ° <input id="yaw" type="number" step="5"></label>
+                    <label>Tilted down, ° <input id="pitch" type="number" step="1"></label>
+                    <label>Rolled, ° <input id="roll" type="number" step="90"></label>
+                    <label id="extend-label" hidden>Extended to, m <input id="extend" type="number" step="0.05"></label>
+                    <label>Hangs <input id="hangs" type="checkbox"></label>
+                    <label id="height-label" hidden>Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
+                    <button id="turn" type="button">Turn 90°</button>
+                    <button id="lay" type="button">Lay on its side</button>
+                    <button id="copy" type="button">Copy</button>
+                    <button id="remove" type="button">Remove</button>
+                </fieldset>
+            </form>
+        </details>
+        <details id="of-stock" open>
+            <summary><h2>Stock</h2></summary>
+            <ul id="stock"></ul>
+        </details>
         <h2><label for="name">Save as a new file</label></h2>
         <input id="name" type="text" maxlength="120" placeholder="Name of the wall">
         <button id="save" disabled type="button">Download</button>
@@ -76,11 +124,5 @@
     <a href="https://sdwa5.org/Datenschutz/">Datenschutz</a>
     <a href="/licences.txt">Licences and source</a>
 </footer>
-<div id="loading">
-    <p id="doing" role="status">Loading PHP and the device list, about 2.6 MB. If nothing moves any more, reload the page.</p>
-    <progress id="bar" aria-labelledby="doing"></progress>
-    <button id="cancel" type="button" hidden>Cancel</button>
-</div>
-<p id="status" role="status"></p>
 </body>
 </html>
