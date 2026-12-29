@@ -46,7 +46,7 @@ def draw(data, colours):
                      'stroke-width="2" stroke-dasharray="5 4"/>')
     lines.append(f'<path d="{outline(parts["section"])}" fill="{colours["panel"]}" fill-rule="evenodd"/>')
     for driver in parts["drivers"]:
-        for shape in driver["parts"].values():
+        for shape in driver.values():
             lines.append(f'<path d="{outline(shape)}" fill="{colours["driver"]}"/>')
     for path in parts["paths"]:
         way = "M" + "L".join(place(*point) for point in path["way"])
@@ -64,8 +64,9 @@ def draw(data, colours):
                 lines.append(f'<text x="{x}" y="{line:.1f}">{word}</text>')
     lines.append("</g>")
     lines.append(f'<g fill="{colours["ink"]}">')
+    named = [part["name"] for part in parts["air"] if part["kind"] != "port" and "name" in part]
     for path in parts["paths"]:
-        if path["by"] == "Horn":
+        if path["by"] in named:
             continue
         x, y = place(*path["way"][-1]).split()
         lines.append(f'<text x="{float(x) + 10:.1f}" y="{float(y) + 7:.1f}">{path["by"]}</text>')

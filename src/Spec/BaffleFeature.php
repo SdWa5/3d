@@ -16,8 +16,9 @@ namespace App\Spec;
  *
  * A **grille** is a thin see-through sheet, rectangular with `mouth_m` or round with `diameter_in`, standing
  * `setback_m` behind the baffle or, with `inside` a cell, just in front of that cell's back wall and tilted
- * with it. A round one may bulge forward by `dome_m` and carry a solid ring `rim_m` wide round its edge. It is an
- * option: the speaker stands open unless a scene or a render asks for its grille.
+ * with it. A round one may bulge forward by `dome_m` and carry a solid ring `rim_m` wide round its edge. Its square
+ * holes may be `hole_m` wide every `pitch_m`. It is an option: the speaker stands open unless a scene or a render
+ * asks for its grille.
  *
  * A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the throat of the horn it
  * sits `inside`, which is what a phase plug in front of a cone driver is.
@@ -59,7 +60,7 @@ final class BaffleFeature
     public const KEYS = [
         'id', 'kind', 'at_m', 'mouth_m', 'depth_m', 'throat_in', 'diameter_in', 'driver_in', 'inside', 'profile',
         'throat_profile', 'sides', 'flare', 'join', 'angle_deg', 'turn', 'mitre', 'setback_m', 'color', 'throat_blend_m',
-        'dome_m', 'rim_m', 'rim_color', 'wall_m', 'flange',
+        'dome_m', 'rim_m', 'rim_color', 'hole_m', 'pitch_m', 'wall_m', 'flange',
     ];
 
     /**
@@ -148,6 +149,10 @@ final class BaffleFeature
         public readonly ?float $rimM = null,
         /** The ring's colour, or null for the grille's own. */
         public readonly ?string $rimColor = null,
+        /** How wide a grille's square holes are, or null for the default of `blender/lib/drivers.py`. */
+        public readonly ?float $holeM = null,
+        /** How far it is from one hole of a grille to the next, or null like `$holeM`. */
+        public readonly ?float $pitchM = null,
         /** How thick a tube's wall is, which is the rim it shows at the baffle. */
         public readonly ?float $wallM = null,
         public readonly ?BaffleFlange $flange = null,
@@ -195,6 +200,8 @@ final class BaffleFeature
             domeM: $reader->optionalFloat('dome_m'),
             rimM: $reader->optionalFloat('rim_m'),
             rimColor: $reader->optionalString('rim_color'),
+            holeM: $reader->optionalFloat('hole_m'),
+            pitchM: $reader->optionalFloat('pitch_m'),
             wallM: $reader->optionalFloat('wall_m'),
             flange: BaffleFlange::fromReader($reader->optionalSection('flange')),
         );
@@ -465,6 +472,9 @@ final class BaffleFeature
             'dome_m' => $this->isGrille() ? $this->domeM : null,
             'rim_m' => $this->isGrille() ? $this->rimM : null,
             'rim_color' => $this->isGrille() ? $this->rimColor : null,
+            // The holes of the sheet. Null takes the builder's default.
+            'hole_m' => $this->isGrille() ? $this->holeM : null,
+            'pitch_m' => $this->isGrille() ? $this->pitchM : null,
             'wall_m' => $this->wallM,
             'reach_m' => $this->isTube() ? $this->tubeReachM() : null,
             'flange' => $this->flange?->toArray(),

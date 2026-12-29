@@ -22,12 +22,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: WEB-1, what Build Your Soundsystem and STM-D can do beyond the builder in the browser.
 - TODO: SCN-17, a person for scale in the renders.
+- TODO: SPEC-5, the driver of the Achenbach and its power (proposal).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
 - TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.
-- TODO: WEB-6, a person for scale in the builder that can be moved and walked, and jumps.
+- TODO: WEB-6, a person for scale in the builder that can be moved and walked, and jumps. A click begins the walk.
 - TODO: WEB-7, scene settings in the builder: day and night with a cycle between them, the background and more.
-- TODO: WEB-8, several items in the builder selected, grouped and moved together.
+- TODO: WEB-8, several items in the builder selected, also with a rectangle, grouped and moved together.
 - TODO: WEB-9, group types in the builder: arc, line array, end fire and others.
 - TODO: WEB-10, locks for across, back and height of an item in the builder.
 - TODO: WEB-11, several people edit one rig together in the builder and see each other, in an open lobby or in private ones.
@@ -40,6 +41,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-18, copying and pasting a whole selection in the builder, and blueprints.
 - TODO: WEB-19, a wizard in the builder that goes through the axes of a stack for each sound system, its subs and
   its tops, and solves live.
+- TODO: WEB-20, the wall of the builder is kept in the browser over a reload.
+- TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity, and it stands on them when it lies on its back.
+  WEB-13 turns an item into every way it can lie, and WEB-14 holds what trying a real game pad showed.
+- TODO: WEB-23, a photorealistic style in the builder with grass as the floor, and WEB-22 holds a comic style as well,
+  later also in green.
+- TODO: WEB-24, a bug: a speaker tipped over twice in the builder can end up inside the one above it.
+- TODO: WEB-25, a speaker designer that shows what an enclosure reaches with the chosen driver.
+- TODO: WEB-26, the builder fills the whole screen with the room, by a button, a key or a game pad.
+- TODO: WEB-21, one press saves a picture of the builder's view. WEB-22, the view switches between render styles. Both
+  hold what trying them showed. SPEC-2 holds a quicker way to a front for the SKRAM.
+- TODO: SPEC-19 names the second search for terms of the SKRAM and the next way to its designer. Both this and a front
+  for the SKRAM wait for now.
+- `achenbach-18`: a second photo confirms the pitch of the grille and how far the sheet reaches.
 - TODO: VIS-1 names the link to sdwa5-dsp and to the speaker simulation.
 - TODO: SPEC-25, speakers without a grille by default, and SCN-19 to SCN-21, the Achenbach's grille, textured paint
   and bananas for scale, with what a `.glb` keeps of holes and paint and the measured pitch of a real grille.
@@ -53,6 +67,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `TODO.md`: WEB-25 takes in 21″ drivers, whose boxes are bigger
+- `docs/enclosures/README.md`: portable Bluetooth speakers often have a passive radiator, and why.
+- `published/skram/README.md`: a graph of the hall measurement with four open vents and with two of them closed. Both
+  cabinets played in it, not one
 - `.ddev/config.yaml`: `project_tld: ddev.site`, so the address does not depend on the global ddev configuration
 - `published/README.md`, `standalone/README.md`: the device sections moved into the READMEs of their folders.
 - `published/`, `standalone/`: the texts of the Flexy, the Achenbach 18 and the SdWa5 2×12″ top show their measurements
@@ -78,6 +96,78 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.177.0] - 2026-12-28
+
+### Added
+
+- `tools/enclosures/response.py`: several boxes side by side, whose openings all feel each other
+
+### Changed
+
+- `docs/enclosures/`: the graphs show six boxes side by side instead of one, and count as loud what is over 130 dB at
+  1 m instead of 120 dB. The page says how much louder six boxes are than one
+- `TODO.md`: WEB-25 names what the owner wants after trying a local page
+
+## [0.176.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the graphs name what they assume, and the page shows how far each assumption moves the start of
+  two types and where our examples start when they are counted like in a data sheet
+
+### Changed
+
+- `docs/enclosures/`: a range ends at the first gap, where front and back of the cone cancel each other. That of the
+  tapped horn ends at 160 Hz, those of the scoop and the Paraflex at 105 and 125 Hz, and what a box plays above its gap
+  is drawn pale
+
+## [0.175.0] - 2026-12-28
+
+### Added
+
+- A grille may state the square holes of its sheet with `hole_m` and `pitch_m`. Unstated, they are 10 mm wide every
+  12 mm as before
+
+### Changed
+
+- `achenbach-18`: the grille has the holes of the real sheet, 8 mm wide every 10 mm. Its model and its pictures in
+  `published/achenbach-18/` show them
+
+## [0.174.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the graphs show boxes with a port with three quarters of it closed, too, and the page names the
+  ranges of five real boxes
+- `tools/enclosures/response.py`: the loudest level of a box, limited by the travel and the power of its driver, by the
+  air in its ports and by the travel of a passive cone
+
+### Changed
+
+- `docs/enclosures/`: the graphs show the loudest level from 12 to 200 Hz and the range over 120 dB, no longer the level
+  at 2.83 V and the range within 10 dB of the loudest note
+- `docs/enclosures/`: the horn of the tapped horn is 2.5 m long
+- `docs/enclosures/`: the method is checked against the tunings of the SKRAM, too
+
+### Fixed
+
+- `docs/signal-chain.md`, `docs/spec-format.md`: the SKRAM covers 20 to 120 Hz, as in its spec
+
+## [0.173.0] - 2026-12-28
+
+### Added
+
+- `docs/enclosures/`: the sixth-order bandpass, the passive radiator and the Paraflex, each cut open in 2D and in 3D
+- `docs/enclosures/`: a graph of the level of every type with the range it reaches, and one graph that compares the
+  ranges, mean levels and sizes of all twelve
+- `tools/enclosures/response.py`, which calculates the level of a box from its cut, and `ranges.py`, which draws the
+  graphs
+
+### Changed
+
+- `tools/enclosures/`: a type can have a passive radiator, and two ways that share a mouth. The view of a tall slim box
+  shows all of it
 
 ## [0.172.1] - 2026-12-27
 

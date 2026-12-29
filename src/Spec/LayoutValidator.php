@@ -63,7 +63,7 @@ final class LayoutValidator
             foreach ($this->validateGrilleOrPlug($feature, $label, $dimensions->depth) as $message) {
                 $messages[] = $message;
             }
-            foreach ($this->validateGrilleShape($feature, $label) as $message) {
+            foreach ([...$this->validateGrilleShape($feature, $label), ...$this->validateGrilleHoles($feature, $label)] as $message) {
                 $messages[] = $message;
             }
             foreach ($this->validateTube($feature, $label, $dimensions->depth - $layout->insetM) as $message) {
@@ -357,6 +357,29 @@ final class LayoutValidator
         }
 
         return $messages;
+    }
+
+    /**
+     * The holes of a grille, whose width and pitch only describe a sheet together.
+     *
+     * @return list<string>
+     */
+    private function validateGrilleHoles(BaffleFeature $feature, string $label): array
+    {
+        if (null === $feature->holeM && null === $feature->pitchM) {
+            return [];
+        }
+        if (!$feature->isGrille()) {
+            return ["{$label}: hole_m and pitch_m only apply to a grille"];
+        }
+        if (null === $feature->holeM || null === $feature->pitchM) {
+            return ["{$label}: a grille states both hole_m and pitch_m or neither"];
+        }
+        if ($feature->holeM <= 0.0 || $feature->holeM >= $feature->pitchM) {
+            return [sprintf('%s: hole_m must be above 0 and below the pitch_m of %s m, got %s', $label, $feature->pitchM, $feature->holeM)];
+        }
+
+        return [];
     }
 
     /**

@@ -67,6 +67,17 @@ final class BaffleFeatureKindsTest extends TestCase
         self::assertNull($square['rim_color']);
     }
 
+    public function testAGrilleStatesTheHolesOfItsSheetOrLeavesThemToTheBuilder(): void
+    {
+        $spec = self::spec(self::validFeatures());
+
+        $stated = self::feature($spec, 'grille-front')->toArray();
+        self::assertSame([0.008, 0.01], [$stated['hole_m'], $stated['pitch_m']]);
+
+        $unstated = self::feature($spec, 'grille-cone')->toArray();
+        self::assertSame([null, null], [$unstated['hole_m'], $unstated['pitch_m']]);
+    }
+
     public function testADeviceKnowsWhetherItHasAGrille(): void
     {
         $features = self::validFeatures();
@@ -262,6 +273,22 @@ final class BaffleFeatureKindsTest extends TestCase
                 'rim_color' => 'black']],
             "rim_color 'black' must be a #rrggbb hex colour",
         ];
+        yield 'holes in a cone' => [
+            [['id' => 'c', 'kind' => 'cone', 'at_m' => [0.0, 0.0], 'diameter_in' => 10, 'depth_m' => 0.08, 'hole_m' => 0.008, 'pitch_m' => 0.01]],
+            'hole_m and pitch_m only apply to a grille',
+        ];
+        yield 'the holes of a grille without their pitch' => [
+            [['id' => 'g', 'kind' => 'grille', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.002, 'hole_m' => 0.008]],
+            'both hole_m and pitch_m or neither',
+        ];
+        yield 'holes that leave no sheet between them' => [
+            [['id' => 'g', 'kind' => 'grille', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.002, 'hole_m' => 0.01, 'pitch_m' => 0.01]],
+            'hole_m must be above 0 and below the pitch_m of 0.01 m',
+        ];
+        yield 'holes without a width' => [
+            [['id' => 'g', 'kind' => 'grille', 'at_m' => [0.0, 0.0], 'mouth_m' => [0.3, 0.3], 'depth_m' => 0.002, 'hole_m' => 0.0, 'pitch_m' => 0.01]],
+            'hole_m must be above 0',
+        ];
         yield 'a grille on a cell wall with a setback' => [
             [$cell, ['id' => 'g', 'kind' => 'grille', 'inside' => 'slot', 'diameter_in' => 8, 'depth_m' => 0.002, 'setback_m' => 0.01]],
             'setback_m only applies to',
@@ -427,7 +454,7 @@ final class BaffleFeatureKindsTest extends TestCase
             ['id' => 'grille-cone', 'kind' => 'grille', 'inside' => 'slot', 'diameter_in' => 10, 'depth_m' => 0.002, 'dome_m' => 0.02,
                 'rim_m' => 0.015, 'rim_color' => '#141414'],
             ['id' => 'grille-front', 'kind' => 'grille', 'at_m' => [-0.15, -0.15], 'mouth_m' => [0.3, 0.2], 'depth_m' => 0.0015,
-                'setback_m' => 0.001, 'color' => '#2b2b2b'],
+                'setback_m' => 0.001, 'color' => '#2b2b2b', 'hole_m' => 0.008, 'pitch_m' => 0.01],
             ['id' => 'zig', 'kind' => 'fin', 'at_m' => [0.3, -0.1], 'mouth_m' => [0.01, 0.2], 'depth_m' => 0.1, 'angle_deg' => 45,
                 'mitre' => true],
             ['id' => 'disc', 'kind' => 'fin', 'at_m' => [-0.15, 0.12], 'diameter_in' => 5, 'depth_m' => 0.04, 'setback_m' => 0.12],

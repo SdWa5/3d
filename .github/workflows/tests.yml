@@ -41,7 +41,7 @@ jobs:
         run: python3 -B -m unittest discover -s .github/tests -v
       - name: Test the Flexy plan's parts data and cut list
         run: python3 -B -m unittest discover -s tools/flexy-plan -v
-      - name: Test the shapes of the enclosure types
+      - name: Test the shapes and levels of the enclosure types
         run: |
           python3 -m venv "$RUNNER_TEMP/enclosures"
           "$RUNNER_TEMP/enclosures/bin/pip" install --quiet --requirement tools/enclosures/requirements.txt

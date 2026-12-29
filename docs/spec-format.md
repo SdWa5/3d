@@ -149,7 +149,7 @@ the solver happens to need it.
 
 | Device | Covers |
 |--------|--------|
-| `skram` | 15 – 120 Hz |
+| `skram` | 20 – 120 Hz |
 | `concert-audio-esx` | 33 – 220 Hz |
 | `thebox-tp218-1600` | 34 – 150 Hz |
 | `thebox-tp118-800` | 35 – 150 Hz |
@@ -274,6 +274,7 @@ the cabinet's `origin` does.
 | `dome_m` | round grilles | how far the sheet's middle bulges forward of its edge, above 0 and at most 0.03 m. Unstated, the sheet is flat |
 | `rim_m` | round grilles | the width of a solid ring round the sheet's edge, standing 8 mm proud of it. Above 0 and below the grille's radius |
 | `rim_color` | round grilles with `rim_m` | `#rrggbb` for the ring. Unstated, it takes the grille's own colour |
+| `hole_m`, `pitch_m` | grilles | how wide the sheet's square holes are and how far it is from one to the next, both or neither. Unstated, 10 mm every 12 mm |
 | `wall_m` | tubes | how thick the pipe's wall is, which is the rim it shows at the baffle |
 | `flange.size_m` | horns and cones on the baffle of a `mesh_override` | `[width, height]` of the plate the part is screwed on with |
 | `flange.radius_m` | flanges | the radius of its four corners, half the shorter side for a round one |
@@ -354,7 +355,7 @@ front of that cell's back wall and tilts with it, which is how a grille over a d
 written. Its colour is its own `color`, then `appearance.grille.color`, then the body's.
 
 ```yaml
-- { id: grille, kind: grille, at_m: [ 0.0, 0.0 ], mouth_m: [ 0.564, 0.564 ], depth_m: 0.0015, setback_m: 0.001 }
+- { id: grille, kind: grille, at_m: [ 0.0, 0.0 ], mouth_m: [ 0.564, 0.564 ], depth_m: 0.0015, setback_m: 0.001, hole_m: 0.008, pitch_m: 0.010 }
 - { id: grille-up, kind: grille, inside: horn-up, diameter_in: 17, depth_m: 0.002, dome_m: 0.02, rim_m: 0.015, color: "#3a3a3a", rim_color: "#141414" }
 ```
 
@@ -365,9 +366,11 @@ dark grey dome inside a black rim reads as a grille from across the room.
 A speaker stands open unless a [scene or a render asks for its grille](scenes.md#grilles). So `models:build` writes
 two models for it, `<id>.glb` without the grille and `<id>-grille.glb` with it.
 
-Every grille has the same square holes, 10 mm wide every 12 mm. The owner chose them from pictures on 2026-12-26, and
-they are coarser than those of a real sheet. Both numbers stand once, as `GRILLE_HOLE_M` and `GRILLE_PITCH_M` in
-`blender/lib/drivers.py`. The sheet is drawn as crossing flat strips without thickness, so a `.glb` keeps the holes.
+The sheet has square holes, `hole_m` wide every `pitch_m`. The Achenbach 18 states those of its real sheet. Unstated,
+they are 10 mm wide every 12 mm, which the owner chose from pictures on 2026-12-26 and which is coarser than a real
+sheet. Both numbers stand once, as `GRILLE_HOLE_M` and `GRILLE_PITCH_M` in `blender/lib/drivers.py`. The pitch gives way
+a little, so that a strip closes each edge. The sheet is drawn as crossing flat strips without thickness, so a `.glb`
+keeps the holes.
 
 A **plug** is a solid dome `diameter_in` across and `depth_m` tall, standing forward from the throat of the
 horn it sits `inside`. It is the phase plug in front of a cone driver, as on the TMS-2's TurboMid.
@@ -1005,7 +1008,8 @@ the origin and licence in [sources.md](sources.md).
   plug: no `diameter_in`, a `mouth_m`, no `inside`, or a host that is not a horn. On either: `throat_in`,
   `driver_in` or `join`. `dome_m`, `rim_m` or `rim_color` on anything but a round grille, a dome not above 0
   and at most 0.03 m, a rim not above 0 and below the grille's radius, a `rim_color` without `rim_m`, or one
-  that is not `#rrggbb`
+  that is not `#rrggbb`. `hole_m` or `pitch_m` on anything but a grille, one without the other, or a hole not above 0
+  and below the pitch
 * on a tube: no `diameter_in` or no `wall_m`, a wall not above 0 and below the tube's radius, a bend of more than 90°,
   an end that reaches past the cabinet with its bend counted, and `mouth_m`, `throat_in`, `driver_in` or `inside`. On
   anything else: a `wall_m`
