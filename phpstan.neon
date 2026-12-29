@@ -7,6 +7,8 @@ parameters:
     paths:
         - src
         - tests
+        - web/answers.php
+        - web/run.php
     # The suite drives Symfony Console through CommandTester and the solver through plain arrays, so
     # nothing here needs a container or a bootstrap beyond the autoloader.
     treatPhpDocTypesAsCertain: false

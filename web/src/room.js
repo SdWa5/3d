@@ -1,0 +1,338 @@
+/** The room: models, cameras, the person for scale and the point under the pointer. Metres, Z up, front towards -Y. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GRID_M } from './drag.js';
+
+/** A model file is Y up, the room is Z up. */
+const UPRIGHT = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+const RIM = new THREE.LineBasicMaterial({ color: 0x9d9db0 });
+/** Half of what a camera sees from bottom to top, as an angle in the room and in metres in front and plan. */
+const HALF_ANGLE = Math.PI / 9;
+const HALF_VIEW_M = 5;
+const loader = new GLTFLoader();
+const models = new Map();
+
+const around = ({ min, max }) => new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max));
+
+/** A folded device uses its transport box. */
+function block([width, depth, height]) {
+    const geometry = new THREE.BoxGeometry(width, height, depth).translate(0, height / 2, 0);
+
+    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x39424c }));
+}
+
+/** Outlines sharp edges so black cabinets remain visible on dark ground. */
+function rimmed(object) {
+    const meshes = [];
+    object.traverse((node) => node.isMesh && meshes.push(node));
+    meshes.forEach((mesh) => mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), RIM)));
+
+    return object;
+}
+
+/** A folded device looks different from the same one in use. */
+const kindOf = ({ device, packed }) => (packed ? `${device} packed` : device);
+
+/** Share successful loads by kind and clone their meshes for each wall. */
+async function model(cabinet) {
+    const kind = kindOf(cabinet);
+
+    if (!models.has(kind)) {
+        models.set(kind, cabinet.packed
+            ? rimmed(block(cabinet.size_m))
+            : loader.loadAsync(`/models/${cabinet.device}.glb`).then(({ scene }) => rimmed(scene)).catch(() => {
+                models.delete(kind);
+                throw new Error(`Could not load ${cabinet.device}. Try again.`);
+            }));
+    }
+
+    return models.get(kind);
+}
+
+/** Puts a model where PHP says its cabinet is. A wind-up stand sinks stage by stage, any other tower is stretched. */
+function placed(object, { id, matrix, position_m: position, box, size_m: size, stretch }) {
+    let stages = 0;
+    object.traverse((node) => { stages = node.userData.sdwa5_mast_stages ?? stages; });
+    const sunk = size[2] / stretch - size[2];
+
+    if (stages > 0) {
+        object.traverse((node) => { node.position.y -= sunk * (node.userData.sdwa5_stage ?? 0) / stages; });
+    } else {
+        object.scale.y *= stretch;
+    }
+
+    const pose = new THREE.Group();
+    pose.matrixAutoUpdate = false;
+    pose.matrix.set(
+        ...matrix[0], position[0],
+        ...matrix[1], position[1],
+        ...matrix[2], position[2],
+        0, 0, 0, 1,
+    ).multiply(UPRIGHT);
+    pose.add(object);
+    const holder = new THREE.Group().add(pose);
+    holder.userData = { id, box: around(box) };
+
+    return holder;
+}
+
+/** 1.75 m from the floor to the top of the head. */
+function person() {
+    const skin = new THREE.MeshStandardMaterial({ color: 0x7fe3aa });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05), skin);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14), skin);
+    body.position.y = 0.725;
+    head.position.y = 1.61;
+    const figure = new THREE.Group().add(body, head);
+    figure.rotation.x = Math.PI / 2;
+
+    return figure;
+}
+
+/**
+ * The floor, 40 × 40 m in pieces of 1 m. A long line ends behind the camera, and without a graphics card browsers draw
+ * such a line wrong or not at all.
+ */
+function floor() {
+    const points = [];
+    const colours = [];
+
+    for (let line = -20; line <= 20; line += GRID_M) {
+        const { r, g, b } = new THREE.Color(line === 0 ? 0x4a4a60 : 0x252532);
+        for (let from = -20; from < 20; from += 1) {
+            points.push(line, from, 0, line, from + 1, 0, from, line, 0, from + 1, line, 0);
+            colours.push(r, g, b, r, g, b, r, g, b, r, g, b);
+        }
+    }
+
+    const geometry = new THREE.BufferGeometry()
+        .setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
+        .setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+
+    return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ vertexColors: true }));
+}
+
+function orthographic(position, up) {
+    const camera = new THREE.OrthographicCamera(-HALF_VIEW_M, HALF_VIEW_M, HALF_VIEW_M, -HALF_VIEW_M, 0.1, 200);
+    camera.position.set(...position);
+    camera.up.set(...up);
+
+    return camera;
+}
+
+/** @throws {Error} when the browser has no WebGL 2 */
+export function createRoom(canvas) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+
+    const wall = new THREE.Group();
+    const marks = new THREE.Group();
+    const figure = person();
+    const grid = floor();
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    light.position.set(-4, -8, 10);
+    const scene = new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.5), light, grid, figure, wall, marks);
+    scene.background = new THREE.Color(0x0a0a0f);
+
+    const perspective = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * HALF_ANGLE), 1, 0.1, 200);
+    perspective.position.set(-4, -9, 4);
+    perspective.up.set(0, 0, 1);
+    const views = {
+        room: { camera: perspective, from: new THREE.Vector3(-0.4, -0.9, 0.35).normalize() },
+        front: { camera: orthographic([0, -50, 0], [0, 0, 1]), from: new THREE.Vector3(0, -1, 0) },
+        plan: { camera: orthographic([0, 0, 50], [0, 1, 0]), from: new THREE.Vector3(0, 0, 1) },
+    };
+    let active = views.room;
+    const draw = () => renderer.render(scene, active.camera);
+    // A phone can take the graphics from a page in the background. What was there is drawn once they are back.
+    canvas.addEventListener('webglcontextrestored', draw);
+
+    for (const view of Object.values(views)) {
+        view.controls = new OrbitControls(view.camera, canvas);
+        view.controls.enabled = view === active;
+        view.controls.addEventListener('change', draw);
+        if (view !== active) {
+            view.controls.enableRotate = false;
+            view.controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+            view.controls.touches.ONE = THREE.TOUCH.PAN;
+        }
+    }
+    views.room.controls.maxPolarAngle = Math.PI / 2;
+
+    new ResizeObserver(() => {
+        const { clientWidth: width, clientHeight: height } = canvas;
+        // Another one when somebody has zoomed the page.
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(width, height, false);
+        for (const { camera } of Object.values(views)) {
+            camera.aspect = width / height;
+            if (camera.isOrthographicCamera) {
+                camera.right = HALF_VIEW_M * camera.aspect;
+                camera.left = -camera.right;
+            }
+            camera.updateProjectionMatrix();
+        }
+        draw();
+    }).observe(canvas);
+
+    const ray = new THREE.Raycaster();
+    const aim = (x, y) => ray.setFromCamera(new THREE.Vector2(x, y), active.camera);
+
+    /** The side on which the ray enters a box, such as [-1, 0, 0] for its left. */
+    const entry = (box) => {
+        const point = ray.ray.intersectBox(box, new THREE.Vector3()) ?? new THREE.Vector3(NaN, NaN, NaN);
+        const meets = (side) => side.toArray().map((value, axis) => Math.abs(value - point.getComponent(axis)) < 1e-6);
+        const [low, high] = [meets(box.min), meets(box.max)];
+
+        return low.map((met, axis) => high[axis] - met);
+    };
+
+    /** The box of an item where it is shown, also while it is dragged or ahead of PHP. */
+    const boxAt = ({ userData, position }) => userData.box.clone().translate(position);
+
+    return {
+        look(name) {
+            active.controls.enabled = false;
+            active = views[name];
+            active.controls.enabled = true;
+            draw();
+        },
+        /** Dragging a cabinet must not turn the room. */
+        hold(still) {
+            active.controls.enabled = !still;
+        },
+        showGrid(shown) {
+            grid.visible = shown;
+            draw();
+        },
+        /** Shows the whole wall and the person in every view. */
+        fit() {
+            const box = new THREE.Box3().setFromObject(wall).expandByObject(figure);
+            if (wall.children.length === 0) {
+                // As wide as a small stage, so the first speakers stand in sight.
+                box.expandByVector(new THREE.Vector3(2, 0, 0));
+            }
+            const centre = box.getCenter(new THREE.Vector3());
+            const radius = box.getSize(new THREE.Vector3()).length() / 2;
+            for (const { camera, controls, from } of Object.values(views)) {
+                const narrow = Math.min(1, camera.aspect);
+                const half = Math.atan(Math.tan(HALF_ANGLE) * narrow);
+                camera.position.copy(centre).addScaledVector(from, camera.isOrthographicCamera ? 50 : radius / Math.sin(half));
+                camera.zoom = camera.isOrthographicCamera ? HALF_VIEW_M * narrow / radius : 1;
+                camera.updateProjectionMatrix();
+                controls.target.copy(centre);
+                controls.update();
+            }
+            draw();
+        },
+        /**
+         * Loads and places the models of a wall without showing them yet.
+         *
+         * @param {object[]} cabinets as PHP answers them
+         * @param {AbortSignal} signal stops stale progress and cloning
+         * @param {(loaded: number, all: number) => void} progress hears how many kinds of models are here
+         * @returns {Promise<THREE.Group[]>} for `show`
+         */
+        async build(cabinets, progress, signal) {
+            const kinds = new Map(cabinets.map((cabinet) => [kindOf(cabinet), cabinet]));
+            let loaded = 0;
+            progress(loaded, kinds.size);
+            let active = true;
+            try {
+                await Promise.all([...kinds.values()].map(async (cabinet) => {
+                    await model(cabinet);
+                    signal.throwIfAborted();
+                    if (active) {
+                        loaded += 1;
+                        progress(loaded, kinds.size);
+                    }
+                }));
+            } finally {
+                active = false;
+            }
+
+            signal.throwIfAborted();
+
+            return Promise.all(cabinets.map(async (cabinet) => placed((await model(cabinet)).clone(true), cabinet)));
+        },
+        /** Replaces the wall. What was dragged stands again where PHP put it. */
+        show(models) {
+            wall.clear();
+            models.forEach((holder) => {
+                holder.position.set(0, 0, 0);
+                wall.add(holder);
+            });
+            figure.position.x = 0.5 + (models.length ? Math.max(...models.map(({ userData }) => userData.box.max.x)) : 0);
+            figure.position.y = models.length ? Math.min(...models.map(({ userData }) => userData.box.min.y)) : 0;
+            draw();
+        },
+        /** Moves one cabinet away from where PHP put it, while it is dragged. */
+        shift(id, by) {
+            wall.children.find((holder) => holder.userData.id === id)?.position.set(...by);
+            draw();
+        },
+        /** Draws boxes around cabinets, `[box, color]` each. */
+        mark(boxes) {
+            marks.children.forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); });
+            marks.clear();
+            boxes.forEach(([box, color]) => {
+                const space = around(box);
+                // Seen through everything in front of it, because an item inside a stack hides all its edges.
+                const fill = new THREE.Mesh(
+                    new THREE.BoxGeometry(...space.getSize(new THREE.Vector3())),
+                    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthTest: false }),
+                );
+                space.getCenter(fill.position);
+                marks.add(new THREE.Box3Helper(space, color), fill);
+            });
+            draw();
+        },
+        /**
+         * @param {number} x from -1 at the left edge to 1
+         * @param {number} y from -1 at the bottom edge to 1
+         * @returns {{id: string, point: number[], side: number[]}|null} the item under the pointer, where it was hit
+         *     and the side of its box that faces the pointer, as a direction
+         */
+        pick(x, y) {
+            aim(x, y);
+            const hit = ray.intersectObject(wall, true).find(({ object }) => object.isMesh);
+            let node = hit?.object;
+            while (node && node.userData.id === undefined) {
+                node = node.parent;
+            }
+
+            if (node) {
+                return { id: node.userData.id, point: hit.point.toArray(), side: entry(boxAt(node)) };
+            }
+
+            // A truss is mostly gaps, so where the pointer goes through everything, the boxes around the items count.
+            const { origin } = ray.ray;
+            const [near] = wall.children
+                .map((holder) => ({ id: holder.userData.id, box: boxAt(holder) }))
+                .map(({ id, box }) => ({ id, box, point: ray.ray.intersectBox(box, new THREE.Vector3()) }))
+                .filter(({ point }) => point !== null)
+                .sort((a, b) => origin.distanceTo(a.point) - origin.distanceTo(b.point));
+
+            return near ? { id: near.id, point: near.point.toArray(), side: entry(near.box) } : null;
+        },
+        /** Metres across and back that some pixels are at a point, 0 for a direction this view looks along. */
+        span(pixels, point) {
+            const shown = (x, y) => new THREE.Vector3(point[0] + x, point[1] + y, point[2]).project(active.camera)
+                .multiply(new THREE.Vector3(canvas.clientWidth / 2, canvas.clientHeight / 2, 0));
+
+            return [shown(0.01, 0), shown(0, 0.01)].map((moved) => {
+                const wide = moved.distanceTo(shown(0, 0));
+
+                return wide < 1e-6 ? 0 : 0.01 * pixels / wide;
+            });
+        },
+        /** The pointer on the level plane through a point, or on the upright one in the front view. */
+        follow(x, y, through) {
+            aim(x, y);
+            const normal = active === views.front ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+            const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, new THREE.Vector3(...through));
+
+            return ray.ray.intersectPlane(plane, new THREE.Vector3())?.toArray() ?? null;
+        },
+    };
+}

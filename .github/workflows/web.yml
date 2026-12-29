@@ -1,0 +1,136 @@
+name: Web
+
+# Builds the 3D builder and puts it on the branch `web`, which the VPS pulls every five minutes. A push to any other
+# branch than `main` builds and tests the page and publishes nothing.
+on:
+  push:
+    branches-ignore: [web]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No `concurrency` on purpose. It would cancel a waiting run as soon as a newer one queues up, and `publish` itself
+# leaves the branch alone unless its commit is the newest of `main`.
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BLENDER: blender-4.3.2-linux-x64
+      # Comes with the runner.
+      CHROME: /usr/bin/chromium
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Install the locked PHP packages
+        run: bash .github/scripts/composer-install.sh
+      - name: Test what the page asks PHP for
+        run: vendor/bin/phpunit tests/Web
+      - name: Solve the listed rigs with the PHP of the project
+        run: php web/answers.php
+      - name: Put PHP for the page into build/php, compiled only if web/engine.sh has changed
+        run: web/engine.sh
+
+      # The Blender of .ddev/web-build/Dockerfile. It comes from the cache, so its server is not asked at every push.
+      - id: blender
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/blender.tar.xz
+          key: ${{ env.BLENDER }}
+      - name: Fetch Blender
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: >-
+          curl --fail --silent --show-error --location --output ~/blender.tar.xz
+          "https://download.blender.org/release/Blender4.3/$BLENDER.tar.xz"
+      - name: Build the models
+        env:
+          SHA256: 4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6
+        run: |
+          echo "$SHA256  $HOME/blender.tar.xz" | sha256sum --check
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends \
+            xz-utils libgl1 libice6 libsm6 libx11-6 libxext6 libxfixes3 libxi6 libxrender1 libxxf86vm1 \
+            libxcb1 libxkbcommon0
+          tar --extract --xz --file ~/blender.tar.xz --directory "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/$BLENDER:$PATH" bin/console models:build
+      # Match the plans to the published CAD set and keep the standard block for SKRAM.
+      - name: Check model inputs against the published CAD set
+        run: |
+          jq --exit-status --slurp \
+            'map(select(.id == "skram")) as $skram
+            | ($skram | length) == 1 and $skram[0].mesh_override == null
+            and all(.[]; has("front_image") and .front_image == null and has("mesh_override")
+              and (.mesh_override == null or (.mesh_override.path
+                | test("/published/(achenbach-18/cad/achenbach-18|eighteensound-2way-15/cad/eighteensound-2way-15|flexy-folded-horn-hybrid/cad/flexy-1to10)[.]stl$"))))' \
+            build/plans/*.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install the locked page packages
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the page
+        working-directory: web
+        run: npm run build
+      - name: Test the page in the runner's browser
+        working-directory: web
+        run: npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: build/site
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job in this repository that may write. It runs none of the packages, which is why it is a job of its own.
+  # The branch holds one commit without history, because everything on it can be built again.
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Replace the branch `web`
+        working-directory: site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Outside the downloaded files, so nothing in them can configure Git.
+          GIT_DIR: ${{ runner.temp }}/site.git
+          GIT_WORK_TREE: ${{ github.workspace }}/site
+        run: |
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          refs=$(git ls-remote --heads "$remote" main web)
+          head=$(awk '$2 == "refs/heads/main" {print $1}' <<<"$refs")
+          old=$(awk '$2 == "refs/heads/web" {print $1}' <<<"$refs")
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo 'main has moved on, the run of its newest commit publishes'
+            exit 0
+          fi
+          git init --quiet --initial-branch=web
+          test -s public/index.html
+          test -s public/licences.txt
+          test -s public/worker.js
+          test -s public/page.js
+          test -z "$(find . -type l -print -quit)"
+          test "$(ls -A)" = public
+          git add --all
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet --message "Built from $GITHUB_SHA"
+          # Git asks this helper for the token, which keeps it out of the command line.
+          # shellcheck disable=SC2016
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
+            push --quiet --force-with-lease="refs/heads/web:$old" "$remote" web
