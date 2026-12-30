@@ -226,6 +226,10 @@ change and saves the wall as a new scene file.
   the empty hand. It selects what stands there already, and then the same keys turn and tip that item, and the wheel
   lifts one that hangs. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other
   change.
+- **The same key does the same in a walk and beside it**: it turns, tips, copies, hangs, lifts or removes an item, and
+  `Alt` leaves neighbours and grid alone. The table is in [`web/src/keys.js`](web/src/keys.js). A walk has `M` in place
+  of dragging, which takes an item into the hand until it is put down elsewhere or back. A game pad outside the walk
+  uses the cross in the middle: `A` selects what is there, and held it takes that along with the view.
 - **Undo takes back the last 100 changes made on this screen**, one after the other. In a lobby it leaves alone what
   somebody else has done to an item since.
 - **The view has four styles**: plain, pretty with shadows and a floor that mirrors, lines, and comic. "Picture" saves the

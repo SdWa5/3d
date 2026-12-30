@@ -102,6 +102,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.189.0] - 2026-12-30
+
+### Added
+
+- `web/`: walking and the view from outside can do the same with an item, by the same keys. `M` takes what one looks at
+  into the hand and puts it down elsewhere, and one that hangs follows the view up and down. `G` hangs an item up or
+  takes it down, `Delete` removes it, `Q` copies it, and `Page up` and `Page down` lift one that hangs or extend a stand.
+  Held, `Alt` leaves neighbours and grid alone in a walk too.
+- `web/`: a game pad selects, drags, copies, hangs, lifts and removes outside the walk, with a cross in the middle.
+- `web/`: buttons "Move" and "Hang" for fingers.
+
+### Changed
+
+- `web/`: a copy in the hand lies like its original.
+- `web/`: the wheel extends a selected stand while one walks.
+
+### Fixed
+
+- `web/`: `Q` pressed by a player of a private lobby says that only editors change the wall, instead of failing.
+
 ## [0.188.0] - 2026-12-30
 
 ### Added

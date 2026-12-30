@@ -10,6 +10,17 @@ const matrix = ({ yaw, pitch, roll }) => new THREE.Matrix4()
 /** Where a point of an item comes to, seen from the middle of its foot. */
 export const turned = (way, point) => new THREE.Vector3(...point).applyMatrix4(matrix(way)).toArray().map((value) => clean(value, 9));
 
+/** How an item lies, and how a row says that. */
+export const wayOf = (row) => ({ yaw: row.yaw_deg ?? 0, pitch: row.pitch_deg ?? 0, roll: row.roll_deg ?? 0 });
+export const lying = ({ yaw, pitch, roll }) => ({ yaw_deg: yaw, pitch_deg: pitch, roll_deg: roll });
+
+/** How wide, deep and high the box around an item is that lies this way. */
+export function around(way, [width, depth, height]) {
+    const corner = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => turned(way, [x * width, y * depth, height]).map(Math.abs));
+
+    return [0, 1, 2].map((axis) => Math.max(...corner.map((far) => far[axis])));
+}
+
 /**
  * Tips an item over by a quarter, its top towards a direction in the plan. It goes about the one of its own axes that is closest
  * to that, so an item that stands askew lies flat afterwards.

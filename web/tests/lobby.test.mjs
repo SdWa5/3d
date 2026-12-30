@@ -353,8 +353,9 @@ test('a private lobby lets everybody do what their link says', async () => {
     assert.ok(await player.page.locator('#yaw').isDisabled());
     assert.ok(await player.page.locator('#quick').isHidden());
     await player.walk();
-    await player.page.keyboard.press('Delete');
-    await player.page.keyboard.press('KeyZ');
+    for (const key of ['Delete', 'KeyZ', 'KeyQ', 'KeyM', 'KeyG', 'PageUp']) {
+        await player.page.keyboard.press(key);
+    }
     await player.says('Only editors');
     await player.stand();
     for (const id of ['back', 'clear', 'close', 'links']) {

@@ -4,21 +4,20 @@
  * Whatever keys, buttons and a pad ask for comes together here, because it means something else while somebody walks.
  */
 import { createControls } from './controls.js';
-import { wish } from './keys.js';
+import { ask, wish } from './keys.js';
 import { connectPad } from './pad.js';
 
 const $ = (id) => document.getElementById(id);
-/** What the buttons of a pad ask for. The others belong to the walk, see walk.js. */
-const PAD = {
-    LT: ['place'], RT: ['remove'], X: ['turn'], Y: ['take'], View: ['back'],
-    LB: ['next', -1], RB: ['next', 1], left: ['tip', -1], right: ['tip'], up: ['choose', -1],
-};
+/** What the buttons of a pad ask for, always, only in a walk and only beside it. The others belong to the walk, see walk.js. */
+const PAD = { X: ['turn'], View: ['back'], LB: ['next', -1], RB: ['next', 1], left: ['tip', -1], right: ['tip'] };
+const WALK = { ...PAD, LT: ['place'], RT: ['remove'], up: ['choose', -1] };
+const VIEW = { ...PAD, A: ['grab'], B: ['remove'] };
 
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {object} room
  * @param {ReturnType<import('./hands.js').createHands>} hands
- * @param {Object<string, (value?: number) => void>} acts what can be asked for, beside what the hands do in a walk
+ * @param {Object<string, (value?: *, isHeld?: boolean) => *>} acts what can be asked for, beside what the hands do in a walk
  * @param {{pointer: (event: PointerEvent) => number[], pressPx: number, begin: () => void, step: (at: ?Array) => void, mention: (text: string, milliseconds?: number) => void}} page
  *     where a pointer is in the room, below how many pixels a press is no drag, what comes before a walk, what hears
  *     where one is in it and null at its end, and how something is said that goes away again
@@ -30,12 +29,14 @@ export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, beg
     const controls = createControls(() => walking);
 
     /** Does what is asked for: with the hands of who walks, else to the selected item or the page. */
-    const act = (what, value) => {
+    const act = (what, value, isHeld) => {
         if (what === 'help') {
             controls.toggle();
-        } else if (!walking || !hands.press(what, value)) {
-            acts[what]?.(value);
+        } else if (!walking || !hands.press(what, value, isHeld)) {
+            return acts[what]?.(value, isHeld);
         }
+
+        return undefined;
     };
 
     const walk = () => {
@@ -58,6 +59,7 @@ export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, beg
         }
         room.walk(() => {
             turn(false);
+            hands.stop();
             step(null);
         }, () => {
             hands.look();
@@ -96,16 +98,30 @@ export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, beg
     $('walk').addEventListener('click', walk);
     document.querySelectorAll('[data-act]').forEach((button) => button.addEventListener('click', () => act(button.dataset.act)));
     // A walk keeps the keys for itself and asks the same.
-    document.addEventListener('keydown', (event) => event.repeat || act(wish(event)));
+    document.addEventListener('keydown', (event) => {
+        // A key that has moved an item does not move a side bar as well.
+        if (ask(event, wish(event), act)) {
+            event.preventDefault();
+        }
+    });
     connectPad((pad) => {
-        if (pad.pressed.length > 0 || [...pad.left, ...pad.right].some((value) => value !== 0)) {
+        const isMoving = [...pad.left, ...pad.right, ...pad.pulled].some((value) => value !== 0);
+        if (pad.pressed.length > 0 || isMoving) {
             controls.uses('pad');
         }
-        pad.pressed.filter((name) => name in PAD).forEach((name) => act(...PAD[name]));
+        const buttons = walking ? WALK : VIEW;
+        pad.pressed.filter((name) => name in buttons).forEach((name) => act(...buttons[name]));
+        pad.lasting.filter((name) => buttons[name]?.[0] === 'next').forEach((name) => act(...buttons[name], true));
         pad.pressed.includes('Menu') && walk();
+        pad.tapped.includes('Y') && act('take');
+        pad.held.includes('Y') && act('move');
+        pad.held.includes('up') && act('hang');
         pad.tapped.includes('down') && act('help');
         pad.held.includes('down') && act('full');
         room.steer(pad);
+        // Beside a walk an item goes along with the middle of the view, as long as A is held.
+        isMoving && act('drag');
+        pad.released.includes('A') && act('drop');
     }, (isKnown) => {
         controls.welcomePad();
         mention(isKnown ? 'Game pad found' : 'Game pad found, but this browser does not know its buttons. Some may be elsewhere');

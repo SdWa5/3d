@@ -135,23 +135,26 @@
                 <summary title="Key H">Controls</summary>
                 <dl id="help"></dl>
             </details>
+            <div id="cross"></div>
             <div id="hand" hidden>
-                <div id="cross"></div>
                 <div id="presses">
                     <button type="button" data-act="place">Place</button>
                     <button type="button" data-act="remove">Remove</button>
                     <button type="button" data-act="turn">Turn</button>
                     <button type="button" data-act="tip">Tip</button>
+                    <button type="button" data-act="move">Move</button>
+                    <button type="button" data-act="hang">Hang</button>
                     <button type="button" data-act="back">Undo</button>
                     <button type="button" data-act="low">Crouch</button>
                 </div>
                 <div id="slots"></div>
             </div>
             <div id="quick" hidden>
-                <button type="button" data-press="turn" title="Key R">Turn 90°</button>
-                <button type="button" data-press="tip" title="Key F, to the right as you see it">Tip over</button>
-                <button type="button" data-press="copy">Copy</button>
-                <button type="button" data-press="remove">Remove</button>
+                <button type="button" data-press="turn" title="Key R, by 90°">Turn</button>
+                <button type="button" data-press="tip" title="Key F, to the right as you see it">Tip</button>
+                <button type="button" data-press="hangs" title="Key G, hangs it up or takes it down">Hang</button>
+                <button type="button" data-press="copy" title="Key Q">Copy</button>
+                <button type="button" data-press="remove" title="Key Delete">Remove</button>
             </div>
             <div id="loading">
                 <p id="doing" role="status">Loading the lists. If nothing moves any more, reload the page.</p>
@@ -187,12 +190,12 @@
                     <label>Tilted down, ° <input id="pitch" type="number" step="1"></label>
                     <label>Rolled, ° <input id="roll" type="number" step="90"></label>
                     <label id="extend-label" hidden>Extended to, m <input id="extend" type="number" step="0.05"></label>
-                    <label>Hangs <input id="hangs" type="checkbox"></label>
+                    <label title="Key G">Hangs <input id="hangs" type="checkbox"></label>
                     <label id="height-label" hidden>Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
                     <button id="turn" type="button" title="Key R">Turn 90°</button>
                     <button id="tip" type="button" title="Key F, to the right as you see it">Tip over</button>
-                    <button id="copy" type="button">Copy</button>
-                    <button id="remove" type="button">Remove</button>
+                    <button id="copy" type="button" title="Key Q">Copy</button>
+                    <button id="remove" type="button" title="Key Delete">Remove</button>
                 </fieldset>
             </form>
         </details>
