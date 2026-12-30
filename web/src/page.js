@@ -5,6 +5,7 @@ import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { createHands } from './hands.js';
 import { raised, stepped } from './height.js';
+import { keepLast, lastRig, proveLast, tryLast } from './last.js';
 import { colorOf, createLobby } from './lobby.js';
 import { button, card, has, items, OPENS } from './lists.js';
 import { connectLooks, give } from './looks.js';
@@ -60,6 +61,8 @@ let drag = null;
 /** When a held key has moved the item up or down last, or null before that. */
 let lifted = null;
 let unsaved = false;
+/** Whether the browser has the rig as it is now, so that it is back at the next visit. */
+let isKept = false;
 /** The key of a request for walls to pick from, which opens none. */
 const WALLS = Symbol('walls');
 /** The key of a request that only takes in what the others in the lobby have done. */
@@ -121,6 +124,11 @@ function wait(text, loaded, all) {
 
 function cancel(reason, which = requests) {
     which.forEach(({ stop }) => stop.abort(new Error(reason)));
+}
+
+/** Has the browser keep the rig for the next visit. That of a lobby belongs to all who are in there. */
+function remember() {
+    isKept = !lobby.isShared && keepLast({ rows: wall.rows, name: $('name').value, unsaved });
 }
 
 /** Another wall takes the place of this one. */
@@ -273,6 +281,7 @@ async function edit(id, change, shown = {}) {
         edits.delete(mine);
         past = [...past.slice(1 - MOST_UNDONE), [wall.rows, answer.rows]];
         show(answer);
+        remember();
     });
     // Fields and dragging show an edit before PHP agrees. Refused or cancelled, it goes back.
     if (edits.delete(mine)) {
@@ -297,6 +306,7 @@ async function undo() {
     }, (answer) => {
         unsaved = true;
         show(answer);
+        remember();
     });
     allow();
 }
@@ -439,7 +449,49 @@ function open(name, read, key = Symbol(name)) {
         given = answer.rows.length;
         $('name').value = answer.name ?? '';
         replace(answer);
+        remember();
     }, key);
+}
+
+/**
+ * Puts up the rig of the last visit. Unlike one that somebody opens, it is not ended by the next press, which waits for
+ * it instead. So nobody loses it by being quick.
+ */
+async function bringBack() {
+    const last = lastRig();
+    if (last === null) {
+        return;
+    }
+    if (last.isTried && !window.confirm('This page ended the last time before your rig was up. Bring it back once more? "Cancel" forgets it.')) {
+        keepLast({ rows: [] });
+        return;
+    }
+
+    given = Math.max(...last.rows.map(({ id }) => Number(id.slice(1)) || 0));
+    $('name').value = last.name;
+    unsaved = last.unsaved;
+    isKept = tryLast();
+    let isUp = false;
+    await run('Bringing back your rig …', () => {
+        if (lobby.isOn) {
+            throw new Error('');
+        }
+
+        return { action: 'solve', rows: last.rows };
+    }, (answer) => {
+        isUp = true;
+        show(answer);
+        listDevices();
+        room.fit();
+    });
+    proveLast(isUp);
+    if (!isUp && wall.rows.length === 0) {
+        // It stays with the browser until something else is built, because a server out of reach is no reason to forget it.
+        unsaved = false;
+        $('name').value = '';
+        refusal = refusal && `Your last rig is not back: ${refusal}`;
+        say('');
+    }
 }
 
 /** Opens a rig from the server. Any trouble with what the build has solved is no reason not to, because PHP is here too. */
@@ -481,6 +533,7 @@ function save() {
         give(new Blob([answer.text], { type: 'application/yaml' }), file);
         // Somebody can type while PHP writes.
         unsaved = $('name').value !== name;
+        remember();
         say(`${file} built once more: ${answer.faults.length === 0 ? 'no floating or overlap faults reported' : `${answer.faults.length} to look at, see Checks`}.`);
     });
 }
@@ -924,7 +977,10 @@ function connect() {
     });
     $('name').addEventListener('input', () => {
         keep();
-        unsaved ||= wall.cabinets.length > 0;
+        if (wall.cabinets.length > 0) {
+            unsaved = true;
+            remember();
+        }
     });
     $('device-search').addEventListener('input', listDevices);
     ['rig-search', 'stage-width', 'stage-height'].forEach((id) => $(id).addEventListener('input', listRigs));
@@ -991,7 +1047,7 @@ function connect() {
     document.querySelectorAll('[data-press]').forEach((element) => element.addEventListener('click', () => $(element.dataset.press).click()));
     $('save').addEventListener('click', save);
     window.addEventListener('beforeunload', (event) => {
-        if (unsaved || edits.size > 0 || typing) {
+        if ((unsaved && !isKept) || edits.size > 0 || typing) {
             event.preventDefault();
         }
     });
@@ -1044,6 +1100,11 @@ try {
         hasOwn: () => unsaved || edits.size > 0,
         clear: () => open('an empty rig', async () => ({ action: 'solve', rows: [] })),
     });
+    // From then on the rig is this page's own.
+    $('leave').addEventListener('click', remember);
+    if (!lobby.isOn) {
+        bringBack();
+    }
 } catch (error) {
     say(`The builder did not start. Reload the page to try again. (${error.message})`);
 }

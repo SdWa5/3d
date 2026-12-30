@@ -912,6 +912,8 @@ test('a number typed while a copy is on its way goes to the copy, or to the item
 test('presses do the same, however long PHP takes', async () => {
     const files = [];
     for (const held of [false, true]) {
+        // The second time begins without the rig of the first.
+        await page.evaluate(() => [sessionStorage, localStorage].forEach((store) => store.clear()));
         await page.goto(ORIGIN + '/');
         await page.locator('#name').fill('Mine');
         await device(FLEXY).click();
@@ -1076,7 +1078,7 @@ test('every control says what it does', async () => {
     assert.deepEqual(silent, []);
 });
 
-test('leaving asks as soon as something has changed, until it is saved', async () => {
+test('leaving asks while a change is on its way or somebody types', async () => {
     const asks = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
     assert.equal(await asks(), false);
 
@@ -1085,11 +1087,8 @@ test('leaving asks as soon as something has changed, until it is saved', async (
     assert.equal(await asks(), true);
     await answer();
     await wall(1);
-    assert.equal(await asks(), true);
-
-    await press('save');
-    await shows('status', '.* built once more');
     assert.equal(await asks(), false);
+
     await page.locator('#pitch').fill('20');
     assert.equal(await asks(), true);
 });
