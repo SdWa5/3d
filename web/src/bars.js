@@ -6,6 +6,8 @@ import { keep, kept } from './kept.js';
 
 const KEPT = 'bars';
 const STEP_PX = 24;
+/** The list of controls lies in the room and looks after itself. */
+const SECTIONS = '#left details, #right details';
 const upright = matchMedia('(max-aspect-ratio: 1/1)');
 /** Room for one bar at a time only. */
 const narrow = matchMedia('(max-width: 60rem), (max-aspect-ratio: 1/1)');
@@ -95,9 +97,9 @@ export function connectBars() {
         change(state.hidden.length === 2 ? { hidden: state.before } : { hidden: ['left', 'right'], before: state.hidden });
         fit();
     });
-    for (const section of document.querySelectorAll('details')) {
+    for (const section of document.querySelectorAll(SECTIONS)) {
         section.open = !state.folded.includes(section.id);
-        section.addEventListener('toggle', () => change({ folded: [...document.querySelectorAll('details:not([open])')].map(({ id }) => id) }));
+        section.addEventListener('toggle', () => change({ folded: [...document.querySelectorAll(SECTIONS)].filter(({ open }) => !open).map(({ id }) => id) }));
     }
     narrow.addEventListener('change', fit);
     window.addEventListener('resize', apply);

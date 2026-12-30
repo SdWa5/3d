@@ -5,6 +5,7 @@ import { ask, warm } from './engine.js';
 import { front } from './front.js';
 import { createLobby } from './lobby.js';
 import { readable } from './names.js';
+import { connectPerson } from './person.js';
 import { createRoom } from './room.js';
 import { connectSettings, settings } from './settings.js';
 
@@ -30,6 +31,7 @@ const metres = (value) => `${value.toFixed(2)} m`;
 const has = (text, search) => search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
 
 let room;
+let person;
 /** Every rig as `{ file, name }`. The listed ones come first and have their totals. */
 let rigs = [];
 /** Solved walls by the file of the rig, from the build or since the page was opened. */
@@ -78,6 +80,11 @@ const boxOf = ({ id, box }) => moved(box, offsetOf(id));
 /** The boxes of the cabinets that can carry another one. What hangs carries nothing. */
 const carriers = (cabinets, hangs = hanging) => cabinets.filter(({ id }) => !hangs(id)).map(({ box }) => box);
 const say = (text) => { $('status').textContent = [refusal, text].filter(Boolean).join('. '); };
+/** Says something that needs no answer, and takes it away again. */
+function mention(text, milliseconds = 3000) {
+    say(text);
+    setTimeout(() => $('status').textContent.endsWith(text) && say(''), milliseconds);
+}
 
 function items(list, entries) {
     list.replaceChildren(...entries.map((entry) => {
@@ -125,6 +132,7 @@ function replace(answer) {
     selected = null;
     unsaved = false;
     typed.clear();
+    room.bringBack();
     show(answer);
     listDevices();
     room.fit();
@@ -720,6 +728,9 @@ function connect() {
     }, { capture: true });
     // Before the camera controls see the event, so that they stay still while a cabinet is dragged.
     canvas.addEventListener('pointerdown', (event) => {
+        if (person.isWalking || person.take(event)) {
+            return;
+        }
         const hit = event.isPrimary && event.button === 0 ? room.pick(...pointer(event)) : null;
 
         if (hit) {
@@ -752,7 +763,10 @@ function connect() {
         views.forEach((other) => other.setAttribute('aria-pressed', String(other === element)));
         room.look(element.dataset.view);
     }));
-    $('fit').addEventListener('click', () => room.fit());
+    $('fit').addEventListener('click', () => {
+        room.rest();
+        room.fit();
+    });
     $('grid').addEventListener('change', () => room.showGrid($('grid').checked));
     $('cancel').addEventListener('click', () => {
         endDrag();
@@ -839,6 +853,7 @@ try {
     rigs = [...listed, ...scenes.filter((file) => !solved.has(file)).map((file) => ({ file, name: readable(file) }))];
     // Speakers first, because a wall is made of them.
     devices.sort((a, b) => (b.category === 'speaker') - (a.category === 'speaker') || a.name.localeCompare(b.name));
+    person = connectPerson(canvas, room, { pointer, pressPx: PRESS_PX, begin: () => choose(null), mention });
     connect();
     $('file').disabled = false;
     // After a reload or on the way back, a browser can have the box as somebody left it.

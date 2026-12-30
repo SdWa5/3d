@@ -39,6 +39,15 @@
                 <option value="fast">Fast</option>
             </select></label>
         <p>Fast shows fewer pixels. Rough or smooth edges change when the page is opened again.</p>
+        <label>Field of view while walking <output name="wide"></output>
+            <input name="walk" type="range" min="40" max="110" step="5" value="65"></label>
+        <label>Speed of looking around <output name="times"></output>
+            <input name="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+        <label>Mouse or stick ahead
+            <select name="looking">
+                <option value="usual">Looks up</option>
+                <option value="turned">Looks down</option>
+            </select></label>
         <button type="reset">Reset</button>
     </form>
     <div id="about" popover role="dialog" aria-label="Info">
@@ -88,6 +97,7 @@
                 <button type="button" data-view="room" aria-pressed="true">Room</button>
                 <button type="button" data-view="front" aria-pressed="false">Front</button>
                 <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+                <button id="walk" type="button" aria-pressed="false">Walk</button>
                 <button id="fit" type="button">Show all</button>
                 <label><input id="grid" type="checkbox" checked> Grid</label>
                 <button id="alone" type="button">Room alone</button>
@@ -98,7 +108,12 @@
             </button>
         </nav>
         <div id="view">
-            <canvas id="room" role="img" aria-label="The wall in the room"></canvas>
+            <canvas id="room" role="img" aria-label="The wall in the room" tabindex="-1"></canvas>
+            <details id="controls">
+                <summary title="Key H">Controls</summary>
+                <dl id="help"></dl>
+            </details>
+            <button id="low" type="button" hidden>Crouch</button>
             <div id="quick" hidden>
                 <button type="button" data-press="turn">Turn 90°</button>
                 <button type="button" data-press="lay">Lay down</button>
@@ -113,7 +128,8 @@
             <p id="status" role="status"></p>
         </div>
         <p>Drag a device into the room, or press it to put it beside the wall. Alt while dragging ignores the neighbours
-            and the grid. In the front view a hanging item also moves up and down.</p>
+            and the grid. In the front view a hanging item also moves up and down.
+            Press the person to walk through the room.</p>
     </section>
     <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of the wall's data"></div>
     <section id="right" aria-label="Wall">

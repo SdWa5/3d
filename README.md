@@ -216,7 +216,11 @@ change and saves the wall as a new scene file.
   [`stack`](docs/scenes.md#stack) that fits, by the rules of `scene:stack`, and the drawing you press opens.
 - **A listed rig opens ready solved.** The build has solved it already, and its drawing comes from the same answer.
   The list hides what is bigger than the stage. A searched rig and a file of your own are solved in the page.
-- **The settings hold the field of view and the graphics**, and the browser keeps them. "Fast" draws at most one pixel
+- **The person for scale walks.** Drag it to put it somewhere, or press it to see the wall with its eyes. It runs, jumps,
+  crouches, lies down, slides, and climbs onto a stack. "Controls" in the corner of the room lists the keys. A game pad
+  and two thumbs on a phone do it too, and a pad also moves the view outside the walk. The movement is in
+  [`web/src/body.js`](web/src/body.js), without any drawing.
+- **The settings hold the field of view, the graphics and how one looks around**, and the browser keeps them. "Fast" draws at most one pixel
   per point and asks a laptop with two graphics cards for the smaller one. From the next visit on it also leaves edges
   rough.
 - **In the open lobby several people build at one wall**, up to 16, and more people get a lobby of their own. Each page

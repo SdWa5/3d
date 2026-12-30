@@ -4,12 +4,17 @@ import { keep, kept } from './kept.js';
 const KEPT = 'settings';
 const form = document.getElementById('settings');
 
-/** @returns {{fov: number, fast: boolean}} the field of view in degrees, and whether speed counts more than looks */
+/**
+ * @returns {{fov: number, fast: boolean, walk: number, speed: number, turned: boolean}} the field of view in degrees, whether
+ *     speed counts more than looks, and for the walk its own field of view, how fast one looks around and whether up looks down
+ */
 function chosen() {
-    const { fov, graphics } = Object.fromEntries(new FormData(form));
+    const { fov, graphics, walk, speed, looking } = Object.fromEntries(new FormData(form));
     form.elements.degrees.value = `${fov}°`;
+    form.elements.wide.value = `${walk}°`;
+    form.elements.times.value = `${speed} ×`;
 
-    return { fov: Number(fov), fast: graphics === 'fast' };
+    return { fov: Number(fov), fast: graphics === 'fast', walk: Number(walk), speed: Number(speed), turned: looking === 'turned' };
 }
 
 /** Takes what an earlier visit has chosen. */
@@ -22,7 +27,7 @@ export function settings() {
     return chosen();
 }
 
-/** @param {(settings: {fov: number, fast: boolean}) => void} apply hears every change */
+/** @param {(settings: ReturnType<typeof chosen>) => void} apply hears every change */
 export function connectSettings(apply) {
     const change = () => {
         apply(chosen());

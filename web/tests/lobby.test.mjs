@@ -188,6 +188,23 @@ test('an opened rig is there for everybody, and the wall before it comes back', 
     await Promise.all([one.has(1), two.has(1)]);
 });
 
+test('who walks goes on while the others build and open another wall', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    await one.page.locator('#walk').click();
+    await two.add(FLEXY);
+    await one.has(1);
+    await two.page.locator('#rig-search').fill(RIG);
+    await two.page.locator('#rigs button').first().click();
+    await one.has('[1-9][0-9]+');
+    const place = () => one.page.locator('#room').getAttribute('data-person');
+    const before = await place();
+    await one.page.keyboard.down('ArrowUp');
+    await one.page.waitForFunction((former) => document.getElementById('room').dataset.person !== former, before);
+    await one.page.keyboard.up('ArrowUp');
+    assert.equal(await one.page.locator('#walk').getAttribute('aria-pressed'), 'true');
+});
+
 test('what is pressed while the connection is gone arrives later', async () => {
     const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
     await Promise.all([one.meets(2), two.meets(2)]);

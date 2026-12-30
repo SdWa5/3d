@@ -3,12 +3,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GRID_M } from './drag.js';
+import { createWalk } from './walk.js';
 
 /** A model file is Y up, the room is Z up. */
 const UPRIGHT = new THREE.Matrix4().makeRotationX(Math.PI / 2);
 const RIM = new THREE.LineBasicMaterial({ color: 0x9d9db0 });
 /** Half of what a camera sees from bottom to top in front and plan. */
 const HALF_VIEW_M = 5;
+/** Where walking begins, in front of the wall, while nobody has put the person anywhere. */
+const FIRST_LOOK_M = 5;
+/** What the sticks and triggers of a game pad do to the view in a second. */
+const PAD_PIXELS_S = 700;
+const PAD_RAD_S = 2;
+const PAD_CLOSER_S = 0.35;
+/** The closer the view of the room is to what it turns around, the slower it gets. With a pad it stays as fast as a walk. */
+const PAD_SLOWEST_M_S = 3;
+/** So close it takes that along, and goes on instead of coming to a halt. */
+const PAD_NEAREST_M = 1;
 const loader = new GLTFLoader();
 const models = new Map();
 
@@ -121,8 +132,8 @@ function orthographic(position, up) {
 }
 
 /**
- * @param {{fov: number, fast: boolean}} settings the field of view from bottom to top in degrees, and whether speed
- *     counts more than looks
+ * @param {{fov: number, fast: boolean, walk: number, speed: number, turned: boolean}} settings the field of view from bottom
+ *     to top in degrees, whether speed counts more than looks, and the three of the walk
  * @throws {Error} when the browser has no WebGL 2
  */
 export function createRoom(canvas, settings) {
@@ -154,7 +165,17 @@ export function createRoom(canvas, settings) {
     let active = views.room;
     /** Whether the whole wall is in sight since `fit`. Then it stays so while the room changes its size. */
     let whole = false;
-    const draw = () => renderer.render(scene, active.camera);
+    const draw = () => {
+        renderer.render(scene, active.camera);
+        canvas.dataset.person = figure.position.toArray().map((value) => value.toFixed(2)).join();
+    };
+    /** Ends a walk. Before that, nobody walks. */
+    let ended = () => {};
+    let help = () => {};
+    const walk = createWalk(canvas, { figure, wall, draw, end: () => ended(), help: () => help() }, settings);
+    const isWalking = () => active.camera === walk.camera;
+    /** Whether somebody has put the person somewhere. Until then it stands beside the wall. */
+    let put = false;
     // A phone can take the graphics from a page in the background. What was there is drawn once they are back.
     canvas.addEventListener('webglcontextrestored', draw);
 
@@ -176,7 +197,7 @@ export function createRoom(canvas, settings) {
         // Another one when somebody has zoomed the page.
         sharpen();
         renderer.setSize(width, height, false);
-        for (const { camera } of Object.values(views)) {
+        for (const { camera } of [...Object.values(views), walk]) {
             camera.aspect = width / height;
             if (camera.isOrthographicCamera) {
                 camera.right = HALF_VIEW_M * camera.aspect;
@@ -189,6 +210,16 @@ export function createRoom(canvas, settings) {
 
     const ray = new THREE.Raycaster();
     const aim = (x, y) => ray.setFromCamera(new THREE.Vector2(x, y), active.camera);
+
+    /** Whether the ray meets a face. A hit among thousands of outlines takes longer to find than they take to draw. */
+    const solid = (cabinet) => {
+        let hit = false;
+        cabinet.traverse((node) => {
+            hit ||= node.isMesh && ray.intersectObject(node, false).length > 0;
+        });
+
+        return hit;
+    };
 
     /** The side on which the ray enters a box, such as [-1, 0, 0] for its left. */
     const entry = (box) => {
@@ -208,9 +239,118 @@ export function createRoom(canvas, settings) {
             sharpen();
             perspective.fov = settings.fov;
             perspective.updateProjectionMatrix();
+            walk.set(settings);
             whole ? room.fit() : draw();
         },
+        /**
+         * Looks through the eyes of the person, until `done` is called.
+         *
+         * @param {() => void} done
+         * @param {() => void} toggle shows or hides the list of controls
+         */
+        walk(done, toggle) {
+            help = toggle;
+            const before = active;
+            active.controls.enabled = false;
+            active = { camera: walk.camera, controls: {} };
+            ended = () => {
+                ended = () => {};
+                walk.stop();
+                active = before;
+                active.controls.enabled = true;
+                draw();
+                done();
+            };
+            const box = new THREE.Box3().setFromObject(wall);
+            const middle = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+            if (!put) {
+                figure.position.set(middle.x, middle.y - FIRST_LOOK_M, 0);
+            }
+            // From here on, a change of the wall leaves the person where it is.
+            put = true;
+            walk.start(middle);
+        },
+        rest() {
+            ended();
+        },
+        duck: walk.duck,
+        /**
+         * Takes what a game pad does: who walks gets it, else the left stick moves the view, the right one turns it, and LT
+         * and RT go back and closer.
+         */
+        steer(pad) {
+            if (isWalking()) {
+                walk.steer(pad);
+
+                return;
+            }
+            const { camera, controls } = active;
+            const far = Math.max(0.001, camera.position.distanceTo(controls.target));
+            /** How much faster than the distance would have it, for a speed in metres per second and metre of distance. */
+            const faster = (speed) => (camera === perspective ? Math.max(1, PAD_SLOWEST_M_S / (speed * far)) : 1);
+            const seen = 2 * Math.tan(THREE.MathUtils.degToRad(settings.fov / 2));
+            const pixels = PAD_PIXELS_S * faster(PAD_PIXELS_S * seen / canvas.clientHeight);
+            // Half way there the stick does a quarter, to aim well.
+            const [aside, up] = pad.left.map((value) => value * Math.hypot(...pad.left) * pixels * pad.seconds);
+            const [round, over] = pad.right.map((value) => value * PAD_RAD_S * pad.seconds);
+            const pull = pad.pulled[1] - pad.pulled[0];
+            if (!controls.enabled || [aside, up, round, over, pull].every((value) => value === 0)) {
+                return;
+            }
+            whole = false;
+            controls.pan(-aside, up);
+            if (controls.enableRotate) {
+                controls.rotateLeft(-round);
+                controls.rotateUp(over);
+            }
+            if (camera !== perspective) {
+                controls.dollyIn(PAD_CLOSER_S ** (pull * pad.seconds));
+
+                return;
+            }
+            const speed = -Math.log(PAD_CLOSER_S);
+            const way = pull * speed * far * faster(speed) * pad.seconds;
+            const along = way > 0 ? Math.max(0, PAD_NEAREST_M - far + way) : 0;
+            const ahead = camera.getWorldDirection(new THREE.Vector3());
+            const step = ahead.clone().multiplyScalar(along);
+            // On the floor it glides on.
+            step.z = Math.max(step.z, Math.min(0, -controls.target.z));
+            controls.target.add(step);
+            camera.position.addScaledVector(ahead, way - along).add(step);
+            controls.update();
+        },
+        /** Where the pointer meets the person, null when it does not or when a cabinet stands before it. */
+        meets(x, y) {
+            aim(x, y);
+            const [person] = ray.intersectObject(figure, true);
+            if (!person) {
+                return null;
+            }
+            ray.far = person.distance;
+            const isCovered = wall.children.some((cabinet) => ray.ray.intersectsBox(boxAt(cabinet)) && solid(cabinet));
+            ray.far = Infinity;
+
+            return isCovered ? null : person.point.toArray();
+        },
+        /** Moves the person over the floor by the point where it is held, and returns where that point is then. */
+        carry(x, y, held) {
+            const to = room.follow(x, y, held);
+            if (to === null) {
+                return held;
+            }
+            const [across, back] = to.map((value, axis) => value - held[axis]);
+            figure.position.set(figure.position.x + across, figure.position.y + back, 0);
+            put = true;
+            draw();
+
+            return to;
+        },
+        /** Another wall brings the person back beside it, unless it walks. */
+        bringBack() {
+            put = isWalking();
+        },
         look(name) {
+            ended();
             active.controls.enabled = false;
             active = views[name];
             active.controls.enabled = true;
@@ -224,9 +364,12 @@ export function createRoom(canvas, settings) {
             grid.visible = shown;
             draw();
         },
-        /** Shows the whole wall and the person in every view. */
+        /** Shows the whole wall in every view, and the person until somebody has moved it. Who walks goes on. */
         fit() {
-            const box = new THREE.Box3().setFromObject(wall).expandByObject(figure);
+            const box = new THREE.Box3().setFromObject(wall);
+            if (!put || box.isEmpty()) {
+                box.expandByObject(figure);
+            }
             if (wall.children.length === 0) {
                 // As wide as a small stage, so the first speakers stand in sight.
                 box.expandByVector(new THREE.Vector3(2, 0, 0));
@@ -282,8 +425,11 @@ export function createRoom(canvas, settings) {
                 holder.position.set(0, 0, 0);
                 wall.add(holder);
             });
-            figure.position.x = 0.5 + (models.length ? Math.max(...models.map(({ userData }) => userData.box.max.x)) : 0);
-            figure.position.y = models.length ? Math.min(...models.map(({ userData }) => userData.box.min.y)) : 0;
+            if (!put) {
+                figure.position.x = 0.5 + (models.length ? Math.max(...models.map(({ userData }) => userData.box.max.x)) : 0);
+                figure.position.y = models.length ? Math.min(...models.map(({ userData }) => userData.box.min.y)) : 0;
+            }
+            walk.land();
             draw();
         },
         /** Moves one cabinet away from where PHP put it, while it is dragged. */
