@@ -97,6 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - flexy-folded-horn-hybrid: 8 of the 12 cabinets hold the 18NLW9600 and 4 the 18NLW9601.
 - TODO: TOOL-30, the size check fails for the Achenbach 18 at 1:24 and eight smaller scales.
 - `TODO.md`, `docs/`: descriptions shortened
+- TODO: WEB-34, the builder in a VR headset (proposal).
 
 ### Removed
 
