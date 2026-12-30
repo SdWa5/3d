@@ -103,6 +103,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.193.0] - 2026-12-30
+
+### Changed
+
+- Speaker Simulator 5: on a phone and in a narrow window four tabs show the lists: "Speakers", "Rigs", "Selected" and
+  "Check, save". They stay on one side, below the room or at the right edge of a phone on its side, and no list scrolls
+  inside another one.
+- Speaker Simulator 5: a phone on its side leaves more height to the room, and the text below the checks is shorter.
+- Speaker Simulator 5: the field of view follows the shape of the room, so an upright phone sees more to the sides. It
+  starts at 50° for the camera and 75° for a walk.
+
 ## [0.192.1] - 2026-12-30
 
 ### Changed

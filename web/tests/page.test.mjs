@@ -345,7 +345,7 @@ test('the room keeps its size when there is something to check, which the button
 
 test('the buttons of the bars stand where their bars open', async () => {
     const boxes = (...places) => Promise.all(places.map((place) => page.locator(place).boundingBox()));
-    for (const [width, height] of [[1280, 800], [1024, 768], [844, 390]]) {
+    for (const [width, height] of [[1280, 800], [1024, 768]]) {
         await size(width, height);
         const [left, right, tools, room] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#tools', '#middle');
         near(left.x / 100, room.x / 100);
@@ -355,12 +355,63 @@ test('the buttons of the bars stand where their bars open', async () => {
     }
     for (const [width, height] of [[820, 1180], [390, 844], [320, 568]]) {
         await size(width, height);
-        const [left, right, view, bar] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#view', '#left');
-        near(left.width / 100, right.width / 100);
-        near((left.x + left.width) / 100, right.x / 100);
-        assert.ok(left.y === right.y && left.y >= view.y + view.height - 1, 'not below the room');
-        near((left.y + left.height) / 100, bar.y / 100);
+        const [tabs, view, bar] = await boxes('#tabs', '#view', '#left');
+        assert.ok(tabs.y >= view.y + view.height - 1, 'not below the room');
+        near((tabs.y + tabs.height) / 100, bar.y / 100);
     }
+    for (const [width, height] of [[844, 390], [667, 375], [568, 320]]) {
+        await size(width, height);
+        const [tabs, view, bar] = await boxes('#tabs', '#view', '#left');
+        near((tabs.x + tabs.width) / 100, width / 100);
+        near((bar.x + bar.width) / 100, tabs.x / 100);
+        assert.ok(bar.x >= view.x + view.width - 1, 'not beside the room');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wider than the window');
+    }
+});
+
+test('where only one bar has room, four tabs show a part each on the same side', async () => {
+    const tab = (name) => page.locator(`#tabs [data-tab=${name}]`);
+    const parts = () => page.$$eval('#left > details, #right > details, #opening', (all) => all.filter((part) => part.getClientRects().length > 0).map(({ id }) => id));
+    for (const [width, height] of [[390, 844], [844, 390]]) {
+        await size(width, height);
+        const places = new Set();
+        for (const [name, expected] of Object.entries({
+            rigs: ['of-stage', 'of-rigs'], devices: ['of-devices'], selected: ['of-selected'], rig: ['of-checks', 'of-stock', 'opening'],
+        })) {
+            await tab(name).click();
+            assert.deepEqual(await parts(), expected);
+            assert.equal(await tab(name).getAttribute('aria-pressed'), 'true');
+            assert.equal(await page.locator('#tabs [aria-pressed=true]').count(), 1);
+            const { x, y, width: wide } = await page.locator('main > section:is(#left, #right):not([hidden])').boundingBox();
+            places.add(`${x}, ${y}, ${wide}`);
+        }
+        assert.equal(places.size, 1, 'the bar jumps from one place to another');
+        // The open one hides its bar.
+        await tab('rig').click();
+        assert.deepEqual(await parts(), []);
+        assert.equal(await page.locator('#tabs [aria-pressed=true]').count(), 0);
+        await tab('devices').click();
+    }
+
+    // What a number of speakers still needs, and what comes of it, is under another tab.
+    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
+    await number.fill('4');
+    await number.press('Enter');
+    assert.deepEqual(await parts(), ['of-stage', 'of-rigs']);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'stage-width');
+    await page.locator('#stage-width').fill('6');
+    await page.locator('#stage-height').fill('3');
+    await tab('devices').click();
+    await number.press('Enter');
+    await page.locator('#walls button').first().click();
+    await wall(4);
+
+    // A part that was folded opens with its tab, and so do the fields with a press on an item.
+    await tab('selected').click();
+    await page.locator('#of-selected summary').click();
+    await tab('devices').click();
+    await tab('selected').click();
+    assert.equal(await page.locator('#x').isVisible(), true);
 });
 
 test('the whole wall stays in sight when the room changes its size, until somebody moves the view', async () => {
@@ -424,7 +475,7 @@ test('a narrow or upright window shows one bar at a time, and the buttons for an
     assert.deepEqual(await shown(), ['right']);
     const [bar, field] = await Promise.all(['right', 'x'].map((id) => page.locator(`#${id}`).boundingBox()));
     assert.ok(field.y >= bar.y && field.y + field.height <= bar.y + bar.height, 'the fields are out of sight');
-    await page.locator('nav [aria-controls=right]').click();
+    await page.locator('#tabs [data-tab=selected]').click();
     assert.deepEqual(await shown(), ['quick']);
     await page.locator('[data-press=tip]').click();
     await page.waitForFunction(() => document.getElementById('roll').value === '90');
@@ -435,9 +486,8 @@ test('whatever can be pressed is there, on a screen and on a phone', async () =>
     await wall(1);
     for (const [width, height] of [[1280, 800], [844, 390], [390, 844]]) {
         await size(width, height);
-        for (const bar of ['right', 'left']) {
-            const button = page.locator(`nav [aria-controls=${bar}]`);
-            if (await button.getAttribute('aria-expanded') === 'false') {
+        for (const button of await page.locator('nav > button:visible, #tabs button:visible').all()) {
+            if ([await button.getAttribute('aria-expanded'), await button.getAttribute('aria-pressed')].includes('false')) {
                 await button.click();
             }
             assert.deepEqual(await missing(), []);
@@ -567,8 +617,8 @@ test('the field of view and the graphics are set, stay for the next visit and go
     await page.locator('[popovertarget=settings]').click();
     await page.locator('#settings [type=reset]').click();
     await page.waitForFunction(() => document.getElementById('room').width === 2 * document.getElementById('room').clientWidth);
-    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['40', 'pretty']);
-    assert.equal(await page.locator('[name=degrees]').textContent(), '40°');
+    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['50', 'pretty']);
+    assert.equal(await page.locator('[name=degrees]').textContent(), '50°');
 });
 
 test('info and settings lie inside the window, also on a phone', async () => {

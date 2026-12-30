@@ -81,6 +81,7 @@ nav label { display: flex; gap: .4rem; align-items: center; }
 #full { display: inline-flex; gap: .4rem; align-items: center; }
 #full svg { width: 1.25rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 nav [aria-pressed="true"] { border-color: var(--link); }
+#tabs { display: none; }
 
 /*
  * What opens a bar stands at its end of the row and shows the window with that bar, filled while it is open. An open
@@ -231,7 +232,29 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 @media (max-width: 60rem), (max-aspect-ratio: 1/1) {
     #middle > p { display: none; }
     #tools { gap: .3rem; }
-    nav > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    nav > button { display: none; }
+    /* The bar stands on the same side whatever it shows, and the tabs that change it at the outer edge. */
+    main { grid-template: "room edge bar tabs" minmax(0, 1fr) / minmax(min(20rem, 50vw), 1fr) auto minmax(0, auto) auto; padding-right: 0; }
+    #left, #right { grid-area: bar; width: max(9rem, var(--beside, 17rem)); }
+    .edge[aria-controls] { grid-area: edge; }
+    #tabs { grid-area: tabs; display: flex; flex-direction: column; width: 5.2rem; }
+    #tabs button { flex: 1; min-width: 0; padding: .2rem; border: 0; border-left: 3px solid var(--line); border-radius: 0; background: none; font-size: .9rem; }
+    #tabs button[aria-pressed="true"] { border-color: var(--link); background: var(--surface); }
+    main:has(#signs:not(:empty)) [data-tab="rig"] { color: var(--red); }
+    main[data-tab="devices"] #left > :not(#of-devices), main[data-tab="rigs"] #of-devices,
+    main[data-tab="selected"] #right > :not(#of-selected), main[data-tab="rig"] #of-selected { display: none; }
+    /* Each tab scrolls as a whole, and what searches it stays at the top. */
+    #left ul, #right ul { max-height: none; }
+    #left [type="search"] { position: sticky; top: 0; z-index: 1; }
+    /* The first line of the bar is the name of its part. */
+    #left > details, #right > details, #right > h2:first-child { margin-top: .3rem; }
+}
+/* A phone on its side has no line to give away. */
+@media (max-height: 30rem) {
+    header { padding-block: .2rem; }
+    header h1 { font-size: 1rem; }
+    header > button { padding-block: .2rem; font-size: .9rem; }
+    footer { padding-block: .1rem; font-size: .8rem; }
 }
 
 /* The smallest phones, so that the tools still take two rows and leave the rest to the room. */
@@ -239,26 +262,15 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* Higher than wide: the bar lies below the room. On top of it the two buttons are one switch, near the thumb. */
 @media (max-aspect-ratio: 1/1) {
-    main { --switch: 2.75rem; --edge: 1.5rem; grid-template: "room" minmax(min-content, 1fr) "bar" minmax(0, auto) / minmax(0, 1fr); }
-    #left, #right { grid-area: bar; width: auto; height: max(8rem, var(--below, 45dvh)); max-height: 100%; }
+    main { grid-template: "room" minmax(min-content, 1fr) "edge" auto "tabs" auto "bar" minmax(0, auto) / minmax(0, 1fr); padding-right: .5rem; }
+    #left, #right { width: auto; height: max(8rem, var(--below, 45dvh)); max-height: 100%; }
     /* Whoever walks needs the room more than the lists, until they drag the edge. The buttons for fingers always fit. */
     main:has(#hand:not([hidden])) > :is(#left, #right) { height: max(6rem, var(--walk, 25dvh)); }
     main:has(#hand:not([hidden])) #view { min-height: 14rem; }
     main:has(#hand:not([hidden])) + footer { display: none; }
-    #middle { position: relative; padding-bottom: var(--switch); }
-    main:has(> .edge:not([hidden])) #middle { padding-bottom: calc(var(--switch) + var(--edge)); }
-    main > .edge[aria-controls] {
-        z-index: 1; grid-area: room; align-self: end; width: auto; height: var(--edge); margin-bottom: var(--switch);
-        cursor: row-resize; background-size: 4rem 4px;
-    }
-    nav > button[aria-controls] {
-        position: absolute; bottom: 0; justify-content: center; width: 50%; height: var(--switch);
-        border: 0; border-bottom: 3px solid var(--line); border-radius: 0;
-    }
-    nav > button[aria-controls="right"] { right: 0; }
-    nav > button[aria-expanded="true"] { border-color: var(--link); }
-    nav > button[aria-controls] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-    nav > button svg { display: none; }
+    .edge[aria-controls] { width: auto; height: 1.5rem; cursor: row-resize; background-size: 4rem 4px; }
+    #tabs { flex-direction: row; width: auto; height: 2.75rem; }
+    #tabs button { border-left: 0; border-bottom: 3px solid var(--line); line-height: 1.1; }
     /* Over the lists, because the room is as wide as the window. */
     [popover] { inset: auto 1rem 1rem auto; }
     /* In one line with the name, because each line less is a line more of the room. */
@@ -276,9 +288,9 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* Full screen is the room alone. What stays is the button that brings the rest back, and what belongs to a selected item or to the hand. */
 .full { grid-template-rows: minmax(0, 1fr); }
-.full main { --switch: 0rem; padding: 0; }
+.full main { padding: 0; }
 .full #room { border: 0; }
-.full :is(header, footer, nav > button, #tools > :not(#full), #middle > p, #full span, #controls:not([open])) { display: none; }
+.full :is(header, footer, nav > button, #tabs, #tools > :not(#full), #middle > p, #full span, #controls:not([open])) { display: none; }
 .full #tools { container-type: normal; }
 .full nav { position: absolute; z-index: 1; top: .5rem; right: .5rem; margin: 0; }
 .full #middle { position: relative; }

@@ -47,7 +47,7 @@
     </div>
     <form id="settings" popover method="dialog" autocomplete="off" aria-label="Settings">
         <label title="How much of the room the camera sees">Field of view <output name="degrees"></output>
-            <input name="fov" type="range" min="30" max="110" step="5" value="40"></label>
+            <input name="fov" type="range" min="30" max="110" step="5" value="50"></label>
         <label title="Pretty looks best, Fast helps a slow computer">Graphics
             <select name="graphics">
                 <option value="pretty">Pretty</option>
@@ -56,7 +56,7 @@
         <p>Fast shows fewer pixels, and no style has shadows or a mirror. Rough or smooth edges change when the page is
             opened again.</p>
         <label title="How much of the room you see in a walk">Field of view while walking <output name="wide"></output>
-            <input name="walk" type="range" min="40" max="110" step="5" value="65"></label>
+            <input name="walk" type="range" min="40" max="110" step="5" value="75"></label>
         <label title="How fast the view turns in a walk">Speed of looking around <output name="times"></output>
             <input name="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
         <label title="Whether pushing it ahead looks up or down">Mouse or stick ahead
@@ -86,7 +86,7 @@
         </details>
         <details id="of-stage" open>
             <summary title="Folds this part in or out"><h2>Suggest a rig</h2></summary>
-            <p>Type how many you have beside the speakers above, and the size of your stage.</p>
+            <p>Type into the list of speakers how many you have, and here the size of your stage.</p>
             <form id="stage">
                 <label title="How wide the rig may be">Width, m <input id="stage-width" type="number" min="1" max="60" step="0.1" required></label>
                 <label title="How high the rig may be">Height, m <input id="stage-height" type="number" min="1" max="20" step="0.1" required></label>
@@ -172,6 +172,13 @@
             Press the person to walk through the room and build there. All keys stand under Controls.</p>
     </section>
     <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of your rig's data"></div>
+    <!-- In place of the two buttons above the room where only one bar has room, in the order one works. -->
+    <div id="tabs" role="group" aria-label="Lists">
+        <button type="button" data-tab="devices" title="Speakers and parts to put in">Speakers</button>
+        <button type="button" data-tab="rigs" title="Rigs that are ready-made or suggested for your stage">Rigs</button>
+        <button type="button" data-tab="selected" title="Place and angles of the selected item">Selected</button>
+        <button type="button" data-tab="rig" title="Checks, parts used, open and save">Check, save</button>
+    </div>
     <section id="right" aria-label="Your rig">
         <h2>Your rig</h2>
         <p id="totals" role="status"></p>
@@ -200,10 +207,13 @@
         <details id="of-checks" open>
             <summary title="Folds this part in or out"><h2>Checks</h2></summary>
             <ul id="faults"></ul>
-            <p>Checked are items that float or overlap. Tipping, load and what holds a hanging item are not checked.
-                A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a
-                stand hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it
-                lie on the stand.</p>
+            <p>Checked: items that float or overlap. Not checked: tipping, load and what holds a hanging item.</p>
+            <details>
+                <summary title="Folds this part in or out">More</summary>
+                <p>A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a stand
+                    hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it lie on
+                    the stand.</p>
+            </details>
         </details>
         <details id="of-stock" open>
             <summary title="Folds this part in or out"><h2>Parts used</h2></summary>

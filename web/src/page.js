@@ -1,5 +1,5 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
-import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
+import { connectBars, fullScreen, showFields, showTab, toggleBar } from './bars.js';
 import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
@@ -466,6 +466,7 @@ function arrange() {
     // What is typed from now on is for the next time.
     const numbers = new Map(typed);
     items($('walls'), []);
+    showTab('rigs');
     run(`Looking for rigs for ${width_m} × ${height_m} m …`, () => ({
         action: 'arrange', speakers: Object.fromEntries(speakers(numbers)), stage: { width_m, height_m, stacks },
     }), ({ walls }) => {

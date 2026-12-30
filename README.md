@@ -211,7 +211,8 @@ change and saves the rig as a new scene file.
 
 - **Left is what you can put in, right is what you have built.** Left are speakers and parts, a rig suggested for your
   stage, and the ready-made rigs. Right, under "Your rig", are the selected item, the checks, the parts used and the file
-  to open or save.
+  to open or save. Where only one side has room, as on a phone, four tabs take their place: "Speakers", "Rigs", "Selected"
+  and "Check, save". They lie below the room, and at the right edge when the phone lies on its side.
 - **The rules stay in PHP.** The classes of `src/` run unchanged in the browser, by PHP as WebAssembly in a worker.
   [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the rig and writes the file.
   The JavaScript in [`web/`](web) draws it and previews a cabinet while it is dragged.
@@ -242,6 +243,8 @@ change and saves the rig as a new scene file.
 - **The settings hold the field of view, the graphics and how one looks around**, and the browser
   keeps them. "Fast" draws at most one pixel per point, leaves out shadows and mirror, and asks a laptop with two graphics
   cards for the smaller one. From the next visit on it also leaves edges rough.
+  The field of view follows the shape of the room by [`web/src/angle.js`](web/src/angle.js): an upright phone opens
+  further up, so that it sees enough to the sides.
 - **In a lobby several people build at one rig**, up to 16. Each page solves its own edits. The server in
   [`lobby/`](lobby) only passes the rigs on and says who was first. The page of whoever was second repeats the edit on
   the newer rig. Everybody has a colour: the others see it as a frame around what one has selected, and as a figure
