@@ -44,6 +44,8 @@ channel between MF and HF. These are the values of its design. The built board h
 | HF, high-pass for 4 Ω, with both drivers in parallel | 4.08 µF in series, 0.07 mH across, 12.24 µF in series |
 | HF, L-pad of −5 dB behind the high-pass | 1.75 Ω in series, 5.14 Ω across, both 20 W wirewound |
 
+![Circuit diagram of the crossover](circuit.svg)
+
 ![Voltage that the crossover leaves for the MF driver and for the HF drivers](crossover.svg)
 
 The curves are calculated from these parts. They show the voltage at the drivers, not how loud they play.

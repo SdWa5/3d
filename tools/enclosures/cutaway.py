@@ -164,8 +164,8 @@ def box(model, cut):
         bpy.data.objects.remove(hole)
 
     for index, board in enumerate(data["boards"]):
-        # The air of a port ends just inside its hole in the front, which shows its colour there.
-        end = board["x"][1] - ("kind" in board) * wall / 2
+        # The air of a port fills its hole in the front, which shows no other colour then.
+        end = board["x"][1] - ("kind" in board) / 2
         model.mesh_object(f"board-{index + 1}", beam(cut, board["ring"], board["x"][0], end), "Box",
                           zones[board["kind"]] if "kind" in board else wood)
     for index, horn in enumerate(data["horns"]):
