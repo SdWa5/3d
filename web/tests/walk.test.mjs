@@ -70,6 +70,10 @@ async function way(act) {
     return { aside: to[0] - from[0], ahead: to[1] - from[1] };
 }
 
+/** Waits for the pictures in the slots, because drawing them leaves a slow computer no time for a step. */
+const isReady = () => page.waitForFunction(() => [...document.querySelectorAll('#slots button:not(:last-child) canvas')]
+    .every((picture) => picture.getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0));
+
 const holdKeys = (milliseconds, ...keys) => way(async () => {
     for (const key of keys) {
         await page.keyboard.down(key);
@@ -98,6 +102,7 @@ test('a press on the person walks with its eyes, with keys and mouse, and Escape
     await walks(true);
     assert.match(await page.locator('#help').innerText(), /Hold Shift\s+run/);
 
+    await isReady();
     const walked = await holdKeys(600, 'ArrowUp');
     assert.ok(walked.ahead > 0.8 && Math.abs(walked.aside) < 0.1, JSON.stringify(walked));
     const ran = await holdKeys(600, 'ArrowDown', 'Shift');
@@ -241,6 +246,7 @@ test('two thumbs walk and look on a phone, and a tap on the right jumps', async 
         type, touchPoints: points.map(([across, down], id) => ({ x: x + across, y: y + down, id })),
     });
     const [left, right] = [[60, height - 60], [width - 160, height - 60]];
+    await isReady();
     const walked = await way(async () => {
         await touch('touchStart', left, right);
         await touch('touchMove', [left[0], left[1] - 60], right);
@@ -309,6 +315,7 @@ test('a game pad steers the view and the selected item, begins the walk and does
     await tap('Menu');
     await walks(true);
     await tap('down');
+    await isReady();
     await push([0, 1, 0, 0], 400);
     const walked = await push([0, -1, 0, 0], 500);
     await push([0, 1, 0, 0], 500);
