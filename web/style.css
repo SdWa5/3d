@@ -192,5 +192,9 @@ progress:indeterminate::-moz-progress-bar { background: none; }
     nav svg { display: none; }
     /* Over the lists, because the room is as wide as the window. */
     [popover] { inset: auto 1rem 1rem auto; }
+    /* In one line with the name, because each line less is a line more of the room. */
+    header { gap: .5rem; padding-inline: .5rem; }
+    header h1 { font-size: 1rem; line-height: 1.2; }
+    header > button { font-size: .9rem; }
     footer { gap: .3rem 1rem; padding: .2rem 1rem; font-size: .8rem; }
 }

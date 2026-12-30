@@ -11,8 +11,25 @@
 <body>
 <header>
     <h1>Speaker Simulator 5</h1>
+    <button id="of-lobby" type="button" popovertarget="lobby">Open lobby</button>
     <button type="button" popovertarget="settings">Settings</button>
     <button type="button" popovertarget="about">Info</button>
+    <div id="lobby" popover role="dialog" aria-label="Open lobby">
+        <h2>Open lobby</h2>
+        <div id="outside">
+            <p>Everybody who comes in builds at the same wall. No names and no chat.</p>
+            <p>The wall starts afresh an hour after its first item, and two minutes after the last one has left.</p>
+            <button id="join" type="button">Come in</button>
+        </div>
+        <div id="inside" hidden>
+            <p id="others" role="status"></p>
+            <p id="ends"></p>
+            <p>A coloured frame is around what somebody else has selected.</p>
+            <button id="back" type="button">Earlier wall</button>
+            <button id="clear" type="button">Empty the wall</button>
+            <button id="leave" type="button">Leave</button>
+        </div>
+    </div>
     <form id="settings" popover method="dialog" autocomplete="off" aria-label="Settings">
         <label>Field of view <output name="degrees"></output>
             <input name="fov" type="range" min="30" max="110" step="5" value="40"></label>

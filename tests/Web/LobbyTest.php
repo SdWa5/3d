@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Web;
+
+use App\Lobby\Lobby;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class LobbyTest extends TestCase
+{
+    private const HOUR = 3600;
+
+    /** @return array<string, mixed> */
+    private static function row(string $id, mixed ...$more): array
+    {
+        return ['id' => $id, 'device' => 'some-device', 'at' => [0.5, 0.0], ...$more];
+    }
+
+    public function testEveryPlaceIsGivenOnceAndAgainAfterSomebodyLeft(): void
+    {
+        $lobby = new Lobby(0);
+        $places = array_map(static fn (): ?int => $lobby->enter(), range(1, Lobby::PLACES));
+
+        self::assertSame(range(0, Lobby::PLACES - 1), $places);
+        self::assertNull($lobby->enter());
+        $lobby->leave(3, 10);
+        self::assertSame(3, $lobby->enter());
+    }
+
+    public function testAnEditOfAnOlderWallIsNotTaken(): void
+    {
+        $lobby = new Lobby(0);
+
+        self::assertSame(0, $lobby->state(0)['revision']);
+        self::assertTrue($lobby->put([self::row('p1')], 0, 0));
+        self::assertFalse($lobby->put([self::row('p2')], 0, 0));
+        self::assertSame(['revision' => 1, 'round' => 0, 'ends_s' => self::HOUR, 'rows' => [self::row('p1')]], $lobby->state(0));
+        self::assertTrue($lobby->put([self::row('p1'), self::row('p2')], 1, 5));
+        self::assertSame(self::HOUR - 5, $lobby->state(5)['ends_s']);
+    }
+
+    public function testAnotherWallReplacesWhateverIsThere(): void
+    {
+        $lobby = new Lobby(0);
+        $lobby->put([self::row('p1')], 0, 0);
+
+        self::assertTrue($lobby->put([self::row('p9')], null, 100));
+        self::assertSame(['revision' => 2, 'round' => 1, 'ends_s' => self::HOUR, 'rows' => [self::row('p9')]], $lobby->state(100));
+    }
+
+    public function testTheLobbyStartsAfreshWhenTheTimeOfItsWallIsUp(): void
+    {
+        $lobby = new Lobby(0);
+        self::assertFalse($lobby->startAfresh(self::HOUR * 9));
+
+        $lobby->put([self::row('p1')], 0, 0);
+        self::assertFalse($lobby->startAfresh(self::HOUR - 1));
+        self::assertTrue($lobby->startAfresh(self::HOUR));
+        self::assertSame(['revision' => 2, 'round' => 1, 'ends_s' => null, 'rows' => []], $lobby->state(self::HOUR));
+        self::assertFalse($lobby->startAfresh(self::HOUR * 9));
+
+        self::assertTrue($lobby->back(self::HOUR));
+        self::assertSame([self::row('p1')], $lobby->state(self::HOUR)['rows']);
+    }
+
+    public function testAnEmptyLobbyIsForgottenAfterAWhile(): void
+    {
+        $lobby = new Lobby(0);
+        $place = $lobby->enter();
+        self::assertIsInt($place);
+
+        self::assertFalse($lobby->isOver(self::HOUR));
+        $lobby->leave($place, self::HOUR);
+        self::assertFalse($lobby->isOver(self::HOUR + 119));
+        self::assertTrue($lobby->isOver(self::HOUR + 120));
+    }
+
+    public function testOlderWallsComeBackOneByOneAndThenTheNewestAgain(): void
+    {
+        $lobby = new Lobby(0);
+        self::assertFalse($lobby->back(0));
+
+        $lobby->put([self::row('p1')], 0, 100);
+        $lobby->put([self::row('p2')], null, 200);
+        $lobby->put([], null, 300);
+        $shown = [];
+        for ($press = 0; $press < 3; ++$press) {
+            self::assertTrue($lobby->back(400 + $press));
+            $shown[] = array_column($lobby->state(400)['rows'], 'id');
+        }
+
+        self::assertSame([['p2'], ['p1'], ['p2']], $shown);
+    }
+
+    public function testGoingBackKeepsTheWallItLeaves(): void
+    {
+        $lobby = new Lobby(0);
+        $lobby->put([self::row('p1')], 0, 100);
+        $lobby->put([self::row('p2')], null, 200);
+        // Right after the one before, so on its own it would not be kept.
+        $lobby->put([self::row('p3')], 2, 201);
+
+        $lobby->back(202);
+        self::assertSame(['p1'], array_column($lobby->state(202)['rows'], 'id'));
+        $lobby->back(203);
+        self::assertSame(['p3'], array_column($lobby->state(203)['rows'], 'id'));
+    }
+
+    public function testManyEditsPushNoOlderWallOutAtOnce(): void
+    {
+        $lobby = new Lobby(0);
+        $lobby->put([self::row('p1')], 0, 100);
+        $lobby->put([], null, 200);
+        for ($edit = 0; $edit < 500; ++$edit) {
+            self::assertTrue($lobby->put([self::row('p2', yaw_deg: $edit)], 2 + $edit, 201));
+        }
+
+        $lobby->back(202);
+        self::assertSame(['p1'], array_column($lobby->state(202)['rows'], 'id'));
+    }
+
+    public function testAWallThatIsReplacedRightAwayComesBackToo(): void
+    {
+        $lobby = new Lobby(0);
+        $lobby->put([self::row('p1')], 0, 100);
+        $lobby->put([self::row('p2')], null, 200);
+        $lobby->put([], null, 201);
+
+        $lobby->back(202);
+        self::assertSame(['p2'], array_column($lobby->state(202)['rows'], 'id'));
+    }
+
+    public function testWhatSomebodyHoldsIsAnItemOrNothing(): void
+    {
+        $lobby = new Lobby(0);
+        $place = $lobby->enter();
+        self::assertIsInt($place);
+
+        self::assertTrue($lobby->hold($place, 'p12'));
+        self::assertFalse($lobby->hold($place, 'p12'));
+        self::assertSame([$place => 'p12'], $lobby->people());
+        self::assertTrue($lobby->hold($place, 'some words'));
+        self::assertSame([$place => null], $lobby->people());
+    }
+
+    public function testAWallAsTheBuilderWritesItGetsThrough(): void
+    {
+        $rows = [
+            self::row('p1', yaw_deg: 90, extend_to_m: 1.85),
+            self::row('p2', on: 'p1', pitch_deg: -2.5, roll_deg: 90.0),
+            self::row('p3', on: 'floor', packed: true),
+            self::row('p4', fly: ['height_m' => 3.2, 'id' => 'truss']),
+        ];
+        $lobby = new Lobby(0);
+
+        self::assertTrue($lobby->put($rows, 0, 0));
+        self::assertSame($rows, $lobby->state(0)['rows']);
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function walls(): iterable
+    {
+        yield 'no list' => ['a wall'];
+        yield 'rows by name' => [['first' => self::row('p1')]];
+        yield 'a row that is none' => [['p1']];
+        yield 'words as a number' => [[self::row('call me')]];
+        yield 'a line break behind a number' => [[self::row("p1\n")]];
+        yield 'the same number twice' => [[self::row('p1'), self::row('p1')]];
+        yield 'words as a device' => [[['id' => 'p1', 'device' => 'Some Words', 'at' => [0, 0]]]];
+        yield 'no place' => [[['id' => 'p1', 'device' => 'some-device']]];
+        yield 'a place with three numbers' => [[['id' => 'p1', 'device' => 'some-device', 'at' => [0, 0, 0]]]];
+        yield 'a place far away' => [[['id' => 'p1', 'device' => 'some-device', 'at' => [1e9, 0]]]];
+        yield 'a place without end' => [[['id' => 'p1', 'device' => 'some-device', 'at' => [\INF, 0]]]];
+        yield 'words as an angle' => [[self::row('p1', yaw_deg: 'left')]];
+        yield 'words as a support' => [[self::row('p1', on: 'some words')]];
+        yield 'words that carry it' => [[self::row('p1', fly: ['height_m' => 1, 'id' => 'Some Words'])]];
+        yield 'something else' => [[self::row('p1', note: 'some words')]];
+        yield 'too many' => [array_map(static fn (int $number): array => self::row("p$number"), range(1, 201))];
+    }
+
+    #[DataProvider('walls')]
+    public function testNothingElseGetsThrough(mixed $rows): void
+    {
+        $lobby = new Lobby(0);
+        try {
+            $lobby->put($rows, null, 0);
+            self::fail('taken');
+        } catch (\InvalidArgumentException) {
+            self::assertSame(0, $lobby->state(0)['revision']);
+        }
+    }
+}

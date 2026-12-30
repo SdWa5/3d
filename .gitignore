@@ -3,6 +3,7 @@
 /.php-cs-fixer.cache
 /.phpunit.result.cache
 /vendor/
+/lobby/vendor/
 /web/node_modules/
 
 # Generated models, asset library and renders — regenerate with `bin/console models:build`

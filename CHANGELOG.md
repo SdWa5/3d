@@ -104,6 +104,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.184.0] - 2026-12-30
+
+### Added
+
+- `lobby/`: server of the open lobby, with its image and tests
+- `web/`: an open lobby, where up to 16 people build at one wall and see what the others have selected
+- `web/`: an earlier wall of the lobby comes back, and anybody can empty it
+- `App\Web\Builder`: solves a wall as it is
+- TODO WEB-30: the info window names the graphics unit that draws (proposal)
+- TODO SPEC-27: Martin Audio H3 and Nexo subs
+
+### Changed
+
+- `web/`: the list of checks ends after 100 lines
+- `web/`: the header of an upright phone is one line lower
+- TODO WEB-11: private lobbies with roles are what is left
+- TODO TOOL-39: the image and the packages of `lobby/` as well
+
 ## [0.183.0] - 2026-12-30
 
 ### Added

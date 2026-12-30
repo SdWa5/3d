@@ -1,0 +1,25 @@
+{
+    "name": "sdwa5/lobby",
+    "description": "Server of the open lobby of Speaker Simulator 5",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.3",
+        "ext-pcntl": "*",
+        "ext-posix": "*",
+        "workerman/workerman": "^5.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Lobby\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.0",
+            "ext-pcntl": "8.3.0",
+            "ext-posix": "8.3.0"
+        }
+    }
+}
