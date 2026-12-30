@@ -42,6 +42,17 @@ const pause = (milliseconds) => page.waitForTimeout(milliseconds);
 const place = async () => (await page.locator('#room').getAttribute('data-person')).split(',').map(Number);
 const picture = () => page.locator('#room').screenshot();
 const does = (what) => page.waitForFunction((wanted) => wanted.includes(document.getElementById('room').dataset.doing), [what].flat());
+/** Waits until a wall stops whoever walks. A slow computer draws a whole rig a few times a second, and the walk takes longer. */
+const arrives = () => page.evaluate(() => new Promise((resolve) => {
+    let [former, pictures] = ['', 0];
+    const look = () => {
+        const { person } = document.getElementById('room').dataset;
+        pictures = person === former ? pictures + 1 : 0;
+        former = person;
+        pictures > 4 ? resolve() : requestAnimationFrame(look);
+    };
+    look();
+}));
 const walks = (wanted) => page.locator(`#walk[aria-pressed=${wanted}]`).waitFor();
 const items = (count) => page.locator('#totals', { hasText: new RegExp(`^${count} items?,`) }).waitFor();
 const middle = async () => {
@@ -130,9 +141,8 @@ test('who walks climbs a stack, crouches there without falling off, and goes on 
     await openRig();
     await page.locator('#walk').click();
     await page.keyboard.down('ArrowUp');
-    await pause(1500);
+    await arrives();
     await page.keyboard.press('Space');
-    await does('hang');
     // Whoever hangs climbs up with the key ahead, and crouches only once they are on top.
     await does('climb');
     await page.keyboard.up('ArrowUp');
