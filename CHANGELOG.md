@@ -26,7 +26,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
 - TODO: WEB-2 to WEB-4, grilles and colours, pictures and faster opening of the listed rigs in the builder.
 - TODO: WEB-5, side bars of the builder that can be resized and hidden, and SPEC-3 names our lights to model.
-- TODO: WEB-6, a person for scale in the builder that can be moved and walked, and jumps. A click begins the walk.
 - TODO: WEB-7, scene settings in the builder: day and night with a cycle between them, the background and more.
 - TODO: WEB-8, several items in the builder selected, also with a rectangle, grouped and moved together.
 - TODO: WEB-9, group types in the builder: arc, line array, end fire and others.
@@ -34,7 +33,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: WEB-11, several people edit one rig together in the builder and see each other, in an open lobby or in private ones.
 - TODO: CVR-10 and WEB-12, solver settings, generated rigs and the builder's list independent of one event.
 - TODO: WEB-13, placing and removing speakers while walking, with an empty hand, and WEB-8 names the undo it needs.
-- TODO: WEB-14, the person in the builder hangs on edges, climbs, crouches and lies down, also with a game pad.
 - TODO: WEB-15, every view of the builder with or without perspective.
 - TODO: WEB-16, the builder as an app that can be installed.
 - TODO: WEB-17, the builder as a game.
@@ -43,7 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   its tops, and solves live.
 - TODO: WEB-20, the wall of the builder is kept in the browser over a reload.
 - TODO: SPEC-26, the Flexy's blue wheels swivel and follow gravity, and it stands on them when it lies on its back.
-  WEB-13 turns an item into every way it can lie, and WEB-14 holds what trying a real game pad showed.
+  WEB-13 turns an item into every way it can lie.
 - TODO: WEB-23, a photorealistic style in the builder with grass as the floor, and WEB-22 holds a comic style as well,
   later also in green.
 - TODO: WEB-24, a bug: a speaker tipped over twice in the builder can end up inside the one above it.
@@ -103,6 +101,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.186.0] - 2026-12-30
+
+### Added
+
+- `web/`: "Picture" and the key P save the view as a PNG named like the wall, 3840 pixels wide or high, without the
+  marks and without what the hand holds.
+- `web/`: "Full screen", the key B and the cross of a game pad held down leave nothing but the room.
+- `web/`: four styles of the view, plain, pretty, lines and comic, by a button or the key V. The browser keeps the
+  choice.
+- `web/`: whoever walks places, turns, tips, removes and picks devices, with mouse and keys, a game pad or fingers.
+  What the hand holds is shown where it would stand, and the last slot is the empty hand.
+- `web/`: "Undo", the keys Z and Ctrl+Z and a game pad take back the last 100 changes made on this screen. In a lobby
+  they leave alone what others have done since.
+- `web/`: the keys R and F turn and tip over the selected item, T and N open and close the side bars.
+- TODO: WEB-22, the comic style in green as well.
+
+### Changed
+
+- `web/`: "Tip over" takes the place of "Lay on its side". An item goes over to the right as one sees it, so together
+  with "Turn 90°" it reaches every side, also its back.
+- `web/`: "Fast" graphics leave out shadows and mirror in every style.
+- `web/`: on a phone the room gets more of the screen during a walk.
+- TODO: WEB-24 names what is left of it, and is a proposal now.
+
+### Fixed
+
+- `App\Web\Builder`: what hangs keeps its middle when it is tipped over, so a lamp no longer ends inside its truss.
+- `web/`: on the smallest phones the room keeps its height, however wide the font is.
+
+### Removed
+
+- `web/`: the button "Room alone", because "Full screen" does more.
+- TODO: WEB-13, WEB-21 and WEB-26, all done.
+
+## [0.185.0] - 2026-12-30
+
+### Added
+
+- `web/`: the person for scale can be dragged, and a press on it or on "Walk" sees the wall with its eyes. It walks, runs,
+  jumps, crouches, lies down, slides, hangs on edges and climbs onto a stack, with keys and mouse, with two thumbs or
+  with a game pad.
+- `web/`: a game pad moves and turns the view, turns the selected item and lays it on its side.
+- `web/`: "Controls" lists the keys, the buttons of a pad or what fingers do, whichever was used last.
+- `web/`: settings for the field of view while walking, the speed of looking around and its direction.
+- TODO: WEB-31, people in a lobby see each other walk (proposal).
+- `web.yml`: a failed test of the page stands beside the commit, where everybody can read it without a sign-in.
+
+### Changed
+
+- `web/`: "Show all" leaves the person out of the view once somebody has put it elsewhere.
+- `web/`: info and settings scroll where the window is lower than they are.
+
+### Removed
+
+- TODO: WEB-6 and WEB-14, both done.
 
 ## [0.184.0] - 2026-12-30
 

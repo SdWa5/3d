@@ -85,7 +85,11 @@ jobs:
         run: bash ../.github/scripts/composer-install.sh
       - name: Test the page in the runner's browser
         working-directory: web
-        run: npm test
+        # The second reporter names a failed test beside the commit, because the log can only be read after a sign-in.
+        run: >-
+          npm test --
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=./tests/annotate.mjs --test-reporter-destination=stdout
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site

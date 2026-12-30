@@ -141,6 +141,29 @@ test('two people build at one wall', async () => {
     assert.equal((await one.items()).length, 1);
 });
 
+test('undo takes back what one has done oneself, and nothing of the others', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    await one.add(FLEXY);
+    await two.has(1);
+    await two.add(FLEXY);
+    await one.has(2);
+    await one.press('undo');
+    await Promise.all([one.has(1), two.has(1)]);
+    await one.page.locator('#undo[disabled]').waitFor();
+    // Two copies its own and somebody removes the copy, so there is nothing left to take back.
+    await two.press('copy');
+    await one.has(2);
+    await one.page.locator('#cabinet').selectOption({ index: 2 });
+    await one.press('remove');
+    await two.has(1);
+    await two.press('undo');
+    await two.press('undo');
+    await Promise.all([one.has(0), two.has(0)]);
+    await one.press('undo');
+    await Promise.all([one.has(1), two.has(1)]);
+});
+
 test('the address leads into the lobby, also after a reload', async () => {
     const one = await person('#open-lobby');
     await one.meets(1);
@@ -186,6 +209,23 @@ test('an opened rig is there for everybody, and the wall before it comes back', 
     await Promise.all([one.has(rig.length), two.has(rig.length)]);
     await two.lobby('back');
     await Promise.all([one.has(1), two.has(1)]);
+});
+
+test('who walks goes on while the others build and open another wall', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    await one.page.locator('#walk').click();
+    await two.add(FLEXY);
+    await one.has(1);
+    await two.page.locator('#rig-search').fill(RIG);
+    await two.page.locator('#rigs button').first().click();
+    await one.has('[1-9][0-9]+');
+    const place = () => one.page.locator('#room').getAttribute('data-person');
+    const before = await place();
+    await one.page.keyboard.down('ArrowUp');
+    await one.page.waitForFunction((former) => document.getElementById('room').dataset.person !== former, before);
+    await one.page.keyboard.up('ArrowUp');
+    assert.equal(await one.page.locator('#walk').getAttribute('aria-pressed'), 'true');
 });
 
 test('what is pressed while the connection is gone arrives later', async () => {

@@ -1,17 +1,25 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
-import { connectBars, showFields } from './bars.js';
+import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { front } from './front.js';
+import { createHands } from './hands.js';
 import { createLobby } from './lobby.js';
+import { connectLooks, give } from './looks.js';
+import { tipped } from './lying.js';
 import { readable } from './names.js';
+import { buzz } from './pad.js';
+import { connectPerson } from './person.js';
 import { createRoom } from './room.js';
 import { connectSettings, settings } from './settings.js';
+import { undone } from './undo.js';
 
 const RED = 0xff6b66;
 const GREEN = 0x7fe3aa;
 /** Hues for what the others in the lobby hold, none near the two above. */
 const HUES = [205, 275, 45, 320, 180, 25, 240, 300];
+/** How many changes can be taken back. */
+const MOST_UNDONE = 100;
 /** More of them help nobody, and somebody in the lobby can put everything into one place. */
 const MOST_FAULTS = 100;
 /** The address of the page with this at its end leads into the lobby. */
@@ -30,6 +38,8 @@ const metres = (value) => `${value.toFixed(2)} m`;
 const has = (text, search) => search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
 
 let room;
+let person;
+let hands;
 /** Every rig as `{ file, name }`. The listed ones come first and have their totals. */
 let rigs = [];
 /** Solved walls by the file of the rig, from the build or since the page was opened. */
@@ -60,6 +70,8 @@ const edits = new Set();
 const awaited = (id) => [...edits].some((one) => one.id === id);
 /** How far the room shows an item from where PHP has put it, since it is dragged or was let go there. */
 const ahead = new Map();
+/** The rows of this wall before and after each of the last changes made here, for Undo. */
+let past = [];
 /** What PHP has refused since the last press. It stays to be read, whatever is said after it. */
 let refusal = '';
 
@@ -78,6 +90,11 @@ const boxOf = ({ id, box }) => moved(box, offsetOf(id));
 /** The boxes of the cabinets that can carry another one. What hangs carries nothing. */
 const carriers = (cabinets, hangs = hanging) => cabinets.filter(({ id }) => !hangs(id)).map(({ box }) => box);
 const say = (text) => { $('status').textContent = [refusal, text].filter(Boolean).join('. '); };
+/** Says something that needs no answer, and takes it away again. */
+function mention(text, milliseconds = 3000) {
+    say(text);
+    setTimeout(() => $('status').textContent.endsWith(text) && say(''), milliseconds);
+}
 
 function items(list, entries) {
     list.replaceChildren(...entries.map((entry) => {
@@ -124,7 +141,9 @@ function replace(answer) {
     walls += 1;
     selected = null;
     unsaved = false;
+    past = [];
     typed.clear();
+    room.bringBack();
     show(answer);
     listDevices();
     room.fit();
@@ -250,12 +269,31 @@ async function edit(id, change, shown = {}) {
     }, (answer) => {
         unsaved = true;
         edits.delete(mine);
+        past = [...past.slice(1 - MOST_UNDONE), [wall.rows, answer.rows]];
         show(answer);
     });
     // Fields and dragging show an edit before PHP agrees. Refused or cancelled, it goes back.
     if (edits.delete(mine)) {
         show(wall);
     }
+}
+
+/** Takes back the last change made here, when its turn comes. One that cannot be taken back any more makes way for the one before. */
+async function undo() {
+    const meant = walls;
+    let change;
+    await run('Taking it back …', () => {
+        change ??= walls === meant ? past.pop() : undefined;
+        if (!change) {
+            throw new Error('');
+        }
+
+        return { action: 'solve', rows: undone(wall.rows, ...change) };
+    }, (answer) => {
+        unsaved = true;
+        show(answer);
+    });
+    $('undo').disabled = past.length === 0;
 }
 
 /** Whoever works on this wall keeps it, also while another one is being opened. */
@@ -289,7 +327,23 @@ function alter(change, shown) {
     }, shown);
 }
 
-/** Adds an item that `hangs` or not. What is pressed next means it already, so quick presses do the same as slow ones. */
+/** Tips the selected item over to the right of the view, or with -1 to the left. */
+function tip(step = 1) {
+    if (selected === null) {
+        return;
+    }
+    const to = room.right().map((value) => value * step);
+    alter((row) => {
+        const { yaw, pitch, roll } = tipped({ yaw: row.yaw_deg ?? 0, pitch: row.pitch_deg ?? 0, roll: row.roll_deg ?? 0 }, to);
+
+        return { yaw_deg: yaw, pitch_deg: pitch, roll_deg: roll };
+    });
+}
+
+/**
+ * Adds an item that `hangs` or not, and returns its number. What is pressed next means it already, so quick presses do
+ * the same as slow ones.
+ */
 function append(build, hangs = false) {
     // In the lobby each page takes the numbers of its own place, so two that add at the same moment add two items.
     do {
@@ -297,7 +351,8 @@ function append(build, hangs = false) {
     } while (given % lobby.places !== lobby.place || rowOf(`p${given}`));
     const id = `p${given}`;
     edit(id, build, { field: 'hangs', value: hangs });
-    select(id);
+
+    return id;
 }
 
 /** Adds a device at a place, or beside the wall. A free one ignores the neighbours and the grid. */
@@ -305,7 +360,7 @@ function add(device, place, free) {
     // Grid and view as they are now. The neighbours are those that stand there when its turn comes.
     const grid = $('grid').checked;
     const close = place && !free && room.span(CLOSE_PX, [place[0], place[1], 0]);
-    append(() => {
+    select(append(() => {
         const [width, depth, height] = device.size_m;
         const boxes = wall.cabinets.map(({ box }) => box);
         const [x, y] = place ?? [Math.max(-width / 2, ...boxes.map(({ max }) => max[0])) + width / 2, 0];
@@ -313,7 +368,7 @@ function add(device, place, free) {
         const [dx, dy] = close ? snap(box, boxes, carriers(wall.cabinets, hung), grid, close) : [0, 0];
 
         return { device: device.id, at: [tenthMillimetre(x + dx), tenthMillimetre(y + dy)] };
-    });
+    }));
 }
 
 /**
@@ -376,14 +431,11 @@ function arrange() {
 function save() {
     const name = $('name').value;
     run('Writing the file …', () => ({ action: 'write', rows: wall.rows, name }), (answer) => {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([answer.text], { type: 'application/yaml' }));
-        link.download = name.trim() === '' ? answer.file : `${name.trim()}.yaml`;
-        // Its address is good until the page is left, because a phone asks somebody before it loads the file.
-        link.click();
+        const file = name.trim() === '' ? answer.file : `${name.trim()}.yaml`;
+        give(new Blob([answer.text], { type: 'application/yaml' }), file);
         // Somebody can type while PHP writes.
         unsaved = $('name').value !== name;
-        say(`${link.download} built once more: ${answer.faults.length === 0 ? 'no floating or overlap faults reported' : `${answer.faults.length} to look at, see Checks`}.`);
+        say(`${file} built once more: ${answer.faults.length === 0 ? 'no floating or overlap faults reported' : `${answer.faults.length} to look at, see Checks`}.`);
     });
 }
 
@@ -410,6 +462,7 @@ function show(answer) {
     countSpeakers();
     items($('stock'), stock.map(({ device, used, listed }) => `${deviceOf(device).name}: ${used} used, ${listed} listed`));
     $('save').disabled = cabinets.length === 0;
+    $('undo').disabled = past.length === 0;
     $('cabinet').replaceChildren(new Option('—', ''), ...cabinets.map(({ id, device }) => new Option(`${id} ${deviceOf(device).name}`, id)));
     room.show(wall.models);
     ahead.clear();
@@ -498,7 +551,7 @@ function listDevices() {
     // What the wall is made of comes first, so its numbers are at hand.
     found.sort((a, b) => numbers.has(b.id) - numbers.has(a.id));
     items($('devices'), found.length === 0 ? ['Nothing found'] : found.map((device) => {
-        const entry = button(`${device.name}, ${device.weight_kg} kg`, () => add(device));
+        const entry = button(`${device.name}, ${device.weight_kg} kg`, () => (person.isWalking ? hands.take(device) : add(device)));
         entry.draggable = true;
         entry.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', device.id));
         if (device.category !== 'speaker') {
@@ -664,6 +717,55 @@ function onto({ id, side: [side] }, { size_m: [width, depth] }) {
         : [side < 0 ? min[0] - width / 2 : max[0] + width / 2, min[1] + depth / 2];
 }
 
+/** Whoever walks goes on. Firefox lets the mouse go together with its full screen and tells so a moment later, which else ends a walk. */
+async function toggleFull() {
+    const walks = room.pause();
+    await fullScreen();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (walks) {
+        room.resume();
+    }
+}
+
+/** Lets the mouse go, so that somebody who walks can take a device from the list. */
+function pickDevice() {
+    room.pause();
+    document.exitPointerLock?.();
+    $('of-devices').open = true;
+    toggleBar('left', true);
+    $('device-search').select();
+}
+
+/** What the hands of somebody who walks do to the wall. While PHP works on one change, no other begins, because it would be aimed at the wall before. */
+function connectHands() {
+    const isBusy = () => [...requests].some(({ opens }) => opens === null);
+    hands = createHands($('slots'), room, {
+        cabinets: () => wall.cabinets,
+        standing: () => carriers(wall.cabinets, hung),
+        grid: () => $('grid').checked,
+        kind: (id) => deviceOf(rowOf(id).device),
+    }, {
+        put(device, { at, yaw, pitch, roll }) {
+            if (!isBusy()) {
+                buzz(15);
+                append(() => ({ device: device.id, at: at.slice(0, 2).map(tenthMillimetre), yaw_deg: yaw, pitch_deg: pitch, roll_deg: roll }));
+            }
+        },
+        remove(id) {
+            if (!isBusy()) {
+                edit(id, () => ({ ...present(id), remove: true }));
+            }
+        },
+    });
+}
+
+/** Before somebody walks. What the wall is made of is at hand first. */
+function takeInHand() {
+    choose(null);
+    const inUse = [...new Set(wall.rows.map(({ device }) => deviceOf(device)))];
+    hands.start([...inUse, ...devices.filter((device) => !inUse.includes(device))]);
+}
+
 const lobby = createLobby({
     news() {
         if (![...requests].some(({ opens }) => opens === NEWS)) {
@@ -720,6 +822,9 @@ function connect() {
     }, { capture: true });
     // Before the camera controls see the event, so that they stay still while a cabinet is dragged.
     canvas.addEventListener('pointerdown', (event) => {
+        if (person.isWalking || person.take(event)) {
+            return;
+        }
         const hit = event.isPrimary && event.button === 0 ? room.pick(...pointer(event)) : null;
 
         if (hit) {
@@ -752,7 +857,10 @@ function connect() {
         views.forEach((other) => other.setAttribute('aria-pressed', String(other === element)));
         room.look(element.dataset.view);
     }));
-    $('fit').addEventListener('click', () => room.fit());
+    $('fit').addEventListener('click', () => {
+        room.rest();
+        room.fit();
+    });
     $('grid').addEventListener('change', () => room.showGrid($('grid').checked));
     $('cancel').addEventListener('click', () => {
         endDrag();
@@ -803,19 +911,19 @@ function connect() {
         }
     });
     $('turn').addEventListener('click', () => alter((row) => ({ yaw_deg: ((row.yaw_deg ?? 0) + 90) % 360 })));
-    $('lay').addEventListener('click', () => alter((row) => ({ roll_deg: ((row.roll_deg ?? 0) + 90) % 360 })));
+    $('tip').addEventListener('click', () => tip());
     $('remove').addEventListener('click', () => {
         alter(() => ({ remove: true }));
         select(null);
     });
     $('copy').addEventListener('click', () => {
         const original = selected;
-        append(() => {
+        select(append(() => {
             const row = present(original);
             const { min, max } = cabinetOf(original).box;
 
             return { ...row, on: undefined, at: [tenthMillimetre(row.at[0] + max[0] - min[0]), row.at[1]] };
-        }, $('hangs').checked);
+        }, $('hangs').checked));
     });
     document.querySelectorAll('[data-press]').forEach((element) => element.addEventListener('click', () => $(element.dataset.press).click()));
     $('save').addEventListener('click', save);
@@ -827,7 +935,7 @@ function connect() {
 }
 
 try {
-    connectBars();
+    connectBars((isFull) => person.full(isFull));
     room = createRoom(canvas, settings());
     connectSettings(room.set);
     const read = (name) => fetch(name).then((response) => response.json());
@@ -839,6 +947,19 @@ try {
     rigs = [...listed, ...scenes.filter((file) => !solved.has(file)).map((file) => ({ file, name: readable(file) }))];
     // Speakers first, because a wall is made of them.
     devices.sort((a, b) => (b.category === 'speaker') - (a.category === 'speaker') || a.name.localeCompare(b.name));
+    connectHands();
+    const looks = connectLooks(room, { say, mention });
+    person = connectPerson(canvas, room, hands, {
+        full: toggleFull,
+        style: looks.next,
+        picture: looks.save,
+        turn: () => $('turn').click(),
+        tip,
+        back: undo,
+        left: () => toggleBar('left'),
+        right: () => toggleBar('right'),
+        list: pickDevice,
+    }, { pointer, pressPx: PRESS_PX, begin: takeInHand, mention });
     connect();
     $('file').disabled = false;
     // After a reload or on the way back, a browser can have the box as somebody left it.
