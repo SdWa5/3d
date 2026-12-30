@@ -39,7 +39,7 @@ function whoIsHere(lobby) {
 
 function howLong({ endsAt, door }) {
     if (door) {
-        return 'The wall stays until nobody was here for a day.';
+        return 'The rig stays until nobody was here for a day.';
     }
 
     return endsAt === null ? '' : `The wall starts afresh at ${
@@ -77,7 +77,7 @@ export function showLobby(lobby) {
  */
 export function connectDoors(lobby, { hasOwn, clear }) {
     const enter = (door, address) => {
-        if (hasOwn() && !window.confirm('If somebody is building in the lobby, their wall takes the place of this one. Go on?')) {
+        if (hasOwn() && !window.confirm('If somebody is building in the lobby, their rig takes the place of this one. Go on?')) {
             return;
         }
         lobby.join(door);

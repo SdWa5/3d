@@ -205,18 +205,22 @@ its own papers, because shelving fitted after type approval appears in no regist
 
 ## Speaker Simulator 5
 
-The 3D builder in the browser, SIM5 for short, is a page for laying out a wall. It arranges speakers for a stage of
+The 3D builder in the browser, SIM5 for short, is a page for laying out a rig. It arranges speakers for a stage of
 your own, opens the scenes of this repository or a file of your own, shows items that float or overlap after each
-change and saves the wall as a new scene file.
+change and saves the rig as a new scene file.
 
+- **Left is what you can put in, right is what you have built.** Left are speakers and parts, a rig suggested for your
+  stage, and the ready-made rigs. Right, under "Your rig", are the selected item, the checks, the parts used and the file
+  to open or save. Where only one side has room, as on a phone, four tabs take their place: "Speakers", "Rigs", "Selected"
+  and "Check, save". They lie below the room, and at the right edge when the phone lies on its side.
 - **The rules stay in PHP.** The classes of `src/` run unchanged in the browser, by PHP as WebAssembly in a worker.
-  [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the wall and writes the file.
+  [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the rig and writes the file.
   The JavaScript in [`web/`](web) draws it and previews a cabinet while it is dragged.
 - **A stage is a width, a height and a number of stacks.** The page draws every shape of a
   [`stack`](docs/scenes.md#stack) that fits, by the rules of `scene:stack`, and the drawing you press opens.
 - **A listed rig opens ready solved.** The build has solved it already, and its drawing comes from the same answer.
   The list hides what is bigger than the stage. A searched rig and a file of your own are solved in the page.
-- **The person for scale walks.** Drag it to put it somewhere, or press it to see the wall with its eyes. It runs, jumps,
+- **The person for scale walks.** Drag it to put it somewhere, or press it to see the rig with its eyes. It runs, jumps,
   crouches, lies down, slides, and climbs onto a stack. "Controls" in the corner of the room lists the keys. A game pad
   and two thumbs on a phone do it too, and a pad also moves the view outside the walk. The movement is in
   [`web/src/body.js`](web/src/body.js), without any drawing.
@@ -239,20 +243,22 @@ change and saves the wall as a new scene file.
 - **The settings hold the field of view, the graphics and how one looks around**, and the browser
   keeps them. "Fast" draws at most one pixel per point, leaves out shadows and mirror, and asks a laptop with two graphics
   cards for the smaller one. From the next visit on it also leaves edges rough.
-- **In a lobby several people build at one wall**, up to 16. Each page solves its own edits. The server in
-  [`lobby/`](lobby) only passes the walls on and says who was first. The page of whoever was second repeats the edit on
-  the newer wall. Everybody has a colour: the others see it as a frame around what one has selected, and as a figure
-  while one walks. No names, no chat, and nothing is stored on a disk. "Earlier wall" brings back one that was replaced.
-- **The open lobby takes everybody**, and more than 16 people get another one. Its wall starts afresh an hour after its
+  The field of view follows the shape of the room by [`web/src/angle.js`](web/src/angle.js): an upright phone opens
+  further up, so that it sees enough to the sides.
+- **In a lobby several people build at one rig**, up to 16. Each page solves its own edits. The server in
+  [`lobby/`](lobby) only passes the rigs on and says who was first. The page of whoever was second repeats the edit on
+  the newer rig. Everybody has a colour: the others see it as a frame around what one has selected, and as a figure
+  while one walks. No names, no chat, and nothing is stored on a disk. "Earlier rig" brings back one that was replaced.
+- **The open lobby takes everybody**, and more than 16 people get another one. Its rig starts afresh an hour after its
   first item, and two minutes after the last person has left.
 - **A private lobby takes who has a link**, and the link says what one can do there. An editor builds. A player walks
   through the room and changes nothing. A spectator looks, and nobody sees where. Whoever made the lobby gives out the
-  links and can close it, which ends them. The wall stays until nobody was there for a day. After that, or after a
+  links and can close it, which ends them. The rig stays until nobody was there for a day. After that, or after a
   restart of the server, the same links work again as soon as the owner comes back with the same browser.
 - **Tipping is not checked**, and neither is load or what holds a hanging item. A turned item is judged by the box
   around it, so one that barely stands can pass. The page says so too.
-- **A saved wall holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim
-  points of an opened scene stay in that scene's file. A wall that should stay is committed under `scenes/_solo/`,
+- **A saved rig holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim
+  points of an opened scene stay in that scene's file. A rig that should stay is committed under `scenes/_solo/`,
   with its `id` set to the name of the file.
 
 ```bash

@@ -105,5 +105,6 @@ notes: |
 
   Its passive crossover is a third-order Butterworth at 6.5 kHz, the M2122's MF/HF split. The design of 2026-12-16 has
   L2 0.29 mH, C3 4.08 uF and L3 0.10 mH for the mid driver, and C1 4.08 uF, L1 0.07 mH and C2 12.24 uF for the two HF
-  drivers in parallel (4 Ohm). Those sit in reversed polarity behind an L-pad of -5 dB (1.75 Ohm series, 5.14 Ohm
-  shunt, 20 W wirewound). Whether the built board matches it is open, see SPEC-5.
+  drivers in parallel (4 Ohm). Those sit in reversed polarity. The design also had an L-pad of -5 dB, which the
+  owner dropped on 2026-12-30, and the measurements until then were made with it. Whether the built board matches the
+  design is open, see SPEC-5.

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { opened } from './angle.js';
 import { GRID_M } from './drag.js';
 import { createCrowd, createFigure } from './figure.js';
 import { RIM, createStyles } from './styles.js';
@@ -136,8 +137,8 @@ function orthographic(position, up) {
 }
 
 /**
- * @param {{fov: number, fast: boolean, walk: number, speed: number, turned: boolean}} settings the field of view from bottom
- *     to top in degrees, whether speed counts more than looks, and the three of the walk
+ * @param {{fov: number, fast: boolean, walk: number, speed: number, turned: boolean}} settings the field of view in
+ *     degrees as `opened` takes it, whether speed counts more than looks, and the three of the walk
  * @throws {Error} when the browser has no WebGL 2
  */
 export function createRoom(canvas, settings) {
@@ -223,6 +224,13 @@ export function createRoom(canvas, settings) {
     }
     views.room.controls.maxPolarAngle = Math.PI / 2;
 
+    /** Sets how far both views with depth open, which hangs on the settings and on the shape of the room. */
+    const open = () => {
+        perspective.fov = opened(settings.fov, perspective.aspect);
+        perspective.updateProjectionMatrix();
+        walk.set(settings);
+    };
+
     new ResizeObserver(() => {
         const { clientWidth: width, clientHeight: height } = canvas;
         // Another one when somebody has zoomed the page.
@@ -236,6 +244,7 @@ export function createRoom(canvas, settings) {
             }
             camera.updateProjectionMatrix();
         }
+        open();
         whole ? room.fit() : draw();
     }).observe(canvas);
 
@@ -306,9 +315,7 @@ export function createRoom(canvas, settings) {
             settings = changed;
             sharpen();
             styles.simplify(settings.fast);
-            perspective.fov = settings.fov;
-            perspective.updateProjectionMatrix();
-            walk.set(settings);
+            open();
             whole ? room.fit() : draw();
         },
         /**
@@ -496,7 +503,7 @@ export function createRoom(canvas, settings) {
             const far = Math.max(0.001, camera.position.distanceTo(controls.target));
             /** How much faster than the distance would have it, for a speed in metres per second and metre of distance. */
             const faster = (speed) => (camera === perspective ? Math.max(1, PAD_SLOWEST_M_S / (speed * far)) : 1);
-            const seen = 2 * Math.tan(THREE.MathUtils.degToRad(settings.fov / 2));
+            const seen = 2 * Math.tan(THREE.MathUtils.degToRad(perspective.fov / 2));
             const pixels = PAD_PIXELS_S * faster(PAD_PIXELS_S * seen / canvas.clientHeight);
             // Half way there the stick does a quarter, to aim well.
             const [aside, up] = pad.left.map((value) => value * Math.hypot(...pad.left) * pixels * pad.seconds);
@@ -587,7 +594,7 @@ export function createRoom(canvas, settings) {
             const radius = box.getSize(new THREE.Vector3()).length() / 2;
             for (const { camera, controls, from } of Object.values(views)) {
                 const narrow = Math.min(1, camera.aspect);
-                const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(settings.fov / 2)) * narrow);
+                const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(perspective.fov / 2)) * narrow);
                 camera.position.copy(centre).addScaledVector(from, camera.isOrthographicCamera ? 50 : radius / Math.sin(half));
                 camera.zoom = camera.isOrthographicCamera ? HALF_VIEW_M * narrow / radius : 1;
                 camera.updateProjectionMatrix();

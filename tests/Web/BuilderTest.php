@@ -274,8 +274,8 @@ final class BuilderTest extends TestCase
         $wide = self::arranged(['sub-cube' => 6, 'cube' => 2], 4.5, 3.0, 1);
         $narrow = self::arranged(['sub-cube' => 6, 'cube' => 2], 3.2, 3.0, 1);
 
-        self::assertSame(['Pyramid wall', 'Mixed wall'], array_column($wide, 'name'));
-        self::assertSame(['Pyramid wall'], array_column($narrow, 'name'));
+        self::assertSame(['Pyramid rig', 'Mixed rig'], array_column($wide, 'name'));
+        self::assertSame(['Pyramid rig'], array_column($narrow, 'name'));
         self::assertSame([8, 8], array_map(static fn (array $wall): int => count($wall['rows']), $wide));
         self::assertSame([[], []], array_column($wide, 'faults'));
         self::assertSame([3.0, 3.0], array_map(static fn (array $wall): float => $wall['totals']['height_m'], $wide));
@@ -324,7 +324,7 @@ final class BuilderTest extends TestCase
         $file = self::builder()->answer(['action' => 'write', 'rows' => $rows, 'name' => ' ']);
         $wall = self::builder()->answer(['action' => 'open', 'text' => $file['text']]);
 
-        self::assertMatchesRegularExpression('/^wall-[0-9a-f]{12}\.yaml$/', $file['file']);
+        self::assertMatchesRegularExpression('/^rig-[0-9a-f]{12}\.yaml$/', $file['file']);
         self::assertSame($wall['name'].'.yaml', $file['file'], 'an unnamed wall is called after its file');
         self::assertSame($rows, $wall['rows']);
     }

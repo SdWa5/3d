@@ -13,6 +13,7 @@
  * What the mouse, the wheel and the other keys ask for is done elsewhere, see person.js and hands.js.
  */
 import * as THREE from 'three';
+import { opened } from './angle.js';
 import { createBody } from './body.js';
 import { ask, wish } from './keys.js';
 import { buzz } from './pad.js';
@@ -49,7 +50,7 @@ const sum = (pairs) => pairs.reduce(([x, y], [dx, dy]) => [x + dx, y + dy], [0, 
 
 /**
  * @param {{figure: THREE.Object3D, wall: THREE.Group, draw: () => void, end: () => void, act: (what: string, value?: number) => void}} room
- * @param {{walk: number, speed: number, turned: boolean}} settings the view from bottom to top in degrees, how fast one looks
+ * @param {{walk: number, speed: number, turned: boolean}} settings the view in degrees as `opened` takes it, how fast one looks
  *     around, and whether up looks down
  */
 export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
@@ -90,7 +91,7 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
         const soon = 1 - Math.exp(-seconds * 12);
         const steps = !['fall', 'slide', 'hang', 'climb'].includes(doing) && speed > 0.3;
         const lively = calm.matches ? 0 : 1;
-        const wide = settings.walk + lively * WIDER_DEG * THREE.MathUtils.clamp((speed - 3) / 4, 0, 1);
+        const wide = opened(settings.walk, camera.aspect) + lively * WIDER_DEG * THREE.MathUtils.clamp((speed - 3) / 4, 0, 1);
         const weight = doing === 'hang' && was !== 'hang' ? 5 : landed > 3 ? landed : 0;
         [eyes, was] = [height, doing];
         walked += speed * seconds * Math.PI / STRIDE_M;
@@ -356,7 +357,7 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
         free: body.free,
         set(changed) {
             settings = changed;
-            camera.fov = settings.walk;
+            camera.fov = opened(settings.walk, camera.aspect);
             camera.updateProjectionMatrix();
         },
         /** Puts the person on what is below, after the wall has changed. Who walks falls there. */

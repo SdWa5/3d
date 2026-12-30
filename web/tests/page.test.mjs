@@ -183,7 +183,7 @@ test('speakers are arranged for a stage, and each drawing opens its own wall', a
     await device('Achenbach').click();
     await wall(1);
     assert.equal(await number.inputValue(), '12');
-    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 13 speakers');
+    assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 13 speakers');
     page.once('dialog', (dialog) => dialog.accept());
 
     const seen = new Set();
@@ -191,7 +191,7 @@ test('speakers are arranged for a stage, and each drawing opens its own wall', a
         assert.equal(await entry.locator('rect').count(), 13, 'twelve speakers and the person');
         const [width, height] = (await entry.locator('small').textContent()).match(/[\d.]+/g).map(Number);
         await entry.click();
-        await page.waitForFunction((name) => document.getElementById('name').value === name, (await entry.textContent()).replace(/wall.*/, 'wall'));
+        await page.waitForFunction((name) => document.getElementById('name').value === name, (await entry.textContent()).replace(/ rig.*/, ' rig'));
         const opened = await wall(12);
         assert.ok(Math.abs(opened.width - width) < 0.06 && Math.abs(opened.height - height) < 0.06, 'the drawing says another size');
         seen.add((await page.locator('#room').screenshot()).toString('base64'));
@@ -210,7 +210,7 @@ test('speakers that do not fit the stage are refused with a reason, and the wall
     await page.locator('#devices input[name="flexy-folded-horn-hybrid"]').fill('9.5');
     // Once a search has taken the field away, the browser does not check its number any more.
     await page.locator('#device-search').fill('truss');
-    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 9 speakers');
+    assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 9 speakers');
     await press('arrange');
     await shows('status', 'These speakers do not fit on 1 × 1 m');
     await wall(1);
@@ -252,7 +252,7 @@ test('the speakers that are arranged are those of the press, however long PHP ta
     const drawing = page.locator('#walls button').first();
     await drawing.waitFor();
     assert.equal(await drawing.locator('rect').count(), 6, 'four Flexys, one Achenbach and the person');
-    assert.equal(await page.locator('#arrange').textContent(), 'Arrange 8 speakers');
+    assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 8 speakers');
 });
 
 test('the list shows drawings of the rigs that fit the stage, and the search finds all by words', async () => {
@@ -340,12 +340,12 @@ test('the room keeps its size when there is something to check, which the button
     await bar.click();
     const closed = await bar.boundingBox();
     assert.ok(open.width < 50 && closed.width > 100, `${open.width}, ${closed.width}`);
-    assert.equal(await bar.innerText(), 'Wall, 1 to check');
+    assert.equal(await bar.innerText(), 'Your rig, 1 to check');
 });
 
 test('the buttons of the bars stand where their bars open', async () => {
     const boxes = (...places) => Promise.all(places.map((place) => page.locator(place).boundingBox()));
-    for (const [width, height] of [[1280, 800], [1024, 768], [844, 390]]) {
+    for (const [width, height] of [[1280, 800], [1024, 768]]) {
         await size(width, height);
         const [left, right, tools, room] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#tools', '#middle');
         near(left.x / 100, room.x / 100);
@@ -355,12 +355,63 @@ test('the buttons of the bars stand where their bars open', async () => {
     }
     for (const [width, height] of [[820, 1180], [390, 844], [320, 568]]) {
         await size(width, height);
-        const [left, right, view, bar] = await boxes('nav [aria-controls=left]', 'nav [aria-controls=right]', '#view', '#left');
-        near(left.width / 100, right.width / 100);
-        near((left.x + left.width) / 100, right.x / 100);
-        assert.ok(left.y === right.y && left.y >= view.y + view.height - 1, 'not below the room');
-        near((left.y + left.height) / 100, bar.y / 100);
+        const [tabs, view, bar] = await boxes('#tabs', '#view', '#left');
+        assert.ok(tabs.y >= view.y + view.height - 1, 'not below the room');
+        near((tabs.y + tabs.height) / 100, bar.y / 100);
     }
+    for (const [width, height] of [[844, 390], [667, 375], [568, 320]]) {
+        await size(width, height);
+        const [tabs, view, bar] = await boxes('#tabs', '#view', '#left');
+        near((tabs.x + tabs.width) / 100, width / 100);
+        near((bar.x + bar.width) / 100, tabs.x / 100);
+        assert.ok(bar.x >= view.x + view.width - 1, 'not beside the room');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wider than the window');
+    }
+});
+
+test('where only one bar has room, four tabs show a part each on the same side', async () => {
+    const tab = (name) => page.locator(`#tabs [data-tab=${name}]`);
+    const parts = () => page.$$eval('#left > details, #right > details, #opening', (all) => all.filter((part) => part.getClientRects().length > 0).map(({ id }) => id));
+    for (const [width, height] of [[390, 844], [844, 390]]) {
+        await size(width, height);
+        const places = new Set();
+        for (const [name, expected] of Object.entries({
+            rigs: ['of-stage', 'of-rigs'], devices: ['of-devices'], selected: ['of-selected'], rig: ['of-checks', 'of-stock', 'opening'],
+        })) {
+            await tab(name).click();
+            assert.deepEqual(await parts(), expected);
+            assert.equal(await tab(name).getAttribute('aria-pressed'), 'true');
+            assert.equal(await page.locator('#tabs [aria-pressed=true]').count(), 1);
+            const { x, y, width: wide } = await page.locator('main > section:is(#left, #right):not([hidden])').boundingBox();
+            places.add(`${x}, ${y}, ${wide}`);
+        }
+        assert.equal(places.size, 1, 'the bar jumps from one place to another');
+        // The open one hides its bar.
+        await tab('rig').click();
+        assert.deepEqual(await parts(), []);
+        assert.equal(await page.locator('#tabs [aria-pressed=true]').count(), 0);
+        await tab('devices').click();
+    }
+
+    // What a number of speakers still needs, and what comes of it, is under another tab.
+    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
+    await number.fill('4');
+    await number.press('Enter');
+    assert.deepEqual(await parts(), ['of-stage', 'of-rigs']);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'stage-width');
+    await page.locator('#stage-width').fill('6');
+    await page.locator('#stage-height').fill('3');
+    await tab('devices').click();
+    await number.press('Enter');
+    await page.locator('#walls button').first().click();
+    await wall(4);
+
+    // A part that was folded opens with its tab, and so do the fields with a press on an item.
+    await tab('selected').click();
+    await page.locator('#of-selected summary').click();
+    await tab('devices').click();
+    await tab('selected').click();
+    assert.equal(await page.locator('#x').isVisible(), true);
 });
 
 test('the whole wall stays in sight when the room changes its size, until somebody moves the view', async () => {
@@ -424,7 +475,7 @@ test('a narrow or upright window shows one bar at a time, and the buttons for an
     assert.deepEqual(await shown(), ['right']);
     const [bar, field] = await Promise.all(['right', 'x'].map((id) => page.locator(`#${id}`).boundingBox()));
     assert.ok(field.y >= bar.y && field.y + field.height <= bar.y + bar.height, 'the fields are out of sight');
-    await page.locator('nav [aria-controls=right]').click();
+    await page.locator('#tabs [data-tab=selected]').click();
     assert.deepEqual(await shown(), ['quick']);
     await page.locator('[data-press=tip]').click();
     await page.waitForFunction(() => document.getElementById('roll').value === '90');
@@ -435,9 +486,8 @@ test('whatever can be pressed is there, on a screen and on a phone', async () =>
     await wall(1);
     for (const [width, height] of [[1280, 800], [844, 390], [390, 844]]) {
         await size(width, height);
-        for (const bar of ['right', 'left']) {
-            const button = page.locator(`nav [aria-controls=${bar}]`);
-            if (await button.getAttribute('aria-expanded') === 'false') {
+        for (const button of await page.locator('nav > button:visible, #tabs button:visible').all()) {
+            if ([await button.getAttribute('aria-expanded'), await button.getAttribute('aria-pressed')].includes('false')) {
                 await button.click();
             }
             assert.deepEqual(await missing(), []);
@@ -567,8 +617,8 @@ test('the field of view and the graphics are set, stay for the next visit and go
     await page.locator('[popovertarget=settings]').click();
     await page.locator('#settings [type=reset]').click();
     await page.waitForFunction(() => document.getElementById('room').width === 2 * document.getElementById('room').clientWidth);
-    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['40', 'pretty']);
-    assert.equal(await page.locator('[name=degrees]').textContent(), '40°');
+    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['50', 'pretty']);
+    assert.equal(await page.locator('[name=degrees]').textContent(), '50°');
 });
 
 test('info and settings lie inside the window, also on a phone', async () => {
@@ -1017,6 +1067,15 @@ test('what was removed takes no presses any more, and no other item gets its num
     assert.equal(await value('yaw'), 0);
 });
 
+test('every control says what it does', async () => {
+    await openRig();
+    await wall('[1-9][0-9]*');
+    // A field gets it from its label.
+    const silent = await page.evaluate(() => [...document.querySelectorAll('button, input, select, summary')]
+        .filter((element) => !element.closest('[title]:not([title=""])')).map((element) => element.outerHTML.slice(0, 120)));
+    assert.deepEqual(silent, []);
+});
+
 test('leaving asks as soon as something has changed, until it is saved', async () => {
     const asks = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
     assert.equal(await asks(), false);
@@ -1041,7 +1100,7 @@ test('two items in one place are named, also by the button of the bar, and press
     await wall(2);
     await press('tip');
     await faults(1);
-    assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Wall, 1 to check');
+    assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Your rig, 1 to check');
     await page.locator('#faults button').click();
     assert.equal(await page.locator('#cabinet').inputValue(), 'p1');
 
@@ -1076,7 +1135,7 @@ test('a tower is extended within its range, and what hangs moves up in the front
         const download = page.waitForEvent('download');
         await press('save');
         assert.match(await readFile(await (await download).path(), 'utf8'), new RegExp(`extend_to_m: ${height}\\b`));
-        await shows('status', `${said}wall-.* built once more`);
+        await shows('status', `${said}rig-.* built once more`);
     }
     await press('remove');
     await wall(0);

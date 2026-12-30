@@ -1,12 +1,12 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
-import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
+import { connectBars, fullScreen, showFields, showTab, toggleBar } from './bars.js';
 import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { createHands } from './hands.js';
 import { raised, stepped } from './height.js';
 import { colorOf, createLobby } from './lobby.js';
-import { button, card, has, items } from './lists.js';
+import { button, card, has, items, OPENS } from './lists.js';
 import { connectLooks, give } from './looks.js';
 import { lying, tipped, wayOf } from './lying.js';
 import { readable } from './names.js';
@@ -162,7 +162,7 @@ async function catchUp(solved, signal) {
         lobby.show(news);
         if (answer === null) {
             // The reason of PHP can hold whatever a stranger has written, so it stays unsaid.
-            throw new Error('Somebody in the lobby has sent a wall that cannot be built. The next change puts up yours');
+            throw new Error('Somebody in the lobby has sent a rig that cannot be built. The next change puts up yours');
         }
         isAnother ? replace(answer) : show(answer);
     }
@@ -241,7 +241,7 @@ async function run(doing, request, use, opens = null) {
 /** Whether the wall belongs to others who only let one look at it. Then it says so. */
 function isLocked() {
     if (!lobby.mayBuild) {
-        mention('Only editors change this wall');
+        mention('Only editors change this rig');
     }
 
     return !lobby.mayBuild;
@@ -262,9 +262,9 @@ async function edit(id, change, shown = {}) {
     const mine = { id, ...shown };
     const meant = walls;
     edits.add(mine);
-    await run('Checking the wall …', () => {
+    await run('Checking the rig …', () => {
         if (walls !== meant) {
-            throw new Error('Somebody in the lobby has put up another wall');
+            throw new Error('Somebody in the lobby has put up another rig');
         }
 
         return { action: 'edit', rows: wall.rows, change: { ...change(), id } };
@@ -427,7 +427,7 @@ function open(name, read, key = Symbol(name)) {
     const [current] = opening();
     const isKept = lobby.isShared ? wall.rows.length === 0 : !unsaved && edits.size === 0;
     if (key === current?.opens || (!current && !isKept
-        && !window.confirm(lobby.isShared ? 'Replace the wall for everybody in the lobby?' : 'Discard this wall?'))) {
+        && !window.confirm(lobby.isShared ? 'Replace the rig for everybody in the lobby?' : 'Discard this rig?'))) {
         return;
     }
 
@@ -466,7 +466,8 @@ function arrange() {
     // What is typed from now on is for the next time.
     const numbers = new Map(typed);
     items($('walls'), []);
-    run(`Arranging for ${width_m} × ${height_m} m …`, () => ({
+    showTab('rigs');
+    run(`Looking for rigs for ${width_m} × ${height_m} m …`, () => ({
         action: 'arrange', speakers: Object.fromEntries(speakers(numbers)), stage: { width_m, height_m, stacks },
     }), ({ walls }) => {
         items($('walls'), walls.map((answer) => card(answer, answer, () => open(answer.name, async () => answer), deviceOf)));
@@ -496,7 +497,7 @@ function show(answer) {
     items($('faults'), faults.slice(0, MOST_FAULTS).map((fault) => button(fault.message, () => {
         choose(fault.placements[0]);
         showFields();
-    })));
+    }, 'Selects the item')));
     const numbers = gear(typed);
     document.querySelectorAll('#devices input').forEach((field) => {
         // One that somebody types in stays as it is.
@@ -534,7 +535,7 @@ function mark() {
 
 /** Offers what this page can change now. */
 function allow() {
-    $('left').inert = !lobby.mayBuild;
+    $('left').inert = $('opening').inert = !lobby.mayBuild;
     $('fields').disabled = $('quick').hidden = !lobby.mayBuild || selected === null;
     $('undo').disabled = !lobby.mayBuild || past.length === 0;
 }
@@ -602,7 +603,8 @@ function listDevices() {
     // What the wall is made of comes first, so its numbers are at hand.
     found.sort((a, b) => numbers.has(b.id) - numbers.has(a.id));
     items($('devices'), found.length === 0 ? ['Nothing found'] : found.map((device) => {
-        const entry = button(`${device.name}, ${device.weight_kg} kg`, () => (person.isWalking ? hands.take(device) : add(device)));
+        const entry = button(`${device.name}, ${device.weight_kg} kg`, () => (person.isWalking ? hands.take(device) : add(device)),
+            'Puts it beside your rig, in a walk into your hand. Drag it to choose the place');
         entry.draggable = true;
         entry.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', device.id));
         if (device.category !== 'speaker') {
@@ -611,6 +613,7 @@ function listDevices() {
 
         const number = Object.assign(document.createElement('input'), {
             type: 'number', min: 0, max: 99, name: device.id, value: numbers.get(device.id) ?? 0, ariaLabel: `Number of ${device.name}`,
+            title: 'How many you have, for "Suggest a rig"',
         });
         // Part of the form, so the browser checks it, and Enter arranges.
         number.setAttribute('form', 'stage');
@@ -628,7 +631,7 @@ const speakers = (numbers) => [...gear(numbers)].filter(([device, count]) => cou
 
 function countSpeakers() {
     const count = speakers(typed).reduce((sum, [, number]) => sum + number, 0);
-    $('arrange').textContent = `Arrange ${count} ${count === 1 ? 'speaker' : 'speakers'}`;
+    $('arrange').textContent = `Suggest with ${count} ${count === 1 ? 'speaker' : 'speakers'}`;
     $('arrange').disabled = count === 0;
 }
 
@@ -642,7 +645,7 @@ function listRigs() {
     items($('rigs'), [
         ...found.slice(0, 100).map((rig) => (rig.totals
             ? card(rig, solved.get(rig.file), () => openRig(rig), deviceOf)
-            : button(rig.name, () => openRig(rig)))),
+            : button(rig.name, () => openRig(rig), OPENS))),
         found.length > 100 && `${found.length - 100} more, search for them`,
         wanted === '' && found.length < listed.length && `${listed.length - found.length} are bigger than the stage`,
         wanted !== '' && found.length === 0 && 'Nothing found',
@@ -1039,7 +1042,7 @@ try {
     warm();
     connectDoors(lobby, {
         hasOwn: () => unsaved || edits.size > 0,
-        clear: () => open('an empty wall', async () => ({ action: 'solve', rows: [] })),
+        clear: () => open('an empty rig', async () => ({ action: 'solve', rows: [] })),
     });
 } catch (error) {
     say(`The builder did not start. Reload the page to try again. (${error.message})`);

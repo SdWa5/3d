@@ -54,17 +54,17 @@ def height(decibels):
     return LOW - (LOW - TOP) * (decibels - QUIETEST) / (LOUDEST - QUIETEST)
 
 
-def curve(parts, load, colour, width=3, opacity=1):
+def curve(parts, load, colour):
     points = (f"{across(hz):.1f} {height(level(parts, load, hz)):.1f}" for hz in FREQUENCIES)
 
     return (f'<path d="M{"L".join(points)}" clip-path="url(#plot)" fill="none" stroke="{colour}" '
-            f'stroke-width="{width}" stroke-opacity="{opacity}" stroke-linejoin="round"/>')
+            'stroke-width="3" stroke-linejoin="round"/>')
 
 
 def graph(page, suffix):
-    """Both ways, and HF also without its L-pad, because that one meets MF where the crossover parts them."""
+    """Both ways, which meet where the crossover parts them."""
     rows, loads, middle = read(page)
-    (low_pass,), (high_pass, pad) = rows["MF"], rows["HF"]
+    (low_pass,), (high_pass,) = rows["MF"], rows["HF"]
     ink, ground = COLOURS[suffix]["ink"], COLOURS[suffix]["ground"]
     speaker = re.search(r"^# (.+)$", page, re.MULTILINE)[1]
     said = f"Voltage at the drivers, calculated with {loads['MF']} Ω for MF and {loads['HF']} Ω for HF."
@@ -74,7 +74,6 @@ def graph(page, suffix):
         text(LEFT - 8, 22, "dB", "end"),
         key(LEFT, 22, BLUE, "MF"),
         key(LEFT + 86, 22, ORANGE, "HF"),
-        key(LEFT + 172, 22, ORANGE, "HF without its L-pad", 2, 0.5),
     ]
     for decibels in range(QUIETEST, LOUDEST, 10):
         if decibels > QUIETEST:
@@ -86,8 +85,7 @@ def graph(page, suffix):
         parts.append(text(across(hz), LOW + 24, words, "middle"))
     parts += [
         f'<path d="M{across(middle):.1f} {TOP}V{LOW}" stroke="{ink}" stroke-dasharray="4 4"/>',
-        curve(high_pass, loads["HF"], ORANGE, 2, 0.5),
-        curve(high_pass + pad, loads["HF"], ORANGE),
+        curve(high_pass, loads["HF"], ORANGE),
         curve(low_pass, loads["MF"], BLUE),
         f'<g stroke="{ground}" stroke-width="6" paint-order="stroke">',
         text(across(middle), LOW - 12, f"{middle / 1000:g} kHz", "middle"),
