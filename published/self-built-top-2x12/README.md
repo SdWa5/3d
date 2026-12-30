@@ -42,7 +42,6 @@ channel between MF and HF. These are the values of its design. The built board h
 |--------|-------------------------------------|
 | MF, low-pass for 8 Ω | 0.29 mH in series, 4.08 µF across, 0.10 mH in series |
 | HF, high-pass for 4 Ω, with both drivers in parallel | 4.08 µF in series, 0.07 mH across, 12.24 µF in series |
-| HF, L-pad of −5 dB behind the high-pass | 1.75 Ω in series, 5.14 Ω across, both 20 W wirewound |
 
 ![Circuit diagram of the crossover](circuit.svg)
 
@@ -53,6 +52,8 @@ The curves are calculated from these parts. They show the voltage at the drivers
 The HF drivers are connected with reversed polarity. The cabinet has two NL4 sockets.
 
 ## Measurements
+
+All of them were made with an earlier crossover, whose design made the HF drivers 5 dB quieter.
 
 On 2026-12-17 it played in a hall on the same spot as two factory M2122 and through the same filters, still without
 its printed HF horns. Up to 2.5 kHz every third-octave band was within about 2 dB of the factory tops, and from 3.15 to

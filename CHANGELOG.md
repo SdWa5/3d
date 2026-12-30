@@ -114,6 +114,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Speaker Simulator 5: the field of view follows the shape of the room, so an upright phone sees more to the sides. It
   starts at 50° for the camera and 75° for a walk.
 
+## [0.192.1] - 2026-12-30
+
+### Changed
+
+- `published/self-built-top-2x12/`, its spec: the crossover without its L-pad, table, circuit diagram and graph
+- `tools/enclosures/circuit.py`, `crossover.py`: they draw a crossover without an L-pad
+- `TODO.md`: the HF limiter of the self-built top, and faders and the width in WEB-25
+
 ## [0.192.0] - 2026-12-30
 
 ### Added
