@@ -9,15 +9,18 @@
  *
  * On a game pad the left stick walks and the right one looks. Pushed ahead twice the left one runs, as in Minecraft, and pressed
  * in as well, which not every browser tells of every pad. A jumps and B crouches, or lies down when it is held. See pad.js.
+ *
+ * What the mouse, the wheel and the other keys ask for is done elsewhere, see person.js and hands.js.
  */
 import * as THREE from 'three';
 import { createBody } from './body.js';
+import { wish } from './keys.js';
 import { buzz } from './pad.js';
 
 const LOOK_RAD_S = 2;
 /** Of the right stick at its rim, across and up. Half way there it is a quarter, to aim well. */
 const PAD_RAD_S = [3.2, 2.2];
-/** Two pushes ahead that begin within this time run. */
+/** Two pushes ahead that begin within this time run, and a second press of the mouse within it belongs to a double click. */
 const TWICE_MS = 500;
 const RADIANS_PER_PIXEL = 0.003;
 /** A finger this far from where it went down walks at full speed, and half as far again it runs. */
@@ -35,15 +38,21 @@ const WALKS = {
 };
 const LOWER = { KeyC: 'crouch', KeyX: 'lie' };
 const LOOKS = { KeyI: [0, 1], KeyK: [0, -1], KeyJ: [-1, 0], KeyL: [1, 0] };
+/** Beside the arrow keys, for who has no mouse. */
+const ACTS = { Enter: 'place', Backspace: 'remove', Delete: 'remove' };
+/** Of the mouse, by number. */
+const BUTTONS = ['remove', 'take', 'place'];
+/** One notch of a mouse wheel is at least this much, on a touchpad it adds up. */
+const WHEEL_PX = 40;
 
 const sum = (pairs) => pairs.reduce(([x, y], [dx, dy]) => [x + dx, y + dy], [0, 0]);
 
 /**
- * @param {{figure: THREE.Object3D, wall: THREE.Group, draw: () => void, end: () => void, help: () => void}} room
+ * @param {{figure: THREE.Object3D, wall: THREE.Group, draw: () => void, end: () => void, act: (what: string, value?: number) => void}} room
  * @param {{walk: number, speed: number, turned: boolean}} settings the view from bottom to top in degrees, how fast one looks
  *     around, and whether up looks down
  */
-export function createWalk(canvas, { figure, wall, draw, end, help }, settings) {
+export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
     const camera = new THREE.PerspectiveCamera(settings.walk, 1, 0.05, 200);
     camera.up.set(0, 0, 1);
     const place = figure.position;
@@ -55,6 +64,8 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
     /** What the view gets from the body: height of the eyes, sway of the steps, dip of a landing with its speed, tilt. */
     let [eyes, walked, sway, dip, dips, tilt, was] = [0, 0, 0, 0, 0, 0, 'stand'];
     let listening = null;
+    /** When the walk began, whether it waits while the mouse is free, and how far the wheel has turned. */
+    let [began, paused, rolled] = [0, false, 0];
     /** The sticks of a game pad, and whether the left one was pressed to run. */
     let [left, right, dash] = [[0, 0], [0, 0], false];
     /** When the stick was last pushed ahead, and whether it has rested since. */
@@ -135,28 +146,38 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
 
     /** Catches the mouse. Refused, for example right after Escape, it stays visible and looks while its button is held. */
     const grab = () => {
+        paused = false;
         canvas.focus();
         // Granted after the walk is over, it goes at once.
         Promise.resolve(canvas.requestPointerLock()).then(() => listening ?? document.exitPointerLock(), () => {});
     };
     const still = (event) => event.preventDefault();
+    /** Whether a double click began the walk with its first press. The second one must not remove what stands ahead. */
+    const doubled = ({ timeStamp }) => timeStamp - began < TWICE_MS;
 
     const listeners = [
         // Before everything else on the page, so that no key means two things while somebody walks.
         [document, 'keydown', (event) => {
+            if (paused) {
+                if (event.code === 'Escape') {
+                    end();
+                }
+
+                return;
+            }
             runs = event.shiftKey;
+            const what = wish(event);
+            const isShortcut = event.ctrlKey || event.altKey || event.metaKey;
             // Those of the browser stay with it, such as F5 and F11, and a field keeps what is typed into it.
-            if (event.ctrlKey || event.altKey || event.metaKey || /^F\d+$/.test(event.code) || event.target.matches('input, select')) {
+            if (!what && (isShortcut || /^F\d+$/.test(event.code) || event.target.matches('input, select'))) {
                 return;
             }
             event.stopPropagation();
             event.preventDefault();
             if (event.code === 'Escape') {
                 end();
-            } else if (event.code === 'KeyH') {
-                if (!event.repeat) {
-                    help();
-                }
+            } else if (isShortcut) {
+                act(what);
             } else if (event.code in LOWER) {
                 if (!event.repeat) {
                     duck(LOWER[event.code]);
@@ -168,6 +189,8 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
                     keys.add('tap');
                 }
                 go();
+            } else if (!event.repeat) {
+                /^Digit\d$/.test(event.code) ? act('choose', event.code.at(-1) - 1) : act(what ?? ACTS[event.code]);
             }
         }],
         [document, 'keyup', ({ code, shiftKey }) => {
@@ -175,14 +198,25 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
             keys.delete(code);
         }],
         [canvas, 'blur', () => keys.clear()],
-        [document, 'pointerlockchange', () => document.pointerLockElement ?? end()],
+        [document, 'pointerlockchange', () => document.pointerLockElement ?? (paused || end())],
         [canvas, 'contextmenu', still],
         [canvas, 'paste', still],
         [canvas, 'beforeinput', still],
+        // Not pointerdown, which stays away while another button is held.
         [canvas, 'mousedown', (event) => {
             event.preventDefault();
             if (document.pointerLockElement !== canvas) {
                 grab();
+            } else if (!doubled(event)) {
+                act(BUTTONS[event.button]);
+            }
+        }],
+        [canvas, 'wheel', (event) => {
+            event.preventDefault();
+            rolled += event.deltaY;
+            if (Math.abs(rolled) >= WHEEL_PX) {
+                act('next', Math.sign(rolled));
+                rolled = 0;
             }
         }],
         [canvas, 'pointerdown', (event) => {
@@ -191,7 +225,7 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
             if (touches) {
                 // Else a tap comes a second time, as a mouse.
                 event.preventDefault();
-            } else if (document.pointerLockElement === canvas) {
+            } else if (document.pointerLockElement === canvas || doubled(event)) {
                 return;
             }
             pointers.set(event.pointerId, { touches, walks: touches && event.clientX < left + width / 2, x: 0, y: 0, last: event });
@@ -227,6 +261,7 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
         camera,
         start(towards) {
             listening = new AbortController();
+            began = performance.now();
             listeners.forEach(([target, name, hear]) => target.addEventListener(name, hear, { signal: listening.signal, capture: true }));
             turn = Math.atan2(towards.x - place.x, towards.y - place.y);
             figure.visible = false;
@@ -240,9 +275,24 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
                 grab();
             }
         },
+        /** Waits until `resume` or a press into the room, also when the mouse is let go. Returns whether somebody was walking. */
+        pause() {
+            const walks = listening !== null && !paused;
+            paused ||= walks;
+            keys.clear();
+
+            return walks;
+        },
+        resume() {
+            paused = false;
+            if (listening && canvas.isContentEditable) {
+                grab();
+            }
+        },
         stop() {
             listening?.abort();
             listening = null;
+            [paused, rolled] = [false, 0];
             [left, right, dash] = [[0, 0], [0, 0], false];
             keys.clear();
             pointers.clear();
@@ -256,6 +306,11 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
         },
         /** Takes what a game pad does. */
         steer(pad) {
+            if (paused) {
+                [left, right] = [[0, 0], [0, 0]];
+
+                return;
+            }
             [left, right] = [pad.left, pad.right];
             const walks = left.some((value) => value !== 0);
             const again = walks && rested && left[1] > 0.7;
@@ -280,6 +335,8 @@ export function createWalk(canvas, { figure, wall, draw, end, help }, settings) 
             }
         },
         duck,
+        height: body.height,
+        free: body.free,
         set(changed) {
             settings = changed;
             camera.fov = settings.walk;

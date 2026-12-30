@@ -67,11 +67,15 @@ main {
 .edge[aria-controls="right"] { grid-area: right-edge; }
 .edge:hover { background-image: linear-gradient(var(--link), var(--link)); }
 #middle { grid-area: room; display: flex; flex-direction: column; }
-#view { container-type: size; flex: 1; position: relative; min-height: 0; }
-canvas { display: block; width: 100%; height: 100%; border: 1px solid var(--line); }
+/* However many rows the tools take with the font of a phone, the room keeps this height. */
+#view { container-type: size; flex: 1; position: relative; min-height: 7rem; }
+#room { display: block; width: 100%; height: 100%; border: 1px solid var(--line); }
 nav { display: flex; gap: .5rem; margin-bottom: .5rem; }
-#tools { flex: 1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#tools { container-type: inline-size; flex: 1; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+@container (max-width: 50rem) { #tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 nav label { display: flex; gap: .4rem; align-items: center; }
+#full { display: inline-flex; gap: .4rem; align-items: center; }
+#full svg { width: 1.25rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 nav [aria-pressed="true"] { border-color: var(--link); }
 
 /*
@@ -80,7 +84,7 @@ nav [aria-pressed="true"] { border-color: var(--link); }
  * there is something to check.
  */
 nav > button { display: flex; gap: .4rem; align-items: center; align-self: start; border-color: transparent; background: none; }
-nav svg { width: 1.25rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+nav > button svg { width: 1.25rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
 nav > [aria-expanded="true"] path { fill: var(--link); }
 nav > [aria-controls="right"] svg { transform: scaleX(-1); }
 nav > :has(#signs:not(:empty)) svg, #signs { color: var(--red); }
@@ -90,13 +94,42 @@ nav > [aria-expanded="true"] > span { position: absolute; width: 1px; height: 1p
 #controls { position: absolute; z-index: 1; top: .5rem; left: .5rem; font-size: .8rem; pointer-events: none; }
 #controls summary { width: fit-content; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); pointer-events: auto; }
 #help { display: grid; grid-template-columns: auto auto; gap: 0 .6rem; margin: .2rem 0 0; padding: .4rem .6rem; border-radius: 6px; background: rgb(0 0 0 / 70%); }
-@container (max-height: 20rem) and (min-width: 27rem) { #help { grid-template-columns: repeat(4, auto); } }
+/* The longest list has 23 lines. In a low room it stands in two columns, in a walk already where it would reach the slots. */
+@container (max-height: 26rem) and (min-width: 27rem) { #help { grid-template-columns: repeat(4, auto); } }
+@container (max-height: 36rem) and (min-width: 27rem) { #controls:has(~ #hand:not([hidden])) #help { grid-template-columns: repeat(4, auto); } }
 #help dt { color: var(--link); text-align: right; }
 #help dd { margin: 0; }
 #room:focus { outline: none; }
-/* Keys and pads have their own for it. */
-#low { position: absolute; bottom: .5rem; left: 50%; transform: translateX(-50%); }
-@media (pointer: fine) { #low { display: none; } }
+
+/* What somebody sees who walks: a cross to aim with, and below it the slots with what the hand can hold. */
+#hand { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .4rem; padding: .5rem; pointer-events: none; }
+#hand button { pointer-events: auto; }
+#cross { position: absolute; inset: 0; width: 1.25rem; height: 1.25rem; margin: auto; mix-blend-mode: difference; background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; }
+#slots { display: flex; position: relative; gap: .2rem; padding-top: 1.7rem; }
+#slots::before { content: attr(data-held); position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+#slots button { width: clamp(1.7rem, 8.4cqw, 4rem); padding: 0; font-size: .75rem; line-height: 1.2; overflow: hidden; }
+#slots button[aria-pressed="true"] { border-color: var(--link); outline: 2px solid var(--link); }
+#slots canvas { display: block; width: 100%; aspect-ratio: 1; }
+#view:has(#hand:not([hidden])) #quick { display: none; }
+#view:has(#hand:not([hidden])) #status { top: 6rem; bottom: auto; }
+/* In a low room the name of what the hand holds goes to the top, so that the cross stays free. */
+@container (max-height: 26rem) {
+    #view:has(#hand:not([hidden])) #status { top: 2.7rem; padding: .3rem .6rem; font-size: .85rem; }
+    #slots { position: static; padding-top: 0; }
+    #slots::before { top: 2.7rem; font-size: .85rem; }
+}
+/* Keys and pads have their own for these. */
+#presses { display: none; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+#presses button { padding-inline: .3rem; }
+@media (pointer: coarse) { #presses { display: flex; } }
+@container (max-height: 16rem) or (max-width: 20rem) {
+    #slots button { width: clamp(1.4rem, 8.4cqw, 2.2rem); }
+    #presses { gap: .15rem; }
+    #presses button { padding: .15rem .2rem; font-size: .8rem; }
+}
+@container (max-height: 16rem) { #presses { flex-wrap: nowrap; } }
+/* With the empty hand there is nothing to place, to turn or to tip. */
+#presses:has(+ #slots [aria-pressed="true"]:last-child) :is([data-act="place"], [data-act="turn"], [data-act="tip"]) { visibility: hidden; }
 
 /* What is needed most on a selected item, while the bar that shows it is hidden. */
 #quick { position: absolute; bottom: .5rem; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
@@ -182,14 +215,21 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 
 /* One bar at a time, as in bars.js. Hiding it leaves the room alone. */
 @media (max-width: 60rem), (max-aspect-ratio: 1/1) {
-    #middle > p, #alone { display: none; }
+    #middle > p { display: none; }
+    #tools { gap: .3rem; }
     nav > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
+/* The smallest phones, so that the tools still take two rows and leave the rest to the room. */
+@media (max-width: 23rem) { :is(#tools, #quick) button { padding-inline: .3rem; } :is(#tools, #quick) :is(button, label) { font-size: .85rem; } }
+
 /* Higher than wide: the bar lies below the room. On top of it the two buttons are one switch, near the thumb. */
 @media (max-aspect-ratio: 1/1) {
-    main { --switch: 2.75rem; --edge: 1.5rem; grid-template: "room" minmax(16.25rem, 1fr) "bar" minmax(0, auto) / minmax(0, 1fr); }
+    main { --switch: 2.75rem; --edge: 1.5rem; grid-template: "room" minmax(min-content, 1fr) "bar" minmax(0, auto) / minmax(0, 1fr); }
     #left, #right { grid-area: bar; width: auto; height: max(8rem, var(--below, 45dvh)); max-height: 100%; }
+    /* Whoever walks needs the room more than the lists. */
+    main:has(#hand:not([hidden])) > :is(#left, #right) { height: max(6rem, min(var(--below, 45dvh), 25dvh)); }
+    main:has(#hand:not([hidden])) + footer { display: none; }
     #middle { position: relative; padding-bottom: var(--switch); }
     main:has(> .edge:not([hidden])) #middle { padding-bottom: calc(var(--switch) + var(--edge)); }
     main > .edge[aria-controls] {
@@ -203,7 +243,7 @@ progress:indeterminate::-moz-progress-bar { background: none; }
     nav > button[aria-controls="right"] { right: 0; }
     nav > button[aria-expanded="true"] { border-color: var(--link); }
     nav > button[aria-controls] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-    nav svg { display: none; }
+    nav > button svg { display: none; }
     /* Over the lists, because the room is as wide as the window. */
     [popover] { inset: auto 1rem 1rem auto; }
     /* In one line with the name, because each line less is a line more of the room. */
@@ -211,4 +251,24 @@ progress:indeterminate::-moz-progress-bar { background: none; }
     header h1 { font-size: 1rem; line-height: 1.2; }
     header > button { font-size: .9rem; }
     footer { gap: .3rem 1rem; padding: .2rem 1rem; font-size: .8rem; }
+}
+
+/* On a phone on its side a walk needs every line there is. The buttons that end it and that fill the screen stay. */
+@media (max-height: 26rem) and (pointer: coarse) {
+    body:has(#hand:not([hidden])) { grid-template-rows: minmax(0, 1fr); }
+    body:has(#hand:not([hidden])) :is(header, footer, #tools > :not(#walk, #full)) { display: none; }
+}
+
+/* Full screen is the room alone. What stays is the button that brings the rest back, and what belongs to a selected item or to the hand. */
+.full { grid-template-rows: minmax(0, 1fr); }
+.full main { --switch: 0rem; padding: 0; }
+.full #room { border: 0; }
+.full :is(header, footer, nav > button, #tools > :not(#full), #middle > p, #full span, #controls:not([open])) { display: none; }
+.full #tools { container-type: normal; }
+.full nav { position: absolute; z-index: 1; top: .5rem; right: .5rem; margin: 0; }
+.full #middle { position: relative; }
+.full #full:not(:hover, :focus-visible) { opacity: .5; }
+@media (pointer: fine) {
+    /* A caught mouse cannot press the button, and an empty hand needs no slots. */
+    .full:has(#hand:not([hidden])) nav, .full #slots:has([aria-pressed="true"]:last-child) { display: none; }
 }

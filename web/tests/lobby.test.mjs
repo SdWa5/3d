@@ -141,6 +141,29 @@ test('two people build at one wall', async () => {
     assert.equal((await one.items()).length, 1);
 });
 
+test('undo takes back what one has done oneself, and nothing of the others', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    await one.add(FLEXY);
+    await two.has(1);
+    await two.add(FLEXY);
+    await one.has(2);
+    await one.press('undo');
+    await Promise.all([one.has(1), two.has(1)]);
+    await one.page.locator('#undo[disabled]').waitFor();
+    // Two copies its own and somebody removes the copy, so there is nothing left to take back.
+    await two.press('copy');
+    await one.has(2);
+    await one.page.locator('#cabinet').selectOption({ index: 2 });
+    await one.press('remove');
+    await two.has(1);
+    await two.press('undo');
+    await two.press('undo');
+    await Promise.all([one.has(0), two.has(0)]);
+    await one.press('undo');
+    await Promise.all([one.has(1), two.has(1)]);
+});
+
 test('the address leads into the lobby, also after a reload', async () => {
     const one = await person('#open-lobby');
     await one.meets(1);

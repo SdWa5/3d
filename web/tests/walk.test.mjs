@@ -255,11 +255,11 @@ test('two thumbs walk and look on a phone, and a tap on the right jumps', async 
     await page.touchscreen.tap(x + width - 60, y + height - 60);
     await does('fall');
     await does('stand');
-    await page.locator('#low').tap();
+    await page.locator('[data-act=low]').tap();
     await does('crouch');
     await page.locator('#walk').tap();
     await walks(false);
-    assert.equal(await page.locator('#low').isVisible(), false);
+    assert.equal(await page.locator('[data-act=low]').isVisible(), false);
 });
 
 test('a game pad steers the view and the selected item, begins the walk and does all of it', async () => {
@@ -292,8 +292,9 @@ test('a game pad steers the view and the selected item, begins the walk and does
     assert.equal(await page.locator('#help').isVisible(), false);
     await tap('X');
     await page.waitForFunction(() => document.getElementById('yaw').value === '90');
+    // It tips over to the right of who looks, however it is turned.
     await tap('right');
-    await page.waitForFunction(() => document.getElementById('roll').value === '90');
+    await page.waitForFunction(() => Math.abs(document.getElementById('pitch').value) === 90);
     await page.waitForFunction(() => document.getElementById('status').textContent === '');
     const quiet = await picture();
     await sticks(0.1, -0.1, 0.05, 0.1);

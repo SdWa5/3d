@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GRID_M } from './drag.js';
+import { RIM, createStyles } from './styles.js';
 import { createWalk } from './walk.js';
 
 /** A model file is Y up, the room is Z up. */
 const UPRIGHT = new THREE.Matrix4().makeRotationX(Math.PI / 2);
-const RIM = new THREE.LineBasicMaterial({ color: 0x9d9db0 });
+const GREEN = 0x7fe3aa;
 /** Half of what a camera sees from bottom to top in front and plan. */
 const HALF_VIEW_M = 5;
 /** Where walking begins, in front of the wall, while nobody has put the person anywhere. */
@@ -20,6 +21,8 @@ const PAD_CLOSER_S = 0.35;
 const PAD_SLOWEST_M_S = 3;
 /** So close it takes that along, and goes on instead of coming to a halt. */
 const PAD_NEAREST_M = 1;
+/** The longer side of a picture of the view. */
+const PICTURE_PX = 3840;
 const loader = new GLTFLoader();
 const models = new Map();
 
@@ -120,7 +123,18 @@ function floor() {
         .setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
         .setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
 
-    return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ vertexColors: true }));
+    // Nothing lies below it, and whoever reads the depth of the picture wants to know what stands there.
+    return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ vertexColors: true, depthWrite: false }));
+}
+
+/** 2 × 2 m of the grid. */
+function patch() {
+    const points = [];
+    for (let line = -1; line <= 1; line += GRID_M) {
+        points.push(line, -1, 0, line, 1, 0, -1, line, 0, 1, line, 0);
+    }
+
+    return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
 }
 
 function orthographic(position, up) {
@@ -151,8 +165,9 @@ export function createRoom(canvas, settings) {
     const grid = floor();
     const light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(-4, -8, 10);
-    const scene = new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.5), light, grid, figure, wall, marks);
-    scene.background = new THREE.Color(0x0a0a0f);
+    const sky = new THREE.HemisphereLight(0xffffff, 0x445566, 2.5);
+    const scene = new THREE.Scene().add(sky, light, grid, figure, wall, marks);
+    const styles = createStyles({ renderer, scene, wall, figure, sky, sun: light, isPlainer: settings.fast });
 
     const perspective = new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 200);
     perspective.position.set(-4, -9, 4);
@@ -165,24 +180,34 @@ export function createRoom(canvas, settings) {
     let active = views.room;
     /** Whether the whole wall is in sight since `fit`. Then it stays so while the room changes its size. */
     let whole = false;
-    const draw = () => {
-        renderer.render(scene, active.camera);
+    /** Hears of every picture while somebody walks, before it is drawn. */
+    let seen = () => {};
+    /** Whether the person was to be seen in the last picture. */
+    let stood = true;
+    /** Only the eyes moving leaves the shadows where they are. */
+    const draw = (moved = true) => {
+        seen();
+        styles.draw(active.camera, moved || stood !== figure.visible);
+        stood = figure.visible;
         canvas.dataset.person = figure.position.toArray().map((value) => value.toFixed(2)).join();
     };
     /** Ends a walk. Before that, nobody walks. */
     let ended = () => {};
-    let help = () => {};
-    const walk = createWalk(canvas, { figure, wall, draw, end: () => ended(), help: () => help() }, settings);
+    let act = () => {};
+    const walk = createWalk(canvas, { figure, wall, draw: () => draw(false), end: () => ended(), act: (...what) => act(...what) }, settings);
     const isWalking = () => active.camera === walk.camera;
     /** Whether somebody has put the person somewhere. Until then it stands beside the wall. */
     let put = false;
     // A phone can take the graphics from a page in the background. What was there is drawn once they are back.
-    canvas.addEventListener('webglcontextrestored', draw);
+    canvas.addEventListener('webglcontextrestored', () => {
+        styles.renew();
+        draw();
+    });
 
     for (const view of Object.values(views)) {
         view.controls = new OrbitControls(view.camera, canvas);
         view.controls.enabled = view === active;
-        view.controls.addEventListener('change', draw);
+        view.controls.addEventListener('change', () => draw(false));
         view.controls.addEventListener('start', () => { whole = false; });
         if (view !== active) {
             view.controls.enableRotate = false;
@@ -233,10 +258,43 @@ export function createRoom(canvas, settings) {
     /** The box of an item where it is shown, also while it is dragged or ahead of PHP. */
     const boxAt = ({ userData, position }) => userData.box.clone().translate(position);
 
+    /** What the hand holds, see-through where it would stand, with a piece of the grid below it. */
+    const hand = new THREE.Group();
+    const frame = new THREE.Box3Helper(new THREE.Box3(), GREEN);
+    const aimed = new THREE.Box3Helper(new THREE.Box3(), 0xffffff);
+    const mesh = new THREE.LineSegments(patch(), new THREE.LineBasicMaterial({ color: GREEN, transparent: true, opacity: 0.45 }));
+    const glass = new THREE.MeshStandardMaterial({ color: GREEN, transparent: true, opacity: 0.4, depthWrite: false });
+    const shapes = new Map();
+    const pose = new THREE.Group();
+    pose.matrixAutoUpdate = false;
+    hand.add(frame, mesh, pose);
+    hand.visible = aimed.visible = false;
+    scene.add(hand, aimed);
+
+    /** The model of a device as glass. It appears once it is loaded, the box around it is there at once. */
+    const shape = (device) => {
+        if (!shapes.has(device.id)) {
+            shapes.set(device.id, null);
+            model({ device: device.id, size_m: device.size_m }).then((object) => {
+                const copy = object.clone(true);
+                copy.traverse((node) => {
+                    if (node.isMesh) {
+                        node.material = glass;
+                    }
+                });
+                shapes.set(device.id, copy);
+                draw();
+            }).catch(() => shapes.delete(device.id));
+        }
+
+        return shapes.get(device.id);
+    };
+
     const room = {
         set(changed) {
             settings = changed;
             sharpen();
+            styles.simplify(settings.fast);
             perspective.fov = settings.fov;
             perspective.updateProjectionMatrix();
             walk.set(settings);
@@ -246,15 +304,18 @@ export function createRoom(canvas, settings) {
          * Looks through the eyes of the person, until `done` is called.
          *
          * @param {() => void} done
-         * @param {() => void} toggle shows or hides the list of controls
+         * @param {() => void} look hears of every picture before it is drawn
+         * @param {(what: string, value?: number) => void} press hears what keys and mouse ask for
          */
-        walk(done, toggle) {
-            help = toggle;
+        walk(done, look, press) {
+            act = press;
             const before = active;
             active.controls.enabled = false;
             active = { camera: walk.camera, controls: {} };
             ended = () => {
                 ended = () => {};
+                seen = () => {};
+                hand.visible = aimed.visible = false;
                 walk.stop();
                 active = before;
                 active.controls.enabled = true;
@@ -268,12 +329,129 @@ export function createRoom(canvas, settings) {
             }
             // From here on, a change of the wall leaves the person where it is.
             put = true;
+            seen = look;
             walk.start(middle);
+        },
+        pause: walk.pause,
+        /** Catches the mouse again after it was let go for the list. */
+        resume: walk.resume,
+        /** Whether the person has no hand on an edge. */
+        free: walk.free,
+        /** The room the person takes up. */
+        body() {
+            const { x, y, z } = figure.position;
+
+            return { min: [x - 0.25, y - 0.25, z], max: [x + 0.25, y + 0.25, z + walk.height()] };
+        },
+        refresh: draw,
+        /** What the eyes look at within some metres: a cabinet and the side of its box, or a place on the floor. */
+        ahead(limit) {
+            aim(0, 0);
+            ray.far = limit;
+            const { origin } = ray.ray;
+            const boxes = wall.children
+                .map((cabinet) => ({ ...cabinet.userData, cabinet, point: ray.ray.intersectBox(cabinet.userData.box, new THREE.Vector3()) }))
+                .filter(({ point }) => point !== null && origin.distanceTo(point) < limit)
+                .sort((a, b) => origin.distanceTo(a.point) - origin.distanceTo(b.point));
+            const met = boxes.find(({ cabinet }) => solid(cabinet));
+            ray.far = Infinity;
+            const floor = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), new THREE.Vector3());
+            if (!met && floor && origin.distanceTo(floor) < limit) {
+                return { point: floor.toArray() };
+            }
+            // Between the bars of a truss the box around it counts.
+            const hit = met ?? boxes[0];
+
+            return hit ? { id: hit.id, point: hit.point.toArray(), side: entry(hit.box) } : null;
+        },
+        /** Shows a device where it would stand, or nothing, and a frame around what one looks at. Does not draw by itself. */
+        offer(place, id) {
+            const target = wall.children.find(({ userData }) => userData.id === id);
+            aimed.visible = target !== undefined;
+            if (target) {
+                aimed.box.copy(target.userData.box).expandByScalar(0.005);
+            }
+            hand.visible = place !== null;
+            canvas.dataset.offer = JSON.stringify(place && { ...place, device: place.device.id });
+            canvas.dataset.aimed = id ?? '';
+            if (place) {
+                const { device, box, at, free } = place;
+                const object = shape(device);
+                frame.box.copy(around(box));
+                [frame.material, mesh.material, glass].forEach((material) => material.color.set(free ? GREEN : 0xff6b66));
+                const [x, y] = [0, 1].map((axis) => (box.min[axis] + box.max[axis]) / 2);
+                mesh.position.set(Math.round(x / GRID_M) * GRID_M, Math.round(y / GRID_M) * GRID_M, box.min[2] + 0.004);
+                pose.clear();
+                if (object) {
+                    pose.add(object);
+                }
+                const way = [place.pitch, place.roll, place.yaw].map((angle) => THREE.MathUtils.degToRad(angle));
+                pose.matrix.makeRotationFromEuler(new THREE.Euler(...way, 'ZXY')).setPosition(...at).multiply(UPRIGHT);
+            }
+        },
+        /** Draws a device alone into a small canvas. */
+        async portrait({ id, size_m }, into) {
+            const [width, depth, height] = size_m;
+            const studio = new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x445566, 3), (await model({ device: id, size_m })).clone(true));
+            studio.background = new THREE.Color(0x12121b);
+            const sun = new THREE.DirectionalLight(0xffffff, 3);
+            sun.position.set(-2, 3, 4);
+            const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 100);
+            const away = Math.hypot(width, depth, height) / 2 / Math.sin(THREE.MathUtils.degToRad(10));
+            camera.position.set(-0.5, 0.35, 1).setLength(away).add(new THREE.Vector3(0, height / 2, 0));
+            camera.lookAt(0, height / 2, 0);
+            const whole = renderer.getSize(new THREE.Vector2());
+            const size = Math.min(into.width, whole.x, whole.y);
+            const pixels = size * renderer.getPixelRatio();
+            renderer.setScissorTest(true);
+            renderer.setScissor(0, 0, size, size);
+            renderer.setViewport(0, 0, size, size);
+            styles.plainly(() => renderer.render(studio.add(sun), camera));
+            into.getContext('2d').drawImage(canvas, 0, canvas.height - pixels, pixels, pixels, 0, 0, into.width, into.height);
+            renderer.setScissorTest(false);
+            renderer.setViewport(0, 0, whole.x, whole.y);
+            draw();
+        },
+        /** Draws the room in another style from now on. */
+        wear(name) {
+            styles.wear(name);
+            draw();
+        },
+        /**
+         * Draws the view once more as a large picture, without the marks and the hand, which only help to work.
+         *
+         * @returns {Promise<Blob>} a PNG
+         */
+        async picture() {
+            if (renderer.getContext().isContextLost()) {
+                throw new Error('The browser restarts its graphics. Try the picture again in a moment.');
+            }
+            const { clientWidth: width, clientHeight: height } = canvas;
+            const ratio = renderer.getPixelRatio();
+            const helpers = [marks, hand, aimed].filter(({ visible }) => visible);
+            helpers.forEach((helper) => { helper.visible = false; });
+            renderer.setDrawingBufferSize(width, height, PICTURE_PX / Math.max(width, height));
+            if (renderer.getContext().drawingBufferWidth < canvas.width) {
+                // The graphics have no room for it, so it becomes as large as the view itself.
+                renderer.setDrawingBufferSize(width, height, ratio);
+            }
+            styles.draw(active.camera, false);
+            // It is copied at once, so the room can take back its size before anybody sees the other one.
+            const made = new Promise((resolve, reject) => {
+                canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('This browser could not make the picture'))));
+            });
+            helpers.forEach((helper) => { helper.visible = true; });
+            renderer.setDrawingBufferSize(width, height, ratio);
+            draw(false);
+
+            return made;
         },
         rest() {
             ended();
         },
         duck: walk.duck,
+        /** Where the right of the view points in the plan. */
+        right: () => new THREE.Vector3().setFromMatrixColumn(active.camera.matrixWorld, 0).toArray().slice(0, 2),
         /**
          * Takes what a game pad does: who walks gets it, else the left stick moves the view, the right one turns it, and LT
          * and RT go back and closer.
@@ -425,6 +603,7 @@ export function createRoom(canvas, settings) {
                 holder.position.set(0, 0, 0);
                 wall.add(holder);
             });
+            styles.dress();
             if (!put) {
                 figure.position.x = 0.5 + (models.length ? Math.max(...models.map(({ userData }) => userData.box.max.x)) : 0);
                 figure.position.y = models.length ? Math.min(...models.map(({ userData }) => userData.box.min.y)) : 0;
@@ -434,7 +613,9 @@ export function createRoom(canvas, settings) {
         },
         /** Moves one cabinet away from where PHP put it, while it is dragged. */
         shift(id, by) {
-            wall.children.find((holder) => holder.userData.id === id)?.position.set(...by);
+            const index = wall.children.findIndex((holder) => holder.userData.id === id);
+            wall.children[index]?.position.set(...by);
+            styles.shift(index, by);
             draw();
         },
         /** Draws boxes around cabinets, `[box, color]` each. */
@@ -446,7 +627,7 @@ export function createRoom(canvas, settings) {
                 // Seen through everything in front of it, because an item inside a stack hides all its edges.
                 const fill = new THREE.Mesh(
                     new THREE.BoxGeometry(...space.getSize(new THREE.Vector3())),
-                    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthTest: false }),
+                    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, depthTest: false, depthWrite: false }),
                 );
                 space.getCenter(fill.position);
                 marks.add(new THREE.Box3Helper(space, color), fill);

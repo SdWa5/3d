@@ -220,9 +220,17 @@ change and saves the wall as a new scene file.
   crouches, lies down, slides, and climbs onto a stack. "Controls" in the corner of the room lists the keys. A game pad
   and two thumbs on a phone do it too, and a pad also moves the view outside the walk. The movement is in
   [`web/src/body.js`](web/src/body.js), without any drawing.
-- **The settings hold the field of view, the graphics and how one looks around**, and the browser keeps them. "Fast" draws at most one pixel
-  per point and asks a laptop with two graphics cards for the smaller one. From the next visit on it also leaves edges
-  rough.
+- **Whoever walks builds with the hands**, as in games made of blocks. A device from the slots below the view stands
+  see-through where it would go: on the floor or a top, or beside a cabinet without a gap. One press places it, another
+  one removes what the cross aims at. Turned and tipped over, it reaches all 24 ways a cabinet can lie. The last slot is
+  the empty hand. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other change.
+- **Undo takes back the last 100 changes made on this screen**, one after the other. In a lobby it leaves alone what
+  somebody else has done to an item since.
+- **The view has four styles**: plain, pretty with shadows and a floor that mirrors, lines, and comic. "Picture" saves the
+  view as a PNG with 3840 pixels on its longer side, and "Full screen" leaves nothing but the room.
+- **The settings hold the field of view, the graphics and how one looks around**, and the browser
+  keeps them. "Fast" draws at most one pixel per point, leaves out shadows and mirror, and asks a laptop with two graphics
+  cards for the smaller one. From the next visit on it also leaves edges rough.
 - **In the open lobby several people build at one wall**, up to 16, and more people get a lobby of their own. Each page
   solves its own edits. The server in [`lobby/`](lobby) only passes the walls on and says who was first. The page of
   whoever was second repeats the edit on the newer wall. A coloured frame is around what somebody else has selected. No

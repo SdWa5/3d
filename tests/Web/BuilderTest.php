@@ -151,6 +151,24 @@ final class BuilderTest extends TestCase
         self::assertSame($wall['rows'], self::edited($wall['rows'], $wall['rows'][0])['rows'], 'it goes no higher the next time');
     }
 
+    public function testWhatHangsKeepsItsMiddleWhenItIsTippedOver(): void
+    {
+        // Its foot is 3 m high and it is 0.6 m tall, so its middle is 3.3 m high.
+        $row = ['id' => 'p1', 'device' => 'low', 'at' => [0.0, 0.0], 'fly' => ['height_m' => 3.0, 'id' => 'truss']];
+        $rows = [$row];
+        foreach ([90.0, 180.0, 270.0, 0.0] as $roll) {
+            $wall = self::edited($rows, ['roll_deg' => $roll] + $rows[0]);
+            $box = $wall['cabinets'][0]['box'];
+            self::assertEqualsWithDelta(6.6, $box['min'][2] + $box['max'][2], 1e-5, "rolled $roll");
+            $rows = $wall['rows'];
+        }
+        self::assertEquals([$row], $rows);
+
+        // A tilt that somebody types turns it about its foot, as a scene file does.
+        $tilted = self::edited([$row], ['pitch_deg' => 10.0] + $row);
+        self::assertSame(3.0, self::row($tilted, 'p1')['fly']['height_m']);
+    }
+
     public function testATrussOnTwoStandsHangsAtTheirHeadsAndCarriesNothing(): void
     {
         $stands = [

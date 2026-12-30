@@ -302,10 +302,10 @@ test('side bars are resized, hidden and folded, and stay so', async () => {
     assert.equal(left[1], 0);
     assert.equal(left[2], null);
 
-    await press('alone');
+    // Full screen hides both for as long as it lasts.
+    await press('full');
     assert.deepEqual([await width('left'), await width('right')], [0, 0]);
     await page.reload();
-    await press('alone');
     assert.deepEqual(await bars(), left);
 
     // Safari would drag a device instead, which this browser does not do.
@@ -330,7 +330,7 @@ test('the room keeps its size when there is something to check, which the button
     await wall(1);
     await press('copy');
     await wall(2);
-    await press('lay');
+    await press('tip');
     await faults(1);
     assert.equal(await height(), before);
 
@@ -367,14 +367,18 @@ test('the whole wall stays in sight when the room changes its size, until somebo
     const picture = async () => (await page.locator('#room').screenshot()).toString('base64');
     await openRig();
     await wall('[1-9][0-9]*');
-    await press('alone');
+    const bars = async () => {
+        await page.locator('nav [aria-controls=left]').click();
+        await page.locator('nav [aria-controls=right]').click();
+    };
+    await bars();
     const resized = await picture();
     await press('fit');
     assert.ok(resized === await picture(), 'the resized room shows something else than the whole wall');
 
     await page.locator('#room').hover();
     await page.mouse.wheel(0, -500);
-    await press('alone');
+    await bars();
     const moved = await picture();
     await press('fit');
     assert.ok(moved !== await picture(), 'the resized room has thrown away the view');
@@ -422,7 +426,7 @@ test('a narrow or upright window shows one bar at a time, and the buttons for an
     assert.ok(field.y >= bar.y && field.y + field.height <= bar.y + bar.height, 'the fields are out of sight');
     await page.locator('nav [aria-controls=right]').click();
     assert.deepEqual(await shown(), ['quick']);
-    await page.locator('[data-press=lay]').click();
+    await page.locator('[data-press=tip]').click();
     await page.waitForFunction(() => document.getElementById('roll').value === '90');
 });
 
@@ -763,7 +767,7 @@ test('an item is copied, laid down, turned and tilted, also in quick succession'
     await device(FLEXY).click();
     await press('copy');
     await wall(2);
-    await press('lay');
+    await press('tip');
     await press('turn');
     await set('pitch', 10);
     const shown = (angles) => page.waitForFunction((wanted) => ['yaw', 'pitch', 'roll']
@@ -803,7 +807,7 @@ test('an item is copied, laid down, turned and tilted, also in quick succession'
         const box = document.getElementById('hangs');
         const seen = [];
         new MutationObserver(() => seen.push(box.checked) === 3 && resolve(seen)).observe(document.getElementById('cabinet'), { childList: true });
-        ['turn', 'hangs', 'lay'].forEach((id) => document.getElementById(id).click());
+        ['turn', 'hangs', 'tip'].forEach((id) => document.getElementById(id).click());
     }));
     assert.deepEqual(ticks, [true, true, true]);
 });
@@ -873,7 +877,7 @@ test('presses do the same, however long PHP takes', async () => {
             () => press('copy'),
             () => press('turn'),
             () => press('copy'),
-            () => press('lay'),
+            () => press('tip'),
             () => device('Truss F33').click(),
             () => set('pitch', 20),
             () => press('remove'),
@@ -1031,7 +1035,7 @@ test('two items in one place are named, also by the button of the bar, and press
     await device(FLEXY).click();
     await press('copy');
     await wall(2);
-    await press('lay');
+    await press('tip');
     await faults(1);
     assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Wall, 1 to check');
     await page.locator('#faults button').click();
@@ -1145,7 +1149,7 @@ test('what takes long shows over the room and can be cancelled, and the wall sta
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await press('copy');
     await wall(2);
-    await press('lay');
+    await press('tip');
     await faults(1);
 
     // Whoever works on this wall keeps it too.

@@ -102,6 +102,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.186.0] - 2026-12-30
+
+### Added
+
+- `web/`: "Picture" and the key P save the view as a PNG named like the wall, 3840 pixels wide or high, without the
+  marks and without what the hand holds.
+- `web/`: "Full screen", the key B and the cross of a game pad held down leave nothing but the room.
+- `web/`: four styles of the view, plain, pretty, lines and comic, by a button or the key V. The browser keeps the
+  choice.
+- `web/`: whoever walks places, turns, tips, removes and picks devices, with mouse and keys, a game pad or fingers.
+  What the hand holds is shown where it would stand, and the last slot is the empty hand.
+- `web/`: "Undo", the keys Z and Ctrl+Z and a game pad take back the last 100 changes made on this screen. In a lobby
+  they leave alone what others have done since.
+- `web/`: the keys R and F turn and tip over the selected item, T and N open and close the side bars.
+- TODO: WEB-22, the comic style in green as well.
+
+### Changed
+
+- `web/`: "Tip over" takes the place of "Lay on its side". An item goes over to the right as one sees it, so together
+  with "Turn 90°" it reaches every side, also its back.
+- `web/`: "Fast" graphics leave out shadows and mirror in every style.
+- `web/`: on a phone the room gets more of the screen during a walk.
+- TODO: WEB-24 names what is left of it, and is a proposal now.
+
+### Fixed
+
+- `App\Web\Builder`: what hangs keeps its middle when it is tipped over, so a lamp no longer ends inside its truss.
+- `web/`: on the smallest phones the room keeps its height, however wide the font is.
+
+### Removed
+
+- `web/`: the button "Room alone", because "Full screen" does more.
+- TODO: WEB-13, WEB-21 and WEB-26, all done.
+
 ## [0.185.0] - 2026-12-30
 
 ### Added

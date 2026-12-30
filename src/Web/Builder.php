@@ -215,6 +215,10 @@ final class Builder
                 foreach ([0, 1] as $axis) {
                     $change['at'][$axis] += self::middle($wall[$id], $axis) - self::middle($entry, $axis);
                 }
+                if (null !== $wall[$id]->flyPoint && null !== $entry->flyPoint) {
+                    // It has no foot, so it keeps its middle upwards as well.
+                    $change['fly']['height_m'] += self::middle($wall[$id], 2) - self::middle($entry, 2);
+                }
                 $entry = $this->compiled([$change])[0];
             }
             if (null === $entry->flyPoint) {
@@ -267,7 +271,7 @@ final class Builder
         return [$before->position[0], $before->position[1]] === [$after->position[0], $after->position[1]];
     }
 
-    /** Whether a cabinet is on its side or its back. It turns about its foot, so it would end up beside its place then. */
+    /** Whether a cabinet is on its side or its back. It turns about its foot, so it would end up beside its place then, or above it. */
     private static function lies(PlacedDevice $entry): bool
     {
         return 0.0 !== fmod($entry->rollDeg(), 180.0) || abs($entry->pitchDeg()) > 45.0;

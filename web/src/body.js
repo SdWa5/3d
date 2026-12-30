@@ -291,6 +291,9 @@ export function createBody(place, boxes) {
                 }
             }
         },
+        height: () => POSTURES[posture].height,
+        /** Whether the hands are free. */
+        free: () => hold === null && climb === null,
         /** Puts the feet on what is below. */
         drop() {
             place.z = ground();

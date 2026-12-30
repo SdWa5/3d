@@ -1,6 +1,8 @@
 /**
  * The side bars. An edge is dragged or moved with the arrow keys, a button hides a bar, sections fold, and the browser
  * keeps all of it. Where the window is higher than wide, the bars lie below the room and their upper edge is dragged.
+ *
+ * In full screen everything goes but the room, the page's own menus as well as those of the browser.
  */
 import { keep, kept } from './kept.js';
 
@@ -12,7 +14,11 @@ const upright = matchMedia('(max-aspect-ratio: 1/1)');
 /** Room for one bar at a time only. */
 const narrow = matchMedia('(max-width: 60rem), (max-aspect-ratio: 1/1)');
 const $ = (id) => document.getElementById(id);
-const state = { left: null, right: null, below: null, hidden: [], before: [], folded: [] };
+const state = { left: null, right: null, below: null, hidden: [], folded: [] };
+/** The bars that were hidden before full screen, null beside it. */
+let before = null;
+/** Hears when full screen begins and ends. */
+let changed = () => {};
 
 function apply() {
     for (const name of ['left', 'right', 'below']) {
@@ -29,17 +35,41 @@ function apply() {
         edge.setAttribute('aria-orientation', upright.matches ? 'horizontal' : 'vertical');
         document.querySelector(`button[aria-controls=${name}]`).setAttribute('aria-expanded', String(!hidden));
     }
-    $('alone').setAttribute('aria-pressed', String(state.hidden.length === 2));
+    document.body.classList.toggle('full', before !== null);
+    $('full').setAttribute('aria-pressed', String(before !== null));
 }
 
 function change(values) {
     Object.assign(state, values);
     apply();
-    keep(KEPT, state);
+    keep(KEPT, { ...state, hidden: before ?? state.hidden });
 }
 
 function show(name) {
     change({ hidden: narrow.matches ? [name === 'left' ? 'right' : 'left'] : state.hidden.filter((other) => other !== name) });
+}
+
+/** Shows or hides a bar, by itself the other way round than it is. */
+export function toggleBar(name, shown = state.hidden.includes(name)) {
+    shown ? show(name) : change({ hidden: [...state.hidden, name] });
+    // Its top holds what is asked for most, such as the totals and the checks.
+    $(name).scrollTop = 0;
+}
+
+/** Everything but the room goes at once, and comes back as it was. */
+export async function fullScreen(wanted = before === null) {
+    if (wanted === (before !== null)) {
+        return;
+    }
+    [state.hidden, before] = wanted ? [['left', 'right'], state.hidden] : [before, null];
+    fit();
+    changed(wanted);
+    try {
+        await (wanted ? document.documentElement.requestFullscreen() : document.fullscreenElement && document.exitFullscreen());
+    } catch {
+        // The menus of the browser stay. An iPhone never lets a page hide them, and the others only shortly after a key or a
+        // press, which the button of a game pad is not.
+    }
 }
 
 /** A window that got narrow keeps one bar. */
@@ -81,21 +111,22 @@ function connectEdge(edge) {
     });
 }
 
-export function connectBars() {
+/** @param {(isFull: boolean) => void} hear hears when full screen begins and ends */
+export function connectBars(hear) {
+    changed = hear;
     Object.assign(state, kept(KEPT));
     document.querySelectorAll('.edge').forEach(connectEdge);
     for (const button of document.querySelectorAll('nav [aria-controls]')) {
-        const name = button.getAttribute('aria-controls');
-        button.addEventListener('click', () => {
-            state.hidden.includes(name) ? show(name) : change({ hidden: [...state.hidden, name] });
-            // Its top holds what is asked for most, such as the totals and the checks.
-            $(name).scrollTop = 0;
-        });
+        button.addEventListener('click', () => toggleBar(button.getAttribute('aria-controls')));
     }
-    // Both bars go at once, and come back as they were.
-    $('alone').addEventListener('click', () => {
-        change(state.hidden.length === 2 ? { hidden: state.before } : { hidden: ['left', 'right'], before: state.hidden });
-        fit();
+    document.addEventListener('keydown', ({ key }) => key === 'Escape' && fullScreen(false));
+    // Where the browser takes Escape for itself, it tells only that its full screen is over. One that began too late ends here.
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+            fullScreen(false);
+        } else if (before === null) {
+            document.exitFullscreen();
+        }
     });
     for (const section of document.querySelectorAll(SECTIONS)) {
         section.open = !state.folded.includes(section.id);
