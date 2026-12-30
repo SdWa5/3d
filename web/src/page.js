@@ -3,11 +3,11 @@ import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
 import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
-import { front } from './front.js';
 import { createHands } from './hands.js';
 import { colorOf, createLobby } from './lobby.js';
+import { button, card, has, items } from './lists.js';
 import { connectLooks, give } from './looks.js';
-import { tipped } from './lying.js';
+import { lying, tipped, wayOf } from './lying.js';
 import { readable } from './names.js';
 import { buzz } from './pad.js';
 import { connectPerson } from './person.js';
@@ -23,6 +23,9 @@ const MOST_UNDONE = 100;
 const MOST_FAULTS = 100;
 /** Movement in pixels below which a press selects and does not drag. */
 const PRESS_PX = 4;
+/** The same for a game pad, in metres, and what stands for its pointer. */
+const PAD_PRESS_M = 0.1;
+const PAD = 'pad';
 /** From this distance in pixels a dragged cabinet closes up to its neighbour, in whatever view. */
 const CLOSE_PX = 10;
 const $ = (id) => document.getElementById(id);
@@ -31,8 +34,6 @@ const tenthMillimetre = (value) => Math.round(value * 1e4) / 1e4;
 /** Where a drag puts a value. One that it has not moved keeps all its digits. */
 const shifted = (value, by) => (Math.abs(by) < 5e-5 ? value : tenthMillimetre(value + by));
 const metres = (value) => `${value.toFixed(2)} m`;
-/** Whether a text has every word of a search, in any order. */
-const has = (text, search) => search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
 
 let room;
 let person;
@@ -65,6 +66,8 @@ let typing = null;
 /** Edits that PHP has not answered yet, each with the `id` of its item and what the page shows of it until then. */
 const edits = new Set();
 const awaited = (id) => [...edits].some((one) => one.id === id);
+/** Whether PHP works on a change of the wall. */
+const isBusy = () => [...requests].some(({ opens }) => opens === null);
 /** How far the room shows an item from where PHP has put it, since it is dragged or was let go there. */
 const ahead = new Map();
 /** The rows of this wall before and after each of the last changes made here, for Undo. */
@@ -91,24 +94,6 @@ const say = (text) => { $('status').textContent = [refusal, text].filter(Boolean
 function mention(text, milliseconds = 3000) {
     say(text);
     setTimeout(() => $('status').textContent.endsWith(text) && say(''), milliseconds);
-}
-
-function items(list, entries) {
-    list.replaceChildren(...entries.map((entry) => {
-        const item = document.createElement('li');
-        item.append(...[entry].flat());
-
-        return item;
-    }));
-}
-
-function button(text, press) {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.textContent = text;
-    element.addEventListener('click', press);
-
-    return element;
 }
 
 /** Fills the bar, or lets it run where nobody knows how long it takes. */
@@ -345,18 +330,20 @@ function tip(step = 1) {
         return;
     }
     const to = room.right().map((value) => value * step);
-    alter((row) => {
-        const { yaw, pitch, roll } = tipped({ yaw: row.yaw_deg ?? 0, pitch: row.pitch_deg ?? 0, roll: row.roll_deg ?? 0 }, to);
-
-        return { yaw_deg: yaw, pitch_deg: pitch, roll_deg: roll };
-    });
+    alter((row) => lying(tipped(wayOf(row), to)));
 }
 
-/** Moves the selected item up, or down with less than 0, by steps of its field. Returns whether there is one that hangs. */
-function lift(steps) {
-    const field = $('height');
-    if (field.matches(':disabled') || $('height-label').hidden) {
+/**
+ * Moves the selected item up, or down with less than 0, by steps of its field: one that hangs as a whole, a stand by its
+ * length. Returns whether there is one. While a key is held, each step waits for PHP, so that it ends with the key.
+ */
+function lift(steps, isHeld = false) {
+    const field = ['height', 'extend'].map($).find((one) => !one.matches(':disabled') && !one.parentElement.hidden);
+    if (!field) {
         return false;
+    }
+    if (isHeld && isBusy()) {
+        return true;
     }
     const before = field.value;
     field.stepUp(steps);
@@ -457,7 +444,7 @@ function arrange() {
     run(`Arranging for ${width_m} × ${height_m} m …`, () => ({
         action: 'arrange', speakers: Object.fromEntries(speakers(numbers)), stage: { width_m, height_m, stacks },
     }), ({ walls }) => {
-        items($('walls'), walls.map((answer) => card(answer, answer, () => open(answer.name, async () => answer))));
+        items($('walls'), walls.map((answer) => card(answer, answer, () => open(answer.name, async () => answer), deviceOf)));
     }, WALLS);
 }
 
@@ -620,23 +607,6 @@ function countSpeakers() {
     $('arrange').disabled = count === 0;
 }
 
-/** A wall to pick, with its front view above its name and size. The view follows when the wall is still on its way. */
-function card({ name, totals }, answer, press) {
-    const entry = button(name, press);
-    const view = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    entry.prepend(view);
-    entry.append(' ', Object.assign(document.createElement('small'), {
-        textContent: `${totals.width_m.toFixed(1)} × ${totals.height_m.toFixed(1)} m`,
-    }));
-    Promise.resolve(answer).then((ready) => {
-        if (ready) {
-            view.outerHTML = front(ready.cabinets, deviceOf);
-        }
-    });
-
-    return entry;
-}
-
 function listRigs() {
     const wanted = $('rig-search').value.trim();
     const [width, height] = ['stage-width', 'stage-height'].map((id) => $(id).valueAsNumber || Infinity);
@@ -646,7 +616,7 @@ function listRigs() {
         : rigs.filter(({ file, name }) => has(`${file} ${name}`, wanted));
     items($('rigs'), [
         ...found.slice(0, 100).map((rig) => (rig.totals
-            ? card(rig, solved.get(rig.file), () => openRig(rig))
+            ? card(rig, solved.get(rig.file), () => openRig(rig), deviceOf)
             : button(rig.name, () => openRig(rig)))),
         found.length > 100 && `${found.length - 100} more, search for them`,
         wanted === '' && found.length < listed.length && `${listed.length - found.length} are bigger than the stage`,
@@ -673,6 +643,27 @@ function place(id, start, by) {
         ? aboveFloor(box, by[2])
         : restingHeight(moved(box, by), apart(box, carriers(around(id)))) - box.min[2];
     shift(id, [start[0] + by[0], start[1] + by[1], start[2] + lift]);
+}
+
+/** Takes an item at the point where a pointer has met it. A press on the selected one lets go of it, a drag does not. */
+function take({ id, point }, event) {
+    const again = selected === id;
+    choose(id);
+    drag = { pointerId: event.pointerId, id, again, through: point, from: room.follow(...pointer(event), point), start: offsetOf(id), by: [0, 0, 0], x: event.clientX, y: event.clientY, last: event };
+}
+
+/** Takes what a game pad points at, which is what the middle of the view shows. */
+function grab() {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const hit = room.pick(0, 0);
+    if (drag) {
+        return;
+    }
+    if (hit) {
+        take(hit, { pointerId: PAD, clientX: left + width / 2, clientY: top + height / 2 });
+    } else {
+        choose(null);
+    }
 }
 
 /** Release the camera without committing a stale preview. */
@@ -720,7 +711,9 @@ function follow(event) {
     if (!drag.from || to === null || !lobby.mayBuild) {
         return;
     }
-    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < PRESS_PX) {
+    const free = to.map((value, axis) => value - drag.from[axis]);
+    // A pad points at the same place of the screen while the view moves, so there the way in the room counts.
+    if (drag.pointerId === PAD ? !drag.moving && Math.hypot(...free) < PAD_PRESS_M : Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < PRESS_PX) {
         // Only a press so far, or back where it was taken. Then it stays as it was, whatever the grid says.
         drag.by = [0, 0, 0];
         shift(drag.id, drag.start);
@@ -732,7 +725,6 @@ function follow(event) {
     const box = moved(cabinetOf(drag.id).box, drag.start);
     const hangs = hanging(drag.id);
     const others = around(drag.id);
-    const free = to.map((value, axis) => value - drag.from[axis]);
     const [dx, dy] = event.altKey ? [0, 0] : snap(
         moved(box, free),
         apart(box, others.map((cabinet) => cabinet.box)),
@@ -777,18 +769,36 @@ function pickDevice() {
 
 /** What the hands of somebody who walks do to the wall. While PHP works on one change, no other begins, because it would be aimed at the wall before. */
 function connectHands() {
-    const isBusy = () => [...requests].some(({ opens }) => opens === null);
     hands = createHands($('slots'), room, {
         cabinets: () => wall.cabinets,
-        standing: () => carriers(wall.cabinets, hung),
+        hangs: hung,
         grid: () => $('grid').checked,
         kind: (id) => deviceOf(rowOf(id).device),
+        way: (id) => wayOf(rowOf(id)),
     }, {
-        put(device, { at, yaw, pitch, roll }) {
+        put(device, place) {
             if (!isBusy()) {
                 buzz(15);
-                append(() => ({ device: device.id, at: at.slice(0, 2).map(tenthMillimetre), yaw_deg: yaw, pitch_deg: pitch, roll_deg: roll }));
+                append(() => ({ device: device.id, at: place.at.slice(0, 2).map(tenthMillimetre), ...lying(place) }));
             }
+        },
+        move(id, place) {
+            if (isBusy()) {
+                return false;
+            }
+            buzz(15);
+            const { box } = cabinetOf(id);
+            const by = box.min.map((value, axis) => (place.box.min[axis] + place.box.max[axis] - value - box.max[axis]) / 2);
+            const [x, y, height] = place.at.map(tenthMillimetre);
+            edit(id, () => {
+                const { on, ...row } = present(id);
+
+                return { ...row, at: [x, y], ...lying(place), fly: row.fly && { ...row.fly, height_m: height } };
+            }, { by });
+            // Until PHP has answered it is shown there, the way it was.
+            shift(id, by);
+
+            return true;
         },
         remove(id) {
             if (!isBusy()) {
@@ -796,13 +806,15 @@ function connectHands() {
             }
         },
         // As a click does beside a walk, a second time lets go of it.
-        select: (id) => choose(id === selected ? null : id),
+        select: (id, stays) => choose(id === selected && !stays ? null : id),
         lift,
+        isLocked,
     });
 }
 
 /** Before somebody walks. What the wall is made of is at hand first. */
 function takeInHand() {
+    endDrag();
     choose(null);
     const inUse = [...new Set(wall.rows.map(({ device }) => deviceOf(device)))];
     hands.start(lobby.mayBuild ? [...inUse, ...devices.filter((device) => !inUse.includes(device))] : []);
@@ -842,12 +854,9 @@ function connect() {
         const hit = event.isPrimary && event.button === 0 ? room.pick(...pointer(event)) : null;
 
         if (hit) {
-            // A click on the selected item lets go of it, a drag does not.
-            const again = selected === hit.id;
-            choose(hit.id);
+            take(hit, event);
             room.hold(true);
             canvas.setPointerCapture(event.pointerId);
-            drag = { pointerId: event.pointerId, id: hit.id, again, through: hit.point, from: room.follow(...pointer(event), hit.point), start: offsetOf(hit.id), by: [0, 0, 0], x: event.clientX, y: event.clientY, last: event };
         }
     }, { capture: true });
     canvas.addEventListener('pointermove', (event) => drag?.pointerId === event.pointerId && follow(event));
@@ -974,8 +983,15 @@ try {
         full: toggleFull,
         style: looks.next,
         picture: looks.save,
-        turn: () => $('turn').click(),
+        ...Object.fromEntries(Object.entries({ turn: 'turn', take: 'copy', remove: 'remove', hang: 'hangs' })
+            .map(([what, id]) => [what, () => $(id).click()])),
         tip,
+        raise: (isHeld) => lift(1, isHeld),
+        lower: (isHeld) => lift(-1, isHeld),
+        next: (step, isHeld) => lift(-step, isHeld),
+        grab,
+        drag: () => drag?.pointerId === PAD && follow(drag.last),
+        drop: () => drag?.pointerId === PAD && drop(),
         back: undo,
         left: () => toggleBar('left'),
         right: () => toggleBar('right'),

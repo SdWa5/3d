@@ -14,7 +14,7 @@
  */
 import * as THREE from 'three';
 import { createBody } from './body.js';
-import { wish } from './keys.js';
+import { ask, wish } from './keys.js';
 import { buzz } from './pad.js';
 
 const LOOK_RAD_S = 2;
@@ -38,10 +38,10 @@ const WALKS = {
 };
 const LOWER = { KeyC: 'crouch', KeyX: 'lie' };
 const LOOKS = { KeyI: [0, 1], KeyK: [0, -1], KeyJ: [-1, 0], KeyL: [1, 0] };
-/** Beside the arrow keys, for who has no mouse. */
-const ACTS = { Enter: 'place', Backspace: 'remove', Delete: 'remove' };
 /** Of the mouse, by number. */
 const BUTTONS = ['remove', 'take', 'place'];
+/** Where a cabinet is while somebody carries it: below everything, so nobody sees it or bumps into it. */
+export const GONE_M = -1000;
 /** One notch of a mouse wheel is at least this much, on a touchpad it adds up. */
 const WHEEL_PX = 40;
 
@@ -58,7 +58,7 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
     const place = figure.position;
     const keys = new Set();
     const pointers = new Map();
-    const body = createBody(place, () => wall.children.map(({ userData }) => userData.box));
+    const body = createBody(place, () => wall.children.filter(({ position }) => position.z !== GONE_M).map(({ userData }) => userData.box));
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let [turn, nod, before, frame, runs] = [0, 0, 0, 0, false];
     /** What the view gets from the body: height of the eyes, sway of the steps, dip of a landing with its speed, tilt. */
@@ -167,7 +167,7 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
             }
             runs = event.shiftKey;
             const what = wish(event);
-            const isShortcut = event.ctrlKey || event.altKey || event.metaKey;
+            const isShortcut = event.ctrlKey || event.metaKey;
             // Those of the browser stay with it, such as F5 and F11, and a field keeps what is typed into it.
             if (!what && (isShortcut || /^F\d+$/.test(event.code) || event.target.matches('input, select'))) {
                 return;
@@ -176,6 +176,8 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
             event.preventDefault();
             if (event.code === 'Escape') {
                 end();
+            } else if (event.key === 'Alt') {
+                act('loose', true);
             } else if (isShortcut) {
                 act(what);
             } else if (event.code in LOWER) {
@@ -189,15 +191,26 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
                     keys.add('tap');
                 }
                 go();
-            } else if (!event.repeat) {
-                /^Digit\d$/.test(event.code) ? act('choose', event.code.at(-1) - 1) : act(what ?? ACTS[event.code]);
+            } else if (/^Digit\d$/.test(event.code)) {
+                event.repeat || act('choose', event.code.at(-1) - 1);
+            } else {
+                // Beside the arrow keys, for who has no mouse.
+                ask(event, event.code === 'Enter' ? 'place' : what, act);
             }
         }],
-        [document, 'keyup', ({ code, shiftKey }) => {
-            runs = shiftKey;
-            keys.delete(code);
+        [document, 'keyup', (event) => {
+            runs = event.shiftKey;
+            keys.delete(event.code);
+            if (event.key === 'Alt') {
+                // Firefox opens its menu else.
+                event.preventDefault();
+                act('loose', false);
+            }
         }],
-        [canvas, 'blur', () => keys.clear()],
+        [canvas, 'blur', () => {
+            keys.clear();
+            act('loose', false);
+        }],
         [document, 'pointerlockchange', () => document.pointerLockElement ?? (paused || end())],
         [canvas, 'contextmenu', still],
         [canvas, 'paste', still],

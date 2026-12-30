@@ -4,13 +4,16 @@ const HELP = {
         walk: {
             'W A S D, arrows': 'walk', 'Hold Shift': 'run', 'Mouse, I J K L': 'look', Space: 'jump, climb', C: 'crouch, while running: slide',
             X: 'lie down', 'Wheel, 1 to 9': 'choose a device', 'Key 0': 'empty hand', 'Right click': 'place, empty hand: select',
-            'Left click': 'remove', R: 'turn', F: 'tip over to the right', 'Wheel, selected': 'lift what hangs', Q: 'take what you look at', E: 'list of devices', Z: 'undo', V: 'next style',
-            P: 'save a picture', B: 'full screen', Esc: 'end', H: 'hide this',
+            'Left click': 'remove', M: 'move what you look at', Q: 'copy it into the hand', R: 'turn', F: 'tip over to the right',
+            G: 'hang up, take down', 'Wheel, Page up, down': 'lift what hangs, extend a stand', 'Hold Alt': 'free of neighbours and grid',
+            E: 'list of devices', Z: 'undo', V: 'next style', P: 'save a picture', 'T N': 'side bars', B: 'full screen', Esc: 'end',
+            H: 'hide this',
         },
         view: {
             Drag: 'turn', 'Right drag': 'move', Wheel: 'closer, back', Click: 'select an item', 'Drag an item': 'move it',
-            'Alt with it': 'free of neighbours and grid', 'Click the person': 'walk', 'Drag the person': 'move it',
-            R: 'turn the selected item', F: 'tip it over to the right', Z: 'undo', V: 'next style', P: 'save a picture',
+            'Alt with it': 'free of neighbours and grid', Delete: 'remove the selected item', Q: 'copy it', R: 'turn it',
+            F: 'tip it over to the right', G: 'hang it up, take it down', 'Page up, down': 'lift what hangs, extend a stand',
+            'Click the person': 'walk', 'Drag the person': 'move it', Z: 'undo', V: 'next style', P: 'save a picture',
             'T N': 'side bars', B: 'full screen', 'Game pad': 'press a button on it', H: 'hide this',
         },
     },
@@ -19,19 +22,21 @@ const HELP = {
             'Left stick': 'walk', 'Left stick ahead twice': 'run', 'Right stick': 'look', A: 'jump, climb',
             B: 'crouch, while running: slide', 'Hold B': 'lie down', 'LB RB': 'choose a device', 'Cross up': 'empty hand',
             LT: 'place, empty hand: select', RT: 'remove', X: 'turn', 'Cross left, right': 'tip over to there',
-            'LB RB, selected': 'lift what hangs', Y: 'take what you look at',
-            'View, two squares': 'undo', 'Menu, three lines': 'end', 'Cross down': 'hide this, hold: full screen',
+            'LB RB, selected': 'lift what hangs, extend a stand', Y: 'copy what you look at', 'Hold Y': 'move it',
+            'Hold cross up': 'hang up, take down', 'View, two squares': 'undo', 'Menu, three lines': 'end', 'Cross down': 'hide this, hold: full screen',
         },
         view: {
-            'Left stick': 'move', 'Right stick': 'turn', 'RT LT': 'closer, back', X: 'turn the selected item',
-            'Cross left, right': 'tip it over to there', 'View, two squares': 'undo', 'Menu, three lines': 'walk',
+            'Left stick': 'move', 'Right stick': 'turn', 'RT LT': 'closer, back', A: 'select what is in the middle',
+            'Hold A': 'take it along with the view', B: 'remove the selected item', Y: 'copy it', X: 'turn it',
+            'Cross left, right': 'tip it over to there', 'LB RB': 'lift what hangs, extend a stand',
+            'Hold cross up': 'hang it up, take it down', 'View, two squares': 'undo', 'Menu, three lines': 'walk',
             'Cross down': 'hide this, hold: full screen',
         },
     },
     touch: {
         walk: {
             'Left thumb': 'walk, further out: run', 'Right thumb': 'look', 'Tap on the right': 'jump, climb',
-            'Slots below': 'choose a device, 0: none', 'Button Walk': 'end',
+            'Slots below': 'choose a device, 0: none', Move: 'take what you look at along, up too when it hangs', 'Button Walk': 'end',
         },
         view: {
             'One finger': 'turn', 'Two fingers': 'closer, back, move', 'Tap an item': 'select it', 'Drag an item': 'move it',
@@ -53,6 +58,7 @@ export function createControls(walks) {
     const mode = () => (walks() ? 'walk' : 'view');
 
     const show = () => {
+        $('view').dataset.used = used;
         $('controls').open = wanted[mode()];
         $('help').replaceChildren(...Object.entries(HELP[used][mode()]).flatMap(([button, does]) => [
             Object.assign(document.createElement('dt'), { textContent: button }),

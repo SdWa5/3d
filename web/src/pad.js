@@ -37,9 +37,9 @@ export function buzz(milliseconds) {
 }
 
 /**
- * @param {(pad: {left: number[], right: number[], pulled: number[], pressed: string[], held: string[], released: string[], tapped: string[], seconds: number}) => void} hear
+ * @param {(pad: {left: number[], right: number[], pulled: number[], pressed: string[], held: string[], lasting: string[], released: string[], tapped: string[], seconds: number}) => void} hear
  *     gets both sticks, how far LT and RT are pulled, and the buttons that were pressed, held for a while and let go since
- *     the last picture. Tapped are those that were let go before they counted as held
+ *     the last picture. Tapped are those that were let go before they counted as held, lasting those that are held still
  * @param {(known: boolean) => void} found hears of a new pad, and whether the browser knows its layout
  */
 export function connectPad(hear, found) {
@@ -55,12 +55,13 @@ export function connectPad(hear, found) {
         const pressed = down.filter((name) => !since.has(name));
         const released = [...since.keys()].filter((name) => !down.includes(name));
         const tapped = released.filter((name) => before - since.get(name) < HELD_MS);
-        const held = down.filter((name) => since.has(name) && now - since.get(name) >= HELD_MS && before - since.get(name) < HELD_MS);
+        const lasting = down.filter((name) => since.has(name) && now - since.get(name) >= HELD_MS);
+        const held = lasting.filter((name) => before - since.get(name) < HELD_MS);
         pressed.forEach((name) => since.set(name, now));
         released.forEach((name) => since.delete(name));
         const [x, y, right, up] = pad?.axes ?? [];
         const pulled = ['LT', 'RT'].map((name) => Math.max(0, (pad?.buttons[names.indexOf(name)]?.value ?? 0) - DEAD) / (1 - DEAD));
-        hear({ left: stick(x, y), right: stick(right, up), pulled, pressed, held, released, tapped, seconds: Math.min(0.1, (now - before) / 1000) });
+        hear({ left: stick(x, y), right: stick(right, up), pulled, pressed, held, lasting, released, tapped, seconds: Math.min(0.1, (now - before) / 1000) });
         before = now;
         frame = pad ? requestAnimationFrame(read) : 0;
     };

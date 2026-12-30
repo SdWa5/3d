@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GRID_M } from './drag.js';
 import { createCrowd, createFigure } from './figure.js';
 import { RIM, createStyles } from './styles.js';
-import { createWalk } from './walk.js';
+import { createWalk, GONE_M } from './walk.js';
 
 /** A model file is Y up, the room is Z up. */
 const UPRIGHT = new THREE.Matrix4().makeRotationX(Math.PI / 2);
@@ -240,7 +240,11 @@ export function createRoom(canvas, settings) {
     }).observe(canvas);
 
     const ray = new THREE.Raycaster();
-    const aim = (x, y) => ray.setFromCamera(new THREE.Vector2(x, y), active.camera);
+    const aim = (x, y) => {
+        // A pad can have moved it since the last picture.
+        active.camera.updateMatrixWorld();
+        ray.setFromCamera(new THREE.Vector2(x, y), active.camera);
+    };
 
     /** Whether the ray meets a face. A hit among thousands of outlines takes longer to find than they take to draw. */
     const solid = (cabinet) => {
@@ -278,22 +282,23 @@ export function createRoom(canvas, settings) {
     scene.add(hand, aimed);
 
     /** The model of a device as glass. It appears once it is loaded, the box around it is there at once. */
-    const shape = (device) => {
-        if (!shapes.has(device.id)) {
-            shapes.set(device.id, null);
-            model({ device: device.id, size_m: device.size_m }).then((object) => {
+    const shape = ({ id, size_m, packed }) => {
+        const kind = kindOf({ device: id, packed });
+        if (!shapes.has(kind)) {
+            shapes.set(kind, null);
+            model({ device: id, size_m, packed }).then((object) => {
                 const copy = object.clone(true);
                 copy.traverse((node) => {
                     if (node.isMesh) {
                         node.material = glass;
                     }
                 });
-                shapes.set(device.id, copy);
+                shapes.set(kind, copy);
                 draw();
-            }).catch(() => shapes.delete(device.id));
+            }).catch(() => shapes.delete(kind));
         }
 
-        return shapes.get(device.id);
+        return shapes.get(kind);
     };
 
     const room = {
@@ -361,12 +366,19 @@ export function createRoom(canvas, settings) {
         },
         /** Shows where the others in the lobby walk. */
         meet: crowd.show,
-        /** What the eyes look at within some metres: a cabinet and the side of its box, or a place on the floor. */
-        ahead(limit) {
+        /** The point this many metres ahead of the eyes. */
+        gaze(far) {
+            aim(0, 0);
+
+            return ray.ray.at(far, new THREE.Vector3()).toArray();
+        },
+        /** What the eyes look at within some metres, of the cabinets that count: one with the side of its box, or a place on the floor. */
+        ahead(limit, counts) {
             aim(0, 0);
             ray.far = limit;
             const { origin } = ray.ray;
             const boxes = wall.children
+                .filter(({ userData }) => counts(userData.id))
                 .map((cabinet) => ({ ...cabinet.userData, cabinet, point: ray.ray.intersectBox(cabinet.userData.box, new THREE.Vector3()) }))
                 .filter(({ point }) => point !== null && origin.distanceTo(point) < limit)
                 .sort((a, b) => origin.distanceTo(a.point) - origin.distanceTo(b.point));
@@ -392,7 +404,7 @@ export function createRoom(canvas, settings) {
             canvas.dataset.offer = JSON.stringify(place && { ...place, device: place.device.id });
             canvas.dataset.aimed = id ?? '';
             if (place) {
-                const { device, box, at, free } = place;
+                const { device, box, at, free, stretch } = place;
                 const object = shape(device);
                 frame.box.copy(around(box));
                 [frame.material, mesh.material, glass].forEach((material) => material.color.set(free ? GREEN : 0xff6b66));
@@ -403,7 +415,8 @@ export function createRoom(canvas, settings) {
                     pose.add(object);
                 }
                 const way = [place.pitch, place.roll, place.yaw].map((angle) => THREE.MathUtils.degToRad(angle));
-                pose.matrix.makeRotationFromEuler(new THREE.Euler(...way, 'ZXY')).setPosition(...at).multiply(UPRIGHT);
+                pose.matrix.makeRotationFromEuler(new THREE.Euler(...way, 'ZXY')).setPosition(...at).multiply(UPRIGHT)
+                    .scale(new THREE.Vector3(1, stretch, 1));
             }
         },
         /** Draws a device alone into a small canvas. */
@@ -635,6 +648,20 @@ export function createRoom(canvas, settings) {
             wall.children[index]?.position.set(...by);
             styles.shift(index, by);
             draw();
+        },
+        /** Takes a cabinet out of the room while somebody carries it, or puts it back. Whoever stands there by then stands on it. */
+        take(id, isGone) {
+            const holder = wall.children.find(({ userData }) => userData.id === id);
+            if (!holder) {
+                return;
+            }
+            room.shift(id, isGone ? [0, 0, GONE_M] : [0, 0, 0]);
+            const { min, max } = holder.userData.box;
+            const body = room.body();
+            if (!isGone && ['x', 'y', 'z'].every((axis, index) => min[axis] < body.max[index] && body.min[index] < max[axis])) {
+                figure.position.z = max.z;
+            }
+            walk.land();
         },
         /** Draws boxes around cabinets, `[box, color]` each. */
         mark(boxes) {
