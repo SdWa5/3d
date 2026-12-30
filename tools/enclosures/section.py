@@ -49,7 +49,7 @@ def draw(data, colours):
         for shape in driver.values():
             lines.append(f'<path d="{outline(shape)}" fill="{colours["driver"]}"/>')
     for path in parts["paths"]:
-        way = "M" + "L".join(place(*point) for point in path["way"])
+        way = "M" + "L".join(place(x, y) for x, y, _ in path["drawn"])
         lines.append(f'<path d="{way}" fill="none" stroke="{colours["ink"]}" stroke-width="3" '
                      'stroke-linejoin="round" stroke-dasharray="9 6" marker-end="url(#tip)"/>')
     lines.append(f'<g fill="{colours["ink"]}" text-anchor="middle">')
@@ -65,11 +65,12 @@ def draw(data, colours):
     lines.append("</g>")
     lines.append(f'<g fill="{colours["ink"]}">')
     named = [part["name"] for part in parts["air"] if part["kind"] != "port" and "name" in part]
-    for path in parts["paths"]:
-        if path["by"] in named:
+    # Two ways that leave by the same port share its name.
+    for by, (x, y, _) in dict.fromkeys((path["by"], path["drawn"][-1]) for path in parts["paths"]):
+        if by in named:
             continue
-        x, y = place(*path["way"][-1]).split()
-        lines.append(f'<text x="{float(x) + 10:.1f}" y="{float(y) + 7:.1f}">{path["by"]}</text>')
+        x, y = place(x, y).split()
+        lines.append(f'<text x="{float(x) + 10:.1f}" y="{float(y) + 7:.1f}">{by}</text>')
     lines.append("</g>")
     lines.append("</svg>")
 

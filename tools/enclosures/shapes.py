@@ -15,8 +15,11 @@ closed     points in spaces that stay without a colour, such as the one behind a
 driver     size in inches, the middle of its hole in the panel, and the direction in which its cone looks
 drivers    several instead of one `driver`. One with `passive`, its mass in kilograms and its resonance in hertz, has no
            motor. One with `deep` is a compression driver of that length, and its `size` is in millimetres
-paths      the ways of the sound, each from the cone to the outside, and what it leaves the box by. `line` is the middle
-           of its line from the closed end on, where that lies behind the cone
+paths      the ways of the sound, each from its driver to the outside, and what it leaves the box by. A picture lets
+           every way start in the middle of the driver: on its axis, or beside it at half its height. `starts` are the
+           points it shows in place of the first one where response.py counts from elsewhere, and `line` is the middle
+           of its line from the closed end on, where that lies behind the cone. A third number of a point is how far it
+           lies behind the cut
 shared     from which x on two lines run side by side without a panel between them
 
 A real speaker also has some of these. `away` is a distance from the cut into the part of the box that is shown.
@@ -127,7 +130,7 @@ def rounded(points, radius=90):
         for other in (before, after):
             length = math.dist(corner, other)
             share = min(radius, length / 2) / length
-            ends.append((corner[0] + (other[0] - corner[0]) * share, corner[1] + (other[1] - corner[1]) * share))
+            ends.append([from_here + (to - from_here) * share for from_here, to in zip(corner, other, strict=True)])
         for step in range(13):
             t = step / 12
             line.append(tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b
@@ -135,6 +138,11 @@ def rounded(points, radius=90):
     line.append(points[-1])
 
     return line
+
+
+def drawn(path):
+    """The way as a picture shows it. Every point has its distance behind the cut."""
+    return [(x, y, sum(away)) for x, y, *away in path.get("starts", path["way"][:1]) + path["way"][1:]]
 
 
 def around(free, part, data):
@@ -265,7 +273,8 @@ def shapes(data):
            for board in data.get("boards", []) if "kind" in board],
         "air": air,
         "rest": [piece for piece in pieces(free) if not any(part["shape"].contains(piece) for part in air)],
-        "paths": [{**path, "way": rounded(path["way"])} for path in data["paths"]],
+        "paths": [{**path, "way": rounded([point[:2] for point in path["way"]]), "drawn": rounded(drawn(path))}
+                  for path in data["paths"]],
     }
 
 
@@ -321,7 +330,7 @@ def export(data, parts):
             **driver,
             "parts": {part: rings(shape)[0][0] for part, shape in driver_profile(driver).items()},
         } for driver in drivers(data)],
-        "paths": [{"way": path["way"], "away": path.get("away")} for path in parts["paths"]],
+        "ways": [path["drawn"] for path in parts["paths"]],
         "panel": wall,
         "view": data.get("view"),
         "colours": COLOURS,

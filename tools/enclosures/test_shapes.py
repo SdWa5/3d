@@ -3,13 +3,14 @@
     python -B -m unittest discover -s tools/enclosures
 """
 
+import math
 import re
 import unittest
 from pathlib import Path
 
 from section import draw
 from shapely import LineString, Point, unary_union
-from shapes import CABINETS, COLOURS, TYPES, horns, load, names, shapes, widths
+from shapes import CABINETS, COLOURS, TYPES, drawn, drivers, horns, load, names, shapes, widths
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs/enclosures"
@@ -64,9 +65,24 @@ class ShapesTest(unittest.TestCase):
         for _, parts in self.each():
             motors = [driver["motor"] for driver in parts["drivers"] if "motor" in driver]
             solid = unary_union([parts["section"], *motors])
-            # A way beside the cut runs through what the cut shows in front of it.
-            for path in (path for path in parts["paths"] if "away" not in path):
-                self.assertLess((LineString(path["way"]) & solid).length, 1e-6, path["by"])
+            for path in parts["paths"]:
+                # Behind the cut it runs through what the cut shows in front of it.
+                shown = [(x, y) for x, y, away in path["drawn"] if not away]
+                self.assertLess((LineString(shown) & solid).length, 1e-6, path["by"])
+
+    def test_every_way_starts_in_the_middle_of_its_driver(self):
+        for data, _ in self.each():
+            for path in data["paths"]:
+                x, y, _ = drawn(path)[0]
+                found = []
+                for driver in drivers(data):
+                    (along_x, along_y), size = driver["faces"], driver.get("size") or 25.4 * driver["inch"]
+                    length = math.hypot(along_x, along_y)
+                    x_off, y_off = x - driver["at"][0], y - driver["at"][1]
+                    # A cone that plays out sideways does it at half the height of its driver.
+                    half = (x_off * along_x + y_off * along_y) / length + 0.2 * size
+                    found += [abs(y_off * along_x - x_off * along_y) / length, abs(half)]
+                self.assertLess(min(found), 1, path["by"])
 
     def test_every_way_ends_in_front_of_the_box(self):
         for data, parts in self.each():

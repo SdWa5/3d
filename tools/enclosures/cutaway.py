@@ -218,22 +218,22 @@ def dashes(way):
 
 def arrows(model, cut):
     ink = model.material("sound", "ffffff", roughness=1.0)
-    for number, path in enumerate(cut.data["paths"], start=1):
-        away = path["away"] or -TUBE
-        pieces, (base, tip) = dashes(path["way"])
+    for number, way in enumerate(cut.data["ways"], start=1):
+        # In the cut itself the whole line lies in front of the panels.
+        pieces, (base, tip) = dashes([(x, y, away - TUBE) for x, y, away in way])
         curve = bpy.data.curves.new(f"sound-{number}", "CURVE")
         curve.dimensions, curve.bevel_depth, curve.bevel_resolution, curve.use_fill_caps = "3D", TUBE / 1000, 4, True
         for piece in pieces:
             spline = curve.splines.new("POLY")
             spline.points.add(len(piece) - 1)
             for point, target in zip(spline.points, piece, strict=True):
-                point.co = (*cut.place(*target, away), 1)
+                point.co = (*cut.place(*target), 1)
         curve.materials.append(ink)
         line = bpy.data.objects.new(curve.name, curve)
 
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=0.021, radius2=0, depth=0.06)
-        start, end = cut.place(*base, away), cut.place(*tip, away)
+        start, end = cut.place(*base), cut.place(*tip)
         bm.transform(Matrix.Translation((start + end) / 2) @ (end - start).to_track_quat("Z", "Y").to_matrix().to_4x4())
         head = model.mesh_object(f"tip-{number}", bm, "Sound", ink)
 
