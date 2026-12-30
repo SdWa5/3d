@@ -6,7 +6,7 @@ const HELP = {
             X: 'lie down', 'Wheel, 1 to 9': 'choose a device', 'Key 0': 'empty hand', 'Right click': 'place, empty hand: select',
             'Left click': 'remove', M: 'move what you look at', Q: 'copy it into the hand', R: 'turn', F: 'tip over to the right',
             'Wheel, Page up, down': 'selected: lift, lower', G: 'hang it where it is, let it fall', 'Hold Alt': 'free of neighbours and grid',
-            E: 'list of devices', Z: 'undo', V: 'next style', P: 'save a picture', 'T N': 'side bars', B: 'full screen', Esc: 'end',
+            E: 'list of speakers', Z: 'undo', V: 'next style', P: 'save a picture', 'T N': 'side bars', B: 'full screen', Esc: 'end',
             H: 'hide this',
         },
         view: {

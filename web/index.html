@@ -11,19 +11,19 @@
 <body>
 <header>
     <h1>Speaker Simulator 5</h1>
-    <button id="of-lobby" type="button" popovertarget="lobby">Lobby</button>
-    <button type="button" popovertarget="settings">Settings</button>
-    <button type="button" popovertarget="about">Info</button>
+    <button id="of-lobby" type="button" popovertarget="lobby" title="Build together with others">Lobby</button>
+    <button type="button" popovertarget="settings" title="Field of view, graphics and looking around">Settings</button>
+    <button type="button" popovertarget="about" title="Version, project and licences">Info</button>
     <div id="lobby" popover role="dialog" aria-label="Lobby">
         <div id="outside">
             <h2>Open lobby</h2>
-            <p>Everybody who comes in builds at the same wall. No names and no chat.</p>
-            <p>The wall starts afresh an hour after its first item, and two minutes after the last one has left.</p>
-            <button id="join" type="button">Come in</button>
+            <p>Everybody who comes in builds the same rig. No names and no chat.</p>
+            <p>The rig starts afresh an hour after its first item, and two minutes after the last one has left.</p>
+            <button id="join" type="button" title="Joins the lobby that is open to everybody">Come in</button>
             <h2>Private lobby</h2>
             <p>Only who has a link from you comes in. There is one for editors, one for players, who walk through the room
                 and change nothing, and one for spectators, whom nobody sees.</p>
-            <button id="own" type="button">Make one</button>
+            <button id="own" type="button" title="Opens a lobby that only people with your link can enter">Make one</button>
         </div>
         <div id="inside" hidden>
             <h2 id="which"></h2>
@@ -34,37 +34,37 @@
                 around what you have selected.</p>
             <div id="links" hidden>
                 <p>Copy a link and send it to those who shall come in:</p>
-                <button type="button" data-link="editor">Link for editors</button>
-                <button type="button" data-link="player">Link for players</button>
-                <button type="button" data-link="spectator">Link for spectators</button>
+                <button type="button" data-link="editor" title="Copies the link. Editors build with you">Link for editors</button>
+                <button type="button" data-link="player" title="Copies the link. Players walk around and change nothing">Link for players</button>
+                <button type="button" data-link="spectator" title="Copies the link. Spectators only look, and nobody sees them">Link for spectators</button>
                 <p id="copied" role="status"></p>
             </div>
-            <button id="back" type="button">Earlier wall</button>
-            <button id="clear" type="button">Empty the wall</button>
-            <button id="close" type="button">Close the lobby</button>
-            <button id="leave" type="button">Leave</button>
+            <button id="back" type="button" title="Brings back a rig that was replaced">Earlier rig</button>
+            <button id="clear" type="button" title="Empties the room for everybody in the lobby">Remove everything</button>
+            <button id="close" type="button" title="Ends the lobby for everybody, and its links">Close the lobby</button>
+            <button id="leave" type="button" title="Leaves the lobby, the others stay">Leave</button>
         </div>
     </div>
     <form id="settings" popover method="dialog" autocomplete="off" aria-label="Settings">
-        <label>Field of view <output name="degrees"></output>
+        <label title="How much of the room the camera sees">Field of view <output name="degrees"></output>
             <input name="fov" type="range" min="30" max="110" step="5" value="40"></label>
-        <label>Graphics
+        <label title="Pretty looks best, Fast helps a slow computer">Graphics
             <select name="graphics">
                 <option value="pretty">Pretty</option>
                 <option value="fast">Fast</option>
             </select></label>
         <p>Fast shows fewer pixels, and no style has shadows or a mirror. Rough or smooth edges change when the page is
             opened again.</p>
-        <label>Field of view while walking <output name="wide"></output>
+        <label title="How much of the room you see in a walk">Field of view while walking <output name="wide"></output>
             <input name="walk" type="range" min="40" max="110" step="5" value="65"></label>
-        <label>Speed of looking around <output name="times"></output>
+        <label title="How fast the view turns in a walk">Speed of looking around <output name="times"></output>
             <input name="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
-        <label>Mouse or stick ahead
+        <label title="Whether pushing it ahead looks up or down">Mouse or stick ahead
             <select name="looking">
                 <option value="usual">Looks up</option>
                 <option value="turned">Looks down</option>
             </select></label>
-        <button type="reset">Reset</button>
+        <button type="reset" title="Sets all settings back to how they were at first">Reset</button>
     </form>
     <div id="about" popover role="dialog" aria-label="Info">
         <h2>Speaker Simulator 5</h2>
@@ -78,141 +78,142 @@
     </div>
 </header>
 <main>
-    <section id="left" aria-label="Devices and rigs">
+    <section id="left" aria-label="Speakers and rigs">
         <details id="of-devices" open>
-            <summary><h2>Devices</h2></summary>
-            <input id="device-search" type="search" aria-label="Search devices" placeholder="Name, category or id">
+            <summary title="Folds this part in or out"><h2>Speakers and parts</h2></summary>
+            <input id="device-search" type="search" aria-label="Search speakers and parts" placeholder="Name, category or id" title="Shortens the list to what you type">
             <ul id="devices"></ul>
         </details>
         <details id="of-stage" open>
-            <summary><h2>Own stage</h2></summary>
+            <summary title="Folds this part in or out"><h2>Suggest a rig</h2></summary>
+            <p>Type how many you have beside the speakers above, and the size of your stage.</p>
             <form id="stage">
-                <label>Width, m <input id="stage-width" type="number" min="1" max="60" step="0.1" required></label>
-                <label>Height, m <input id="stage-height" type="number" min="1" max="20" step="0.1" required></label>
-                <label>Stacks <input id="stage-stacks" type="number" min="1" max="3" value="2" required></label>
-                <button id="arrange" disabled>Arrange</button>
+                <label title="How wide the rig may be">Width, m <input id="stage-width" type="number" min="1" max="60" step="0.1" required></label>
+                <label title="How high the rig may be">Height, m <input id="stage-height" type="number" min="1" max="20" step="0.1" required></label>
+                <label title="Into how many stacks the speakers are split">Stacks <input id="stage-stacks" type="number" min="1" max="3" value="2" required></label>
+                <button id="arrange" disabled title="Shows rigs of your speakers that fit the stage">Suggest</button>
             </form>
-            <p>The numbers beside the speakers say how many.</p>
             <ul id="walls"></ul>
         </details>
         <details id="of-rigs" open>
-            <summary><h2>Rigs</h2></summary>
-            <input id="rig-search" type="search" aria-label="Search rigs" placeholder="Search all rigs">
+            <summary title="Folds this part in or out"><h2>Ready-made rigs</h2></summary>
+            <input id="rig-search" type="search" aria-label="Search rigs" placeholder="Search all rigs" title="Shortens the list to what you type">
             <ul id="rigs"></ul>
         </details>
-        <label>Open a file <input id="file" disabled type="file" accept=".yaml,.yml"></label>
     </section>
-    <div class="edge" role="separator" tabindex="0" aria-controls="left" aria-label="Size of devices and rigs"></div>
+    <div class="edge" role="separator" tabindex="0" aria-controls="left" aria-label="Size of speakers and rigs"></div>
     <section id="middle" aria-label="Room">
         <nav>
-            <button type="button" aria-controls="left" title="Devices and rigs, key T">
+            <button type="button" aria-controls="left" title="Speakers, parts and rigs to put in, key T">
                 <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M8 1H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5z"/></svg>
-                <span>Devices, rigs</span>
+                <span>Speakers, rigs</span>
             </button>
             <div id="tools">
-                <button type="button" data-view="room" aria-pressed="true">Room</button>
-                <button type="button" data-view="front" aria-pressed="false">Front</button>
-                <button type="button" data-view="plan" aria-pressed="false">Plan</button>
-                <button id="walk" type="button" aria-pressed="false">Walk</button>
-                <button id="fit" type="button">Show all</button>
-                <button id="undo" type="button" data-act="back" title="Key Z" disabled>Undo</button>
-                <label><input id="grid" type="checkbox" checked> Grid</label>
-                <button type="button" data-act="style" title="Key V"><span>Style: </span><output id="style">plain</output></button>
-                <button type="button" data-act="picture" title="Key P, saves the view as a PNG">Picture</button>
-                <button id="full" type="button" data-act="full" title="Key B" aria-pressed="false">
+                <button type="button" data-view="room" aria-pressed="true" title="Look from anywhere, drag to turn the view">Room</button>
+                <button type="button" data-view="front" aria-pressed="false" title="Look straight from the front">Front</button>
+                <button type="button" data-view="plan" aria-pressed="false" title="Look straight from above">Plan</button>
+                <button id="walk" type="button" aria-pressed="false" title="Walk through the room and build there">Walk</button>
+                <button id="fit" type="button" title="Moves the view until the whole rig is in sight">Show all</button>
+                <button id="undo" type="button" data-act="back" disabled title="Takes back the last change. Key Z">Undo</button>
+                <label title="Dragged items move in steps along a grid"><input id="grid" type="checkbox" checked> Grid</label>
+                <button type="button" data-act="style" title="Changes the style: plain, pretty, lines, comic. Key V"><span>Style: </span><output id="style">plain</output></button>
+                <button type="button" data-act="picture" title="Saves the view as a PNG. Key P">Picture</button>
+                <button id="full" type="button" data-act="full" aria-pressed="false" title="Hides everything but the room, and brings it back. Key B">
                     <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5V1h5M14 1h5v4M19 11v4h-5M6 15H1v-4"/></svg>
                     <span>Full screen</span>
                 </button>
             </div>
-            <button type="button" aria-controls="right" title="Wall, key N">
-                <span>Wall<span id="signs"></span></span>
+            <button type="button" aria-controls="right" title="What you have built, key N">
+                <span>Your rig<span id="signs"></span></span>
                 <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M8 1H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5z"/></svg>
             </button>
         </nav>
         <div id="view">
-            <canvas id="room" role="img" aria-label="The wall in the room" tabindex="-1"></canvas>
+            <canvas id="room" role="img" aria-label="Your rig in the room" tabindex="-1"></canvas>
             <details id="controls">
-                <summary title="Key H">Controls</summary>
+                <summary title="Lists all keys, for a game pad and a phone too. Key H">Controls</summary>
                 <dl id="help"></dl>
             </details>
             <div id="cross"></div>
             <div id="hand" hidden>
                 <div id="presses">
-                    <button type="button" data-act="place">Place</button>
-                    <button type="button" data-act="select" title="With the empty hand">Select</button>
-                    <button type="button" data-act="remove">Remove</button>
-                    <button type="button" data-act="turn">Turn</button>
-                    <button type="button" data-act="tip">Tip</button>
-                    <button type="button" data-act="move">Move</button>
+                    <button type="button" data-act="place" title="Puts down what is in your hand">Place</button>
+                    <button type="button" data-act="select" title="Empties your hand and selects what you look at">Select</button>
+                    <button type="button" data-act="remove" title="Removes what you look at">Remove</button>
+                    <button type="button" data-act="turn" title="Turns it by 90°">Turn</button>
+                    <button type="button" data-act="tip" title="Tips it over to the right">Tip</button>
+                    <button type="button" data-act="move" title="Takes what you look at into your hand, or puts it back">Move</button>
                     <span>
-                        <button type="button" data-act="raise" title="Key Page up, held it goes on" aria-label="Lift">▲</button>
-                        <button type="button" data-act="lower" title="Key Page down, held it goes on" aria-label="Lower">▼</button>
+                        <button type="button" data-act="raise" title="Lifts the selected item, hold to go on. Key Page up" aria-label="Lift">▲</button>
+                        <button type="button" data-act="lower" title="Lowers the selected item, hold to go on. Key Page down" aria-label="Lower">▼</button>
                     </span>
-                    <button type="button" data-act="back">Undo</button>
-                    <button type="button" data-act="low">Crouch</button>
+                    <button type="button" data-act="back" title="Takes back the last change">Undo</button>
+                    <button type="button" data-act="low" title="Crouch, hold to lie down">Crouch</button>
                 </div>
                 <div id="slots"></div>
             </div>
             <div id="quick" hidden>
-                <button type="button" data-press="turn" title="Key R, by 90°">Turn</button>
-                <button type="button" data-press="tip" title="Key F, to the right as you see it">Tip</button>
-                <button type="button" data-act="raise" title="Key Page up, held it goes on" aria-label="Lift">▲</button>
-                <button type="button" data-act="lower" title="Key Page down, held it goes on" aria-label="Lower">▼</button>
-                <button type="button" data-press="copy" title="Key Q">Copy</button>
-                <button type="button" data-press="remove" title="Key Delete">Remove</button>
+                <button type="button" data-press="turn" title="Turns the selected item by 90°. Key R">Turn</button>
+                <button type="button" data-press="tip" title="Tips the selected item over to the right. Key F">Tip</button>
+                <button type="button" data-act="raise" title="Lifts the selected item, hold to go on. Key Page up" aria-label="Lift">▲</button>
+                <button type="button" data-act="lower" title="Lowers the selected item, hold to go on. Key Page down" aria-label="Lower">▼</button>
+                <button type="button" data-press="copy" title="Puts a copy beside the selected item. Key Q">Copy</button>
+                <button type="button" data-press="remove" title="Removes the selected item. Key Delete">Remove</button>
             </div>
             <div id="loading">
                 <p id="doing" role="status">Loading the lists. If nothing moves any more, reload the page.</p>
                 <progress id="bar" aria-labelledby="doing"></progress>
-                <button id="cancel" type="button" hidden>Cancel</button>
+                <button id="cancel" type="button" hidden title="Stops this, your rig stays as it was">Cancel</button>
             </div>
             <p id="status" role="status"></p>
         </div>
-        <p>Drag a device into the room, or press it to put it beside the wall. Alt while dragging ignores the neighbours
+        <p>Drag a speaker or part into the room, or press it to put it beside your rig. Alt while dragging ignores the neighbours
             and the grid. ▲ and ▼ lift the selected item and lower it onto what is below.
             Press the person to walk through the room and build there. All keys stand under Controls.</p>
     </section>
-    <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of the wall's data"></div>
-    <section id="right" aria-label="Wall">
-        <h2>Wall</h2>
+    <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of your rig's data"></div>
+    <section id="right" aria-label="Your rig">
+        <h2>Your rig</h2>
         <p id="totals" role="status"></p>
+        <details id="of-selected" open>
+            <summary title="Folds this part in or out"><h2>Selected item</h2></summary>
+            <form id="selected">
+                <select id="cabinet" aria-label="Selected item" title="Selects an item of your rig"></select>
+                <fieldset id="fields" disabled>
+                    <label title="Where it stands, to the left or right of the middle">Across, m <input id="x" type="number" step="0.01"></label>
+                    <label title="Where it stands, to the front or back">Back, m <input id="y" type="number" step="0.01"></label>
+                    <label title="Turned to the side, as on a turntable">Turned, ° <input id="yaw" type="number" step="5"></label>
+                    <label title="Its front points down by so much">Tilted down, ° <input id="pitch" type="number" step="1"></label>
+                    <label title="Tipped to its side by so much">Rolled, ° <input id="roll" type="number" step="90"></label>
+                    <label id="extend-label" hidden title="How long the stand is">Extended to, m <input id="extend" type="number" step="0.05"></label>
+                    <label title="It stays at its height and needs nothing below. Key G">Hangs <input id="hangs" type="checkbox"></label>
+                    <label id="height-label" hidden title="How high its underside hangs above the floor">Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
+                    <button type="button" data-act="raise" title="Lifts the selected item, hold to go on. Key Page up" aria-label="Lift">▲</button>
+                    <button type="button" data-act="lower" title="Lowers the selected item, hold to go on. Key Page down" aria-label="Lower">▼</button>
+                    <button id="turn" type="button" title="Turns the selected item by 90°. Key R">Turn 90°</button>
+                    <button id="tip" type="button" title="Tips the selected item over to the right. Key F">Tip over</button>
+                    <button id="copy" type="button" title="Puts a copy beside the selected item. Key Q">Copy</button>
+                    <button id="remove" type="button" title="Removes the selected item. Key Delete">Remove</button>
+                </fieldset>
+            </form>
+        </details>
         <details id="of-checks" open>
-            <summary><h2>Checks</h2></summary>
+            <summary title="Folds this part in or out"><h2>Checks</h2></summary>
             <ul id="faults"></ul>
             <p>Checked are items that float or overlap. Tipping, load and what holds a hanging item are not checked.
                 A turned item is judged by the box around it, so one that barely stands can pass. A truss put on a
                 stand hangs there, so it keeps its height when the stand is lowered or removed. Clear "Hangs" to let it
                 lie on the stand.</p>
         </details>
-        <details id="of-selected" open>
-            <summary><h2>Selected</h2></summary>
-            <form id="selected">
-                <select id="cabinet" aria-label="Selected item"></select>
-                <fieldset id="fields" disabled>
-                    <label>Across, m <input id="x" type="number" step="0.01"></label>
-                    <label>Back, m <input id="y" type="number" step="0.01"></label>
-                    <label>Turned, ° <input id="yaw" type="number" step="5"></label>
-                    <label>Tilted down, ° <input id="pitch" type="number" step="1"></label>
-                    <label>Rolled, ° <input id="roll" type="number" step="90"></label>
-                    <label id="extend-label" hidden>Extended to, m <input id="extend" type="number" step="0.05"></label>
-                    <label title="Key G">Hangs <input id="hangs" type="checkbox"></label>
-                    <label id="height-label" hidden>Hangs at, m <input id="height" type="number" step="0.05" min="0"></label>
-                    <button type="button" data-act="raise" title="Key Page up, held it goes on" aria-label="Lift">▲</button>
-                    <button type="button" data-act="lower" title="Key Page down, held it goes on" aria-label="Lower">▼</button>
-                    <button id="turn" type="button" title="Key R">Turn 90°</button>
-                    <button id="tip" type="button" title="Key F, to the right as you see it">Tip over</button>
-                    <button id="copy" type="button" title="Key Q">Copy</button>
-                    <button id="remove" type="button" title="Key Delete">Remove</button>
-                </fieldset>
-            </form>
-        </details>
         <details id="of-stock" open>
-            <summary><h2>Stock</h2></summary>
+            <summary title="Folds this part in or out"><h2>Parts used</h2></summary>
             <ul id="stock"></ul>
         </details>
-        <h2><label for="name">Save as a new file</label></h2>
-        <input id="name" type="text" maxlength="120" placeholder="Name of the wall">
-        <button id="save" disabled type="button">Download</button>
+        <h2>File</h2>
+        <label id="opening" title="Opens a rig you saved, in place of the one here">Open <input id="file" disabled type="file" accept=".yaml,.yml"></label>
+        <label for="name">Save as a new file</label>
+        <input id="name" type="text" maxlength="120" placeholder="Name of your rig" title="Also the name of the file">
+        <button id="save" disabled type="button" title="Saves your rig as a file on this device">Download</button>
         <p>The file holds every item on its own. Groups, grilles, notes, focus and aim points of an opened rig stay in its
             own file.</p>
     </section>

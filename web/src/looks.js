@@ -32,7 +32,7 @@ export function connectLooks(room, { say, mention }) {
         },
         /** Saves what the view shows, named like the wall. */
         async save() {
-            const name = `${$('name').value.replace(/[\\/:*?"<>|\s]+/g, ' ').trim() || 'wall'}.png`;
+            const name = `${$('name').value.replace(/[\\/:*?"<>|\s]+/g, ' ').trim() || 'rig'}.png`;
             try {
                 give(await room.picture(), name);
                 mention(`Picture saved as ${name}`);
