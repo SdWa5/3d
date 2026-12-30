@@ -884,6 +884,13 @@ function connect() {
         }
     });
 
+    // A browser that reads numbers the English way would drop "1,5" without a word.
+    document.addEventListener('beforeinput', (event) => {
+        if (event.target.type === 'number' && event.data?.includes(',')) {
+            event.preventDefault();
+            document.execCommand('insertText', false, event.data.replace(',', '.'));
+        }
+    });
     $('selected').addEventListener('submit', (event) => event.preventDefault());
     $('cabinet').addEventListener('change', () => choose($('cabinet').value || null));
     $('fields').addEventListener('input', ({ target }) => {
