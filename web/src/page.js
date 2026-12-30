@@ -3,12 +3,19 @@ import { connectBars, showFields } from './bars.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { front } from './front.js';
+import { createLobby } from './lobby.js';
 import { readable } from './names.js';
 import { createRoom } from './room.js';
 import { connectSettings, settings } from './settings.js';
 
 const RED = 0xff6b66;
 const GREEN = 0x7fe3aa;
+/** Hues for what the others in the lobby hold, none near the two above. */
+const HUES = [205, 275, 45, 320, 180, 25, 240, 300];
+/** More of them help nobody, and somebody in the lobby can put everything into one place. */
+const MOST_FAULTS = 100;
+/** The address of the page with this at its end leads into the lobby. */
+const LOBBY = '#open-lobby';
 /** Movement in pixels below which a press selects and does not drag. */
 const PRESS_PX = 4;
 /** From this distance in pixels a dragged cabinet closes up to its neighbour, in whatever view. */
@@ -33,15 +40,19 @@ let wall = { rows: [], cabinets: [], faults: [], totals: null, stock: [], models
 let typed = new Map();
 /** The item that every press means, also one that PHP has not put up yet. An answer never picks another one. */
 let selected = null;
-/** The highest number of an item so far. None is given twice, so a press for one that is gone hits no other. */
+/** The last number this page gave an item. None is given twice, so a press for one that is gone hits no other. */
 let given = 0;
+/** How many walls took the place of another one, because a press means nothing for the one that comes after. */
+let walls = 0;
 let drag = null;
 let unsaved = false;
 /** The key of a request for walls to pick from, which opens none. */
 const WALLS = Symbol('walls');
+/** The key of a request that only takes in what the others in the lobby have done. */
+const NEWS = Symbol('news');
 /** What PHP has not done yet, each as `{ opens, stop }` with the key of the wall it opens, or null, and what ends it. */
 const requests = new Set();
-const opening = () => [...requests].filter(({ opens }) => opens !== null && opens !== WALLS);
+const opening = () => [...requests].filter(({ opens }) => ![null, WALLS, NEWS].includes(opens));
 /** The field that somebody types in, until the number is entered. */
 let typing = null;
 /** Edits that PHP has not answered yet, each with the `id` of its item and what the page shows of it until then. */
@@ -107,38 +118,103 @@ function cancel(reason, which = requests) {
     which.forEach(({ stop }) => stop.abort(new Error(reason)));
 }
 
+/** Another wall takes the place of this one. */
+function replace(answer) {
+    endDrag();
+    walls += 1;
+    selected = null;
+    unsaved = false;
+    typed.clear();
+    show(answer);
+    listDevices();
+    room.fit();
+}
+
 /**
- * Asks PHP and uses its answer, or shows the reason.
+ * Brings the newest wall of the lobby onto this screen, or puts this one up where there is none.
+ *
+ * @param {(question: object) => Promise<object>} solved
+ */
+async function catchUp(solved, signal) {
+    while (lobby.news) {
+        const { news } = lobby;
+        if (news.revision === 0) {
+            lobby.show(news);
+            if (wall.rows.length > 0) {
+                await lobby.give(wall.rows, false, signal).catch((error) => {
+                    lobby.leave();
+                    throw error;
+                });
+            }
+            continue;
+        }
+
+        const answer = await solved({ action: 'solve', rows: news.rows }).catch(() => null);
+        signal.throwIfAborted();
+        const isAnother = news.round !== lobby.round;
+        lobby.show(news);
+        if (answer === null) {
+            // The reason of PHP can hold whatever a stranger has written, so it stays unsaid.
+            throw new Error('Somebody in the lobby has sent a wall that cannot be built. The next change puts up yours');
+        }
+        isAnother ? replace(answer) : show(answer);
+    }
+}
+
+/**
+ * Asks PHP and uses its answer, or shows the reason. In the lobby the others get every changed wall first, and when one
+ * of them was faster, the same is asked again for the newer wall.
  *
  * Everything is done in the order it was asked for, because each changes what the one before left. Only a wall being
  * opened is ended by whatever is asked next, so nobody waits for a rig pressed by mistake. Walls to pick from are ended
  * by the one that is opened.
  *
+ * @param {?(signal: AbortSignal) => object} request the question, or null to take in only what the others have done
  * @param {?(string|symbol)} opens the wall this opens
  */
 async function run(doing, request, use, opens = null) {
-    cancel('', opens === null ? opening() : [...requests].filter((one) => one.opens !== null));
+    if (opens !== NEWS) {
+        cancel('', opens === null ? opening() : [...requests].filter((one) => ![null, NEWS].includes(one.opens)));
+    }
     const mine = { opens, stop: new AbortController() };
     requests.add(mine);
     // An edit of a large wall takes a third of a second, and a box that flashes by would only disturb.
-    const notice = setTimeout(() => { $('loading').hidden = false; }, opens === null ? 1000 : 300);
+    const notice = setTimeout(() => { $('loading').hidden = false; }, [null, NEWS].includes(opens) ? 1000 : 300);
+    const { signal } = mine.stop;
 
     try {
-        await ask((signal) => {
-            wait(doing);
-
-            return request(signal);
-        }, async (answer, signal) => {
+        await ask(async (solve) => {
             // Everything is here before anything changes, so whatever is ended leaves the wall as it was.
-            if (answer.cabinets && answer.text === undefined) {
-                answer.models = await room.build(answer.cabinets, (loaded, all) => {
-                    wait('Loading models …', loaded, all);
-                }, signal);
+            const solved = async (question) => {
+                const answer = await solve(question);
+                if (answer.cabinets && answer.text === undefined) {
+                    answer.models = await room.build(answer.cabinets, (loaded, all) => {
+                        wait('Loading models …', loaded, all);
+                    }, signal);
+                }
+                signal.throwIfAborted();
+
+                return answer;
+            };
+            for (let isTaken = false; !isTaken;) {
+                wait(doing);
+                await catchUp(solved, signal);
+                if (request === null) {
+                    return;
+                }
+                const answer = await solved(await request(signal));
+                if (lobby.isShared && answer.models) {
+                    wait('Waiting for the lobby …');
+                    isTaken = await lobby.give(answer.rows, opens !== null, signal);
+                } else {
+                    isTaken = true;
+                }
+                if (isTaken) {
+                    say('');
+                    use(answer);
+                }
             }
-            signal.throwIfAborted();
-            say('');
-            use(answer);
-        }, (loaded, all) => wait(all === undefined ? doing : 'Loading PHP …', loaded, all), mine.stop.signal);
+        }, (loaded, all) => wait(all === undefined ? doing : 'Loading PHP …', loaded, all), signal);
     } catch (error) {
         if (error.message !== '') {
             refusal = error.message;
@@ -163,8 +239,15 @@ async function run(doing, request, use, opens = null) {
  */
 async function edit(id, change, shown = {}) {
     const mine = { id, ...shown };
+    const meant = walls;
     edits.add(mine);
-    await run('Checking the wall …', () => ({ action: 'edit', rows: wall.rows, change: { ...change(), id } }), (answer) => {
+    await run('Checking the wall …', () => {
+        if (walls !== meant) {
+            throw new Error('Somebody in the lobby has put up another wall');
+        }
+
+        return { action: 'edit', rows: wall.rows, change: { ...change(), id } };
+    }, (answer) => {
         unsaved = true;
         edits.delete(mine);
         show(answer);
@@ -208,7 +291,10 @@ function alter(change, shown) {
 
 /** Adds an item that `hangs` or not. What is pressed next means it already, so quick presses do the same as slow ones. */
 function append(build, hangs = false) {
-    given += 1;
+    // In the lobby each page takes the numbers of its own place, so two that add at the same moment add two items.
+    do {
+        given += 1;
+    } while (given % lobby.places !== lobby.place || rowOf(`p${given}`));
     const id = `p${given}`;
     edit(id, build, { field: 'hangs', value: hangs });
     select(id);
@@ -239,7 +325,9 @@ function add(device, place, free) {
  */
 function open(name, read, key = Symbol(name)) {
     const [current] = opening();
-    if (key === current?.opens || (!current && (unsaved || edits.size > 0) && !window.confirm('Discard this wall?'))) {
+    const isKept = lobby.isShared ? wall.rows.length === 0 : !unsaved && edits.size === 0;
+    if (key === current?.opens || (!current && !isKept
+        && !window.confirm(lobby.isShared ? 'Replace the wall for everybody in the lobby?' : 'Discard this wall?'))) {
         return;
     }
 
@@ -248,14 +336,9 @@ function open(name, read, key = Symbol(name)) {
         if (typeof key === 'string') {
             solved.set(key, answer);
         }
-        selected = null;
         given = answer.rows.length;
-        unsaved = false;
-        typed.clear();
-        $('name').value = answer.name;
-        show(answer);
-        listDevices();
-        room.fit();
+        $('name').value = answer.name ?? '';
+        replace(answer);
     }, key);
 }
 
@@ -313,7 +396,7 @@ function show(answer) {
         ? `${totals.items} ${totals.items === 1 ? 'item' : 'items'}, ${totals.weight_kg} kg, ${metres(totals.width_m)} wide, ${metres(totals.height_m)} high, ${metres(totals.depth_m)} deep${signs}`
         : 'Empty';
     $('signs').textContent = signs;
-    items($('faults'), faults.map((fault) => button(fault.message, () => {
+    items($('faults'), faults.slice(0, MOST_FAULTS).map((fault) => button(fault.message, () => {
         choose(fault.placements[0]);
         showFields();
     })));
@@ -340,6 +423,18 @@ function show(answer) {
     }
 }
 
+/** Frames what needs a look, what the others in the lobby hold, and what is selected here. */
+function mark() {
+    const held = [...lobby.people].filter(([place, id]) => place !== lobby.place && cabinetOf(id));
+    const cabinet = cabinetOf(selected);
+    room.mark([
+        ...wall.faults.slice(0, MOST_FAULTS)
+            .flatMap((fault) => fault.placements.map((placement) => [boxOf(cabinetOf(placement)), RED])),
+        ...held.map(([place, id]) => [boxOf(cabinetOf(id)), `hsl(${HUES[place % HUES.length]}, 90%, 68%)`]),
+        ...(cabinet ? [[boxOf(cabinet), GREEN]] : []),
+    ]);
+}
+
 function select(id) {
     selected = id;
     if (id === null) {
@@ -363,10 +458,8 @@ function select(id) {
     edits.forEach((one) => { if (one.id === id && one.field) values[one.field] = one.value; });
     $('cabinet').value = row ? id : '';
     $('fields').disabled = $('quick').hidden = id === null;
-    room.mark([
-        ...wall.faults.flatMap((fault) => fault.placements.map((placement) => [boxOf(cabinetOf(placement)), RED])),
-        ...(cabinet ? [[boxOf(cabinet), GREEN]] : []),
-    ]);
+    lobby.hold(id);
+    mark();
     ['x', 'y', 'yaw', 'pitch', 'roll', 'height', 'extend'].filter((field) => $(field) !== typing)
         .forEach((field) => { $(field).value = values[field] ?? ''; });
     $('hangs').checked = values.hangs;
@@ -571,6 +664,52 @@ function onto({ id, side: [side] }, { size_m: [width, depth] }) {
         : [side < 0 ? min[0] - width / 2 : max[0] + width / 2, min[1] + depth / 2];
 }
 
+const lobby = createLobby({
+    news() {
+        if (![...requests].some(({ opens }) => opens === NEWS)) {
+            run('Taking in what the others did …', null, null, NEWS);
+        }
+    },
+    people() {
+        const others = lobby.people.size - 1;
+        $('of-lobby').textContent = !lobby.isOn ? 'Open lobby' : lobby.isThere ? `Lobby: ${others + 1} here` : 'Lobby: no answer';
+        $('outside').hidden = lobby.isOn;
+        $('inside').hidden = !lobby.isOn;
+        $('others').textContent = !lobby.isThere
+            ? 'The lobby does not answer. Trying again …'
+            : others < 1 ? 'Nobody else is here right now.' : `${others} ${others === 1 ? 'other is' : 'others are'} here.`;
+        $('ends').textContent = lobby.endsAt === null ? '' : `The wall starts afresh at ${
+            new Date(lobby.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+        mark();
+    },
+    end(reason) {
+        refusal = reason;
+        say('');
+    },
+});
+
+function join() {
+    if (!lobby.isOn && ((!unsaved && edits.size === 0)
+        || window.confirm('If somebody is building in the lobby, their wall takes the place of this one. Go on?'))) {
+        lobby.join();
+        // So that the address leads others here, and this page back after a reload.
+        history.replaceState(null, '', LOBBY);
+    }
+}
+
+function connectLobby() {
+    $('join').addEventListener('click', join);
+    $('leave').addEventListener('click', () => {
+        lobby.leave();
+        history.replaceState(null, '', location.pathname);
+    });
+    $('back').addEventListener('click', () => lobby.back());
+    $('clear').addEventListener('click', () => open('an empty wall', async () => ({ action: 'solve', rows: [] })));
+    const arrive = () => location.hash === LOBBY && join();
+    window.addEventListener('hashchange', arrive);
+    arrive();
+}
+
 function connect() {
     ['pointerdown', 'keydown'].forEach((name) => document.addEventListener(name, () => { refusal = ''; }, { capture: true }));
     document.addEventListener('pointerdown', ({ target }) => {
@@ -617,7 +756,7 @@ function connect() {
     $('grid').addEventListener('change', () => room.showGrid($('grid').checked));
     $('cancel').addEventListener('click', () => {
         endDrag();
-        cancel('Cancelled');
+        cancel('Cancelled', [...requests].filter(({ opens }) => opens !== NEWS));
     });
     $('name').addEventListener('input', () => {
         keep();
@@ -710,6 +849,7 @@ try {
     room.fit();
     $('cancel').hidden = false;
     warm();
+    connectLobby();
 } catch (error) {
     say(`The builder did not start. Reload the page to try again. (${error.message})`);
 }

@@ -79,6 +79,10 @@ jobs:
       - name: Build the page
         working-directory: web
         run: npm run build
+      # The page's tests start the server of the lobby as well.
+      - name: Install the locked packages of the lobby
+        working-directory: lobby
+        run: bash ../.github/scripts/composer-install.sh
       - name: Test the page in the runner's browser
         working-directory: web
         run: npm test

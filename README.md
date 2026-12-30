@@ -219,6 +219,11 @@ change and saves the wall as a new scene file.
 - **The settings hold the field of view and the graphics**, and the browser keeps them. "Fast" draws at most one pixel
   per point and asks a laptop with two graphics cards for the smaller one. From the next visit on it also leaves edges
   rough.
+- **In the open lobby several people build at one wall**, up to 16, and more people get a lobby of their own. Each page
+  solves its own edits. The server in [`lobby/`](lobby) only passes the walls on and says who was first. The page of
+  whoever was second repeats the edit on the newer wall. A coloured frame is around what somebody else has selected. No
+  names, no chat, and nothing is stored on a disk. The wall starts afresh an hour after its first item, and two minutes
+  after the last person has left. "Earlier wall" brings back one that was replaced.
 - **Tipping is not checked**, and neither is load or what holds a hanging item. A turned item is judged by the box
   around it, so one that barely stands can pass. The page says so too.
 - **A saved wall holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim
@@ -231,6 +236,7 @@ ddev exec php web/answers.php       # the listed rigs in build/answers, solved b
 web/engine.sh                       # PHP as WebAssembly in build/php, needs Docker to compile it
 npm --prefix web ci --ignore-scripts
 npm --prefix web run build          # writes build/site/public
+composer --working-dir=lobby install    # on the computer itself, needs PHP with pcntl. The tests start this server
 CHROME=/usr/bin/chromium npm --prefix web test    # any Chrome or Chromium
 python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site/public
 ```
@@ -260,6 +266,7 @@ src/Load/       the pack: which unit rides in which van, and the two verdicts on
 src/Scene/      the solver and the scene compiler — five layered classes, see docs/pipeline.md
 src/Web/        what the 3D builder asks PHP for
 web/            the 3D builder in the browser: page, PHP entry, build script and tests
+lobby/          the server of its open lobby, an image of its own
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
@@ -451,7 +458,7 @@ see [docs/pipeline.md](docs/pipeline.md#why-php-and-python).
 
 Two licences, because this repository is part tooling and part writing.
 
-- **MIT** ([LICENSE](LICENSE)) for the code and configuration: `src/`, `tests/`, `bin/`, `blender/`, `web/`, `.github/`, `.ddev/` and the build configuration
+- **MIT** ([LICENSE](LICENSE)) for the code and configuration: `src/`, `tests/`, `bin/`, `blender/`, `web/`, `lobby/`, `.github/`, `.ddev/` and the build configuration
   (`composer.json`, `phpstan.neon`, `phpunit.xml`, `pyproject.toml`, `.php-cs-fixer.dist.php`).
 - **CC BY-SA 4.0** ([LICENSE-docs](LICENSE-docs)) for the prose and data: `docs/`, `README.md`, `CHANGELOG.md`, `TODO.md`, `specs/`, `events/`, `scenes/` and the models under `standalone/` and `published/`.
 

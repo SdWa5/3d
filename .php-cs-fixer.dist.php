@@ -21,8 +21,8 @@ declare(strict_types=1);
  */
 
 $finder = (new PhpCsFixer\Finder())
-    ->in([__DIR__.'/src', __DIR__.'/tests'])
-    ->append([__FILE__, __DIR__.'/bin/console', __DIR__.'/web/answers.php', __DIR__.'/web/run.php']);
+    ->in([__DIR__.'/src', __DIR__.'/lobby/src', __DIR__.'/tests'])
+    ->append([__FILE__, __DIR__.'/bin/console', __DIR__.'/web/answers.php', __DIR__.'/web/run.php', __DIR__.'/lobby/server.php']);
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)

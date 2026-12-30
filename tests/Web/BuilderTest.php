@@ -272,6 +272,16 @@ final class BuilderTest extends TestCase
         yield 'no speaker' => [[], 1, 'would stay empty'];
     }
 
+    public function testAWallThatSomebodyElseSentIsSolvedAsItIs(): void
+    {
+        $mine = self::edited(self::BRIDGE, ['id' => 'p2', 'device' => 'cube', 'at' => [1.0, 0.2]]);
+        $theirs = self::builder()->answer(['action' => 'solve', 'rows' => $mine['rows']]);
+
+        self::assertSame($mine['rows'], $theirs['rows']);
+        self::assertSame(self::heights($mine), self::heights($theirs));
+        self::assertSame([], self::builder()->answer(['action' => 'solve', 'rows' => []])['rows']);
+    }
+
     public function testAWrittenFileBuildsTheSameWall(): void
     {
         $rows = [...self::BRIDGE, ['id' => 'p4', 'device' => 'cube', 'at' => [0.123456, 3.0], 'fly' => ['height_m' => 2.5, 'id' => 'bar'], 'yaw_deg' => 12.345678, 'pitch_deg' => 5.0]];

@@ -21,8 +21,8 @@ use App\Spec\Violation;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Answers the browser builder: opens a scene, arranges speakers for a stage, applies one edit to a wall, checks it and
- * writes it as a scene file.
+ * Answers the browser builder: opens a scene, arranges speakers for a stage, applies one edit to a wall, solves the wall
+ * that somebody else in the lobby has sent, checks it and writes it as a scene file.
  *
  * A wall is a list of rows, and a row is one placement as a scene file holds it. The page keeps the rows it was given
  * and sends them back, so nothing is remembered between two requests.
@@ -56,6 +56,7 @@ final class Builder
             'open' => $this->open((string) $request['text']),
             'arrange' => ['walls' => $this->arranged($request['speakers'], $request['stage'])],
             'edit' => $this->wall($this->edited($request['rows'], $request['change'])),
+            'solve' => $this->wall($this->compiled($request['rows'])),
             'write' => $this->write($request['rows'], (string) $request['name']),
             default => throw new InvalidSpecException('unknown action'),
         };

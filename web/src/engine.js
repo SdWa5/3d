@@ -48,11 +48,12 @@ function settle(answer) {
 }
 
 /**
- * Builds each question after the answer to the one before it has been used.
+ * Does each piece of work after the one before it is done.
  *
+ * @param {(solve: (question: object) => Promise<object>) => Promise<void>} work can put several questions to PHP
  * @param {AbortSignal} signal ends this one at once, also while it waits for its turn or for something outside PHP
  */
-export function ask(request, use, progress, signal) {
+export function ask(work, progress, signal) {
     const before = last;
     let abort;
     const ended = new Promise((_, reject) => {
@@ -65,9 +66,7 @@ export function ask(request, use, progress, signal) {
         };
         signal.addEventListener('abort', abort, { once: true });
     });
-    const mine = Promise.race([ended, before.then(async () => {
-        signal.throwIfAborted();
-        const question = await request(signal);
+    const solve = async (question) => {
         signal.throwIfAborted();
         // A wall that is solved already comes in the place of a question.
         const answer = question.action === undefined ? question : await new Promise((resolve, reject) => {
@@ -80,7 +79,13 @@ export function ask(request, use, progress, signal) {
             }
         });
         signal.throwIfAborted();
-        await use(answer, signal);
+
+        return answer;
+    };
+    const mine = Promise.race([ended, before.then(() => {
+        signal.throwIfAborted();
+
+        return work(solve);
     })]).finally(() => signal.removeEventListener('abort', abort));
     // One that is ended before its turn does not let the next one past those before it.
     last = Promise.allSettled([before, mine]).then(() => {});
