@@ -102,6 +102,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.182.0] - 2026-12-30
+
+### Changed
+
+- `docs/enclosures/`, `published/`, `standalone/`: every arrow in the cuts starts in the middle of its driver
+- `tools/enclosures/`: a way of the sound has points beside the cut, and a test keeps its start on the driver
+
+### Added
+
+- TODO: SCN-24, one picture with all scales side by side for the page on scale models (proposal)
+
 ## [0.181.0] - 2026-12-30
 
 ### Added
