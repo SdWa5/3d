@@ -113,6 +113,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `web/`: "Controls" lists the keys, the buttons of a pad or what fingers do, whichever was used last.
 - `web/`: settings for the field of view while walking, the speed of looking around and its direction.
 - TODO: WEB-31, people in a lobby see each other walk (proposal).
+- `web.yml`: a failed test of the page stands beside the commit, where everybody can read it without a sign-in.
 
 ### Changed
 
