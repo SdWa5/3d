@@ -14,6 +14,8 @@ const GREEN = 0x7fe3aa;
 const HALF_VIEW_M = 5;
 /** Where walking begins, in front of the wall, while nobody has put the person anywhere. */
 const FIRST_LOOK_M = 5;
+/** How far beside each other the people in a lobby begin. */
+const BESIDE_M = 1;
 /** What the sticks and triggers of a game pad do to the view in a second. */
 const PAD_PIXELS_S = 700;
 const PAD_RAD_S = 2;
@@ -186,10 +188,19 @@ export function createRoom(canvas, settings) {
     let act = () => {};
     const walk = createWalk(canvas, { figure, wall, draw: () => draw(false), end: () => ended(), act: (...what) => act(...what) }, settings);
     const isWalking = () => active.camera === walk.camera;
-    // Who walks here gets a picture of everything with the next step anyway.
+    /** How many of the others were in the last picture. */
+    let met = 0;
     const crowd = createCrowd(others, styles.clothePerson, () => {
         canvas.dataset.others = others.children.map(({ position }) => position.toArray().map((value) => value.toFixed(1)).join()).join(' ');
-        walk.isMoving() || draw(false);
+        const isNew = others.children.length > met;
+        met = others.children.length;
+        if (isNew && whole) {
+            // Whoever has not turned to anything yet sees them come.
+            room.fit();
+        } else if (!walk.isMoving()) {
+            // Who walks here gets a picture of everything with the next step anyway.
+            draw(false);
+        }
     });
     /** Whether somebody has put the person somewhere. Until then it stands beside the wall. */
     let put = false;
@@ -321,6 +332,9 @@ export function createRoom(canvas, settings) {
             const middle = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
             if (!put) {
                 figure.position.set(middle.x, middle.y - FIRST_LOOK_M, 0);
+                while (others.children.some(({ position }) => position.distanceTo(figure.position) < BESIDE_M * 0.9)) {
+                    figure.position.x += BESIDE_M;
+                }
             }
             // From here on, a change of the wall leaves the person where it is.
             put = true;
@@ -545,12 +559,13 @@ export function createRoom(canvas, settings) {
             grid.visible = shown;
             draw();
         },
-        /** Shows the whole wall in every view, and the person until somebody has moved it. Who walks goes on. */
+        /** Shows the whole wall and all others in every view, and the person until somebody has moved it. Who walks goes on. */
         fit() {
             const box = new THREE.Box3().setFromObject(wall);
             if (!put || box.isEmpty()) {
                 box.expandByObject(figure);
             }
+            box.expandByObject(others);
             if (wall.children.length === 0) {
                 // As wide as a small stage, so the first speakers stand in sight.
                 box.expandByVector(new THREE.Vector3(2, 0, 0));

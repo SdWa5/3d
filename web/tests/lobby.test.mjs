@@ -119,6 +119,36 @@ async function person(address = '') {
     });
 }
 
+/** How many points of the room on one page have the colour that the window of the lobby shows on the page of another. */
+async function dots(page, other) {
+    const colour = await other.locator('#colour').evaluate((sample) => getComputedStyle(sample).backgroundColor.match(/\d+/g).map(Number));
+    const picture = (await page.locator('#room').screenshot()).toString('base64');
+
+    return page.evaluate(async ([encoded, wanted]) => {
+        /** The hue in degrees, or null for what is nearly grey or black. */
+        const hueOf = ([red, green, blue]) => {
+            const most = Math.max(red, green, blue);
+            const range = most - Math.min(red, green, blue);
+            if (range < 0.3 * most || most < 60) {
+                return null;
+            }
+
+            return 60 * (most === red ? (green - blue) / range : most === green ? 2 + (blue - red) / range : 4 + (red - green) / range);
+        };
+        const image = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), (letter) => letter.charCodeAt(0))]));
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        let count = 0;
+        for (let at = 0; at < data.length; at += 4) {
+            const hue = hueOf(data.subarray(at, at + 3));
+            count += hue !== null && Math.abs((hue - hueOf(wanted) + 900) % 360 - 180) < 12;
+        }
+
+        return count;
+    }, [picture, colour]);
+}
+
 before(async () => {
     browser = await chromium.launch({ executablePath: process.env.CHROME });
 });
@@ -402,6 +432,26 @@ test('the server holds everybody to the role of their key', async () => {
     player.socket.close();
     spectator.socket.close();
     await owner.sees(0);
+});
+
+test('who begins to walk stands beside the others, and in sight of whoever has not turned the room', async () => {
+    const watching = await person('#open-lobby');
+    await watching.meets(1);
+    const walking = [];
+    for (const place of [1, 2]) {
+        const one = await person('#open-lobby');
+        await watching.meets(place + 1);
+        walking.push(one);
+    }
+    await walking[0].walk();
+    await Promise.all([watching.sees(1), walking[1].sees(1)]);
+    await walking[1].walk();
+    await watching.sees(2);
+    const [first, second] = (await watching.page.locator('#room').getAttribute('data-others')).split(' ').map((at) => at.split(',').map(Number));
+    assert.deepEqual([second[0] - first[0], second[1] - first[1]], [1, 0]);
+    for (const { page } of walking) {
+        assert.ok(await dots(watching.page, page) > 100, 'a figure is out of sight');
+    }
 });
 
 test('everybody sees who walks, and where', async () => {
