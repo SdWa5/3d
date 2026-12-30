@@ -352,6 +352,21 @@ function tip(step = 1) {
     });
 }
 
+/** Moves the selected item up, or down with less than 0, by steps of its field. Returns whether there is one that hangs. */
+function lift(steps) {
+    const field = $('height');
+    if (field.matches(':disabled') || $('height-label').hidden) {
+        return false;
+    }
+    const before = field.value;
+    field.stepUp(steps);
+    if (field.value !== before) {
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    return true;
+}
+
 /**
  * Adds an item that `hangs` or not, and returns its number. What is pressed next means it already, so quick presses do
  * the same as slow ones.
@@ -780,6 +795,9 @@ function connectHands() {
                 edit(id, () => ({ ...present(id), remove: true }));
             }
         },
+        // As a click does beside a walk, a second time lets go of it.
+        select: (id) => choose(id === selected ? null : id),
+        lift,
     });
 }
 

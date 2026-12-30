@@ -132,8 +132,8 @@ nav > [aria-expanded="true"] > span { position: absolute; width: 1px; height: 1p
     #presses button { padding: .15rem .2rem; font-size: .8rem; }
 }
 @container (max-height: 16rem) { #presses { flex-wrap: nowrap; } }
-/* With the empty hand there is nothing to place, to turn or to tip. */
-#presses:has(+ #slots [aria-pressed="true"]:last-child) :is([data-act="place"], [data-act="turn"], [data-act="tip"]) { visibility: hidden; }
+/* With the empty hand only a selected item can be turned or tipped. */
+main:has(#fields:disabled) #presses:has(+ #slots [aria-pressed="true"]:last-child) :is([data-act="turn"], [data-act="tip"]) { visibility: hidden; }
 
 /* What is needed most on a selected item, while the bar that shows it is hidden. */
 #quick { position: absolute; bottom: .5rem; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }

@@ -140,6 +140,50 @@ test('somebody who walks places what the hand holds where it shows, turns and ti
     await page.locator('#undo[disabled]').waitFor();
 });
 
+test('the empty hand selects what stands there, turns and tips it, lifts it when it hangs, and lets go', async () => {
+    await open();
+    await page.locator('#devices button', { hasText: FLEXY }).click();
+    await items(1);
+    await page.locator('#hangs').check();
+    await page.locator('#height').fill('1.52');
+    await page.locator('#height').press('Enter');
+    await page.waitForFunction(() => document.getElementById('totals').textContent.includes('2.28 m high'));
+    const selected = (id) => page.waitForFunction((wanted) => document.getElementById('cabinet').value === wanted, id);
+    const shows = (field, value) => page.waitForFunction(([id, wanted]) => document.getElementById(id).valueAsNumber === wanted, [field, value]);
+    await page.locator('#walk').click();
+    // A walk begins with nothing selected, and then these keys change nothing. The next press comes after a double click could have ended.
+    await selected('');
+    await page.keyboard.press('r');
+    await page.waitForTimeout(500);
+    await click('right');
+    await selected('p1');
+    assert.deepEqual(await values('yaw', 'pitch', 'roll', 'height'), [0, 0, 0, 1.52]);
+    await page.mouse.wheel(0, -120);
+    await shows('height', 1.55);
+    await page.mouse.wheel(0, -120);
+    await shows('height', 1.6);
+    await page.mouse.wheel(0, 120);
+    await shows('height', 1.55);
+    await held('Empty hand');
+    await page.keyboard.press('r');
+    await shows('yaw', 90);
+    await page.keyboard.press('f');
+    await page.waitForFunction(() => ['pitch', 'roll'].some((id) => document.getElementById(id).valueAsNumber % 180 !== 0));
+
+    // With a device in the hand all of it is for the hand again.
+    const before = await values('yaw', 'height');
+    await page.keyboard.press('1');
+    await page.keyboard.press('r');
+    await offer((now) => now?.yaw === 90);
+    await page.mouse.wheel(0, 120);
+    await page.locator(`#slots:not([data-held^="${FLEXY}"])`).waitFor();
+    assert.deepEqual(await values('yaw', 'height'), before);
+    await page.keyboard.press('0');
+    await click('right');
+    await selected('');
+    await items(1);
+});
+
 test('a device comes into the hand from the list and from the wall, by number, wheel and key', async () => {
     await open();
     await page.locator('#devices button', { hasText: FLEXY }).click();
@@ -206,6 +250,12 @@ test('a game pad places, removes, chooses, tips and takes back, and holding the 
     await items(0);
     await tap('View');
     await items(1);
+    // It stands ahead again, so the empty hand can select and turn it.
+    await tap('up');
+    await tap('LT');
+    await page.waitForFunction(() => document.getElementById('cabinet').value !== '');
+    await tap('X');
+    await page.waitForFunction(() => document.getElementById('yaw').valueAsNumber === 180);
 
     const isFull = (wanted) => page.waitForFunction((full) => document.body.classList.contains('full') === full, wanted);
     await tap('down', 700);
@@ -221,7 +271,8 @@ test('fingers have a button for everything a hand does', async () => {
     const act = (what) => page.locator(`#presses [data-act=${what}]`);
     await page.locator('#walk').tap();
     await held('Empty hand');
-    assert.equal(await act('place').isVisible(), false);
+    assert.equal(await act('place').innerText(), 'Select');
+    assert.equal(await act('turn').isVisible(), false);
     await page.locator('#slots button').first().tap();
     await offer((now) => now !== null);
     await act('turn').tap();
@@ -230,8 +281,14 @@ test('fingers have a button for everything a hand does', async () => {
     await offer((now) => now?.pitch !== 0 || now?.roll !== 0);
     await act('place').tap();
     await items(1);
-    await act('back').tap();
-    await items(0);
+    await page.locator('#slots button').last().tap();
+    await act('place').tap();
+    await act('turn').tap();
+    await page.waitForFunction(() => document.getElementById('yaw').valueAsNumber === 180);
+    for (const left of [1, 0]) {
+        await act('back').tap();
+        await items(left);
+    }
 });
 
 test('on a phone of any size the buttons of the hand stay in the room and off the cross', async () => {

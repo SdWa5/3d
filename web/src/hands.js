@@ -3,7 +3,7 @@
  *
  * What the hand holds is shown see-through where it would stand: on the floor or the top one looks at, beside or in front of a
  * cabinet one looks at from there, and on top of it when one looks at the upper third of its side. The last slot is the empty
- * hand, with which nothing is drawn over the view.
+ * hand, with which nothing is drawn over the view. It selects what stands there already, to turn, tip or lift it.
  */
 import { moved, restingHeight, snap } from './drag.js';
 import { tipped, turned } from './lying.js';
@@ -43,12 +43,14 @@ function goal({ point, side }, box, [width, depth]) {
 /**
  * @param {HTMLElement} bar holds the slots
  * @param {{cabinets: () => object[], standing: () => object[], grid: () => boolean, kind: (id: string) => object}} wall
- * @param {{put: (device: object, place: object) => void, remove: (id: string) => void}} acts
+ * @param {{put: (device: object, place: object) => void, remove: (id: string) => void, select: (id: ?string) => void, lift: (steps: number) => boolean}} acts
+ *     `lift` moves the selected item and returns whether there is one that hangs
  */
 export function createHands(bar, room, wall, acts) {
     /** The devices within reach, and null for the empty hand behind them. */
     let slots = [];
     let [held, way, target, place] = [0, { yaw: 0, pitch: 0, roll: 0 }, null, null];
+    const placing = bar.parentElement.querySelector('[data-act="place"]');
 
     const propose = (hit) => {
         const { size_m: size } = slots[held];
@@ -73,6 +75,7 @@ export function createHands(bar, room, wall, acts) {
         held = index;
         [...bar.children].forEach((slot, number) => slot.setAttribute('aria-pressed', number === held));
         bar.dataset.held = slots[held] ? `${slots[held].name}, ${slots[held].weight_kg} kg` : EMPTY;
+        placing.textContent = slots[held] ? 'Place' : 'Select';
         room.refresh();
     };
     const fill = (devices) => {
@@ -103,13 +106,17 @@ export function createHands(bar, room, wall, acts) {
         choose(known < 0 ? into : known);
     };
     const doing = {
-        place: () => place?.free && acts.put(slots[held], place),
+        place: () => (slots[held] ? place?.free && acts.put(slots[held], place) : acts.select(target)),
         remove: () => target !== null && acts.remove(target),
         take: () => target !== null && take(wall.kind(target)),
         turn: () => { way = { ...way, yaw: (way.yaw + 90) % 360 }; },
         /** Over to the right as the person sees it, or with -1 to the left. Turned to the side before, it comes onto its back or its front. */
         tip: (step = 1) => { way = tipped(way, room.right().map((value) => value * step)); },
-        next: (step) => choose((held + step + slots.length) % slots.length),
+        next(step) {
+            if (slots[held] || !acts.lift(-step)) {
+                choose((held + step + slots.length) % slots.length);
+            }
+        },
         /** Key 0 comes as -1. */
         choose: (index) => index < slots.length && choose(index < 0 ? slots.length - 1 : index),
         low: () => room.duck('crouch'),
@@ -134,7 +141,8 @@ export function createHands(bar, room, wall, acts) {
         },
         /** Does what is asked for, and returns whether that is a matter of the hands. */
         press(what, value) {
-            const isMine = what in doing;
+            // With the empty hand these two are for the selected item, as beside a walk.
+            const isMine = what in doing && (slots[held] !== null || !['turn', 'tip'].includes(what));
             if (isMine) {
                 doing[what](value);
                 room.refresh();

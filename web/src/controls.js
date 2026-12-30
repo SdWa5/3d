@@ -3,8 +3,8 @@ const HELP = {
     keys: {
         walk: {
             'W A S D, arrows': 'walk', 'Hold Shift': 'run', 'Mouse, I J K L': 'look', Space: 'jump, climb', C: 'crouch, while running: slide',
-            X: 'lie down', 'Wheel, 1 to 9': 'choose a device', 'Key 0': 'empty hand', 'Right click': 'place', 'Left click': 'remove',
-            R: 'turn', F: 'tip over to the right', Q: 'take what you look at', E: 'list of devices', Z: 'undo', V: 'next style',
+            X: 'lie down', 'Wheel, 1 to 9': 'choose a device', 'Key 0': 'empty hand', 'Right click': 'place, empty hand: select',
+            'Left click': 'remove', R: 'turn', F: 'tip over to the right', 'Wheel, selected': 'lift what hangs', Q: 'take what you look at', E: 'list of devices', Z: 'undo', V: 'next style',
             P: 'save a picture', B: 'full screen', Esc: 'end', H: 'hide this',
         },
         view: {
@@ -18,7 +18,8 @@ const HELP = {
         walk: {
             'Left stick': 'walk', 'Left stick ahead twice': 'run', 'Right stick': 'look', A: 'jump, climb',
             B: 'crouch, while running: slide', 'Hold B': 'lie down', 'LB RB': 'choose a device', 'Cross up': 'empty hand',
-            LT: 'place', RT: 'remove', X: 'turn', 'Cross left, right': 'tip over to there', Y: 'take what you look at',
+            LT: 'place, empty hand: select', RT: 'remove', X: 'turn', 'Cross left, right': 'tip over to there',
+            'LB RB, selected': 'lift what hangs', Y: 'take what you look at',
             'View, two squares': 'undo', 'Menu, three lines': 'end', 'Cross down': 'hide this, hold: full screen',
         },
         view: {

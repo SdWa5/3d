@@ -223,7 +223,9 @@ change and saves the wall as a new scene file.
 - **Whoever walks builds with the hands**, as in games made of blocks. A device from the slots below the view stands
   see-through where it would go: on the floor or a top, or beside a cabinet without a gap. One press places it, another
   one removes what the cross aims at. Turned and tipped over, it reaches all 24 ways a cabinet can lie. The last slot is
-  the empty hand. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other change.
+  the empty hand. It selects what stands there already, and then the same keys turn and tip that item, and the wheel
+  lifts one that hangs. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other
+  change.
 - **Undo takes back the last 100 changes made on this screen**, one after the other. In a lobby it leaves alone what
   somebody else has done to an item since.
 - **The view has four styles**: plain, pretty with shadows and a floor that mirrors, lines, and comic. "Picture" saves the

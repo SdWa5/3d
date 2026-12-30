@@ -102,6 +102,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.188.0] - 2026-12-30
+
+### Added
+
+- `web/`: whoever walks selects an item with the empty hand, by the button that places, and lets go of it the same way.
+  `R` and `F` then turn and tip it, and the wheel lifts one that hangs. A game pad and fingers do it too.
+
 ## [0.187.1] - 2026-12-30
 
 ### Changed
