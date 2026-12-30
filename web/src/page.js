@@ -5,6 +5,7 @@ import { ask, warm } from './engine.js';
 import { front } from './front.js';
 import { readable } from './names.js';
 import { createRoom } from './room.js';
+import { connectSettings, settings } from './settings.js';
 
 const RED = 0xff6b66;
 const GREEN = 0x7fe3aa;
@@ -688,7 +689,8 @@ function connect() {
 
 try {
     connectBars();
-    room = createRoom(canvas);
+    room = createRoom(canvas, settings());
+    connectSettings(room.set);
     const read = (name) => fetch(name).then((response) => response.json());
     const [scenes, listed, about] = await Promise.all(['/scenes.json', '/answers/listed.json', '/answers/devices.json'].map(read));
     devices = about.devices;
