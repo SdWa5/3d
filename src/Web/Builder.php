@@ -127,7 +127,7 @@ final class Builder
 
                 continue;
             }
-            $wall = ['name' => ucfirst($shape->value).' wall'] + $this->wall($placed, renumber: true);
+            $wall = ['name' => ucfirst($shape->value).' rig'] + $this->wall($placed, renumber: true);
             $boxes = array_column($wall['cabinets'], 'box');
             sort($boxes);
             $walls[serialize($boxes)] ??= $wall;
@@ -177,7 +177,7 @@ final class Builder
      */
     private function write(array $rows, string $name): array
     {
-        $id = 'wall-'.bin2hex(random_bytes(6));
+        $id = 'rig-'.bin2hex(random_bytes(6));
         $text = Yaml::dump(['id' => $id, 'name' => '' === trim($name) ? $id : trim($name), 'placements' => $rows], 3, 2);
         $wall = $this->open($text);
         if (array_column($wall['cabinets'], 'box') !== array_column($this->wall($this->compiled($rows))['cabinets'], 'box')) {

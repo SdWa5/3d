@@ -103,6 +103,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.192.0] - 2026-12-30
+
+### Added
+
+- Speaker Simulator 5: every button and field has a tooltip that says what it does.
+- TODO WEB-36: a tour through the builder that can be skipped.
+
+### Changed
+
+- Speaker Simulator 5: what you build is called "your rig" everywhere, no longer "wall". Left are "Speakers and parts",
+  "Suggest a rig" and "Ready-made rigs", right under "Your rig" the selected item, the checks, the parts used and the file.
+- Speaker Simulator 5: a file is opened and saved in one place, and the selected item stands above the checks.
+
 ## [0.191.0] - 2026-12-30
 
 ### Added

@@ -76,13 +76,13 @@ test('the picture shows the view alone, larger than the screen, named like the w
         return [download.suggestedFilename(), await readFile(await download.path())];
     };
     const [name, first] = await saved(() => page.keyboard.press('p'));
-    assert.equal(name, 'wall.png');
+    assert.equal(name, 'rig.png');
     assert.equal(first.subarray(1, 4).toString(), 'PNG');
     const [width, height] = size(first);
     const room = await page.locator('#room').boundingBox();
     assert.ok(Math.max(width, height) > 2 * Math.max(room.width, room.height), `${width} x ${height}`);
     assert.ok(Math.abs(width / height - room.width / room.height) < 0.01, `${width} x ${height} for ${JSON.stringify(room)}`);
-    await page.locator('#status', { hasText: 'Picture saved as wall.png' }).waitFor();
+    await page.locator('#status', { hasText: 'Picture saved as rig.png' }).waitFor();
     await page.waitForFunction(() => document.getElementById('status').textContent === '');
     assert.ok(before === await seen(), 'the view is not as it was');
 
