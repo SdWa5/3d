@@ -48,12 +48,11 @@ def driver(x, rail, reverse):
 
 
 def branch(rows, rail, colour, drivers, reverse):
-    """The parts between the input and the drivers, and where those of the last row stand."""
-    x, wires, drawn, joints, words, places = START, [], [], [], [], []
+    """The parts between the input and the drivers."""
+    x, wires, drawn, joints, words = START, [], [], [], []
     outside = rail - 24 if rail < MINUS else rail + 36
     for row in rows:
         for value, unit, place in row:
-            places.append(x)
             if place == "in series":
                 middle = x + SERIES // 2
                 wires.append(f"M{x} {rail}H{middle - REACH}M{middle + REACH} {rail}H{x + SERIES}")
@@ -82,7 +81,7 @@ def branch(rows, rail, colour, drivers, reverse):
         *words,
         '<g fill="none" stroke="currentColor" stroke-width="2.5">',
         *(driver(place, rail, reverse) for place in drivers), "</g>",
-    ]), places
+    ])
 
 
 def circuit(page, suffix):
@@ -90,9 +89,8 @@ def circuit(page, suffix):
     ink = COLOURS[suffix]["ink"]
     speaker = re.search(r"^# (.+)$", page, re.MULTILINE)[1]
     reverse = "HF drivers are connected with reversed polarity" in page
-    upper, _ = branch(rows["MF"], TOP, BLUE, [FIRST], reverse=False)
-    lower, places = branch(rows["HF"], BOTTOM, ORANGE, [FIRST, LAST], reverse)
-    pad = places[len(rows["HF"][0])]
+    upper = branch(rows["MF"], TOP, BLUE, [FIRST], reverse=False)
+    lower = branch(rows["HF"], BOTTOM, ORANGE, [FIRST, LAST], reverse)
 
     return svg(364, f"Circuit diagram of the crossover of the {speaker}", suffix, [
         f'<g color="{ink}">',
@@ -100,11 +98,8 @@ def circuit(page, suffix):
         f'<path d="M6 36H{START}V292H6Z" fill="none" stroke="{ink}" stroke-width="2"/>',
         f'<text transform="translate(23 {MINUS}) rotate(-90)" text-anchor="middle">MF and HF channel</text>',
         *(text(START - 11, y + 6, sign, "middle") for y, sign in ((TOP, "+"), (MINUS, "−"), (BOTTOM, "+"))),
-        f'<path d="M{pad + 4} 178H416V312H{pad + 4}Z" fill="none" stroke="{ink}" stroke-opacity="0.6" '
-        'stroke-dasharray="4 4"/>',
         upper,
         lower,
-        text((pad + 420) / 2, 330, "L-pad", "middle"),
         text(FIRST, TOP - 24, "MF", "middle"),
         text((FIRST + LAST) / 2, BOTTOM + 36, "2 × HF", "middle"),
         text(6, 354, "+ marks the plus terminal of a driver. " + "The HF drivers are reversed." * reverse),

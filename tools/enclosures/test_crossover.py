@@ -25,13 +25,11 @@ class CrossoverTest(unittest.TestCase):
                 with self.subTest(way=way, hz=round(hz)):
                     self.assertAlmostEqual(level(self.rows[way][0], self.loads[way], hz), textbook, delta=0.6)
 
-    def test_the_l_pad_takes_as_much_as_its_row_says_at_every_frequency(self):
-        self.assertIn("L-pad of −5 dB", self.page)
-        high_pass, pad = self.rows["HF"]
-        for hz in FREQUENCIES:
-            taken = level(high_pass + pad, self.loads["HF"], hz) - level(high_pass, self.loads["HF"], hz)
-            with self.subTest(hz=round(hz)):
-                self.assertAlmostEqual(taken, -5, delta=0.05)
+    def test_nothing_but_the_filter_lies_before_the_drivers(self):
+        for way in ("MF", "HF"):
+            with self.subTest(way=way):
+                self.assertEqual(len(self.rows[way]), 1)
+                self.assertNotIn("Ω", [unit for _, unit, _ in self.rows[way][0]])
 
     def test_the_page_shows_the_graph_of_its_parts(self):
         self.assertIn("](crossover.svg)", self.page)
