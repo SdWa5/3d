@@ -4,7 +4,7 @@
  * Whatever keys, buttons and a pad ask for comes together here, because it means something else while somebody walks.
  */
 import { createControls } from './controls.js';
-import { ask, wish } from './keys.js';
+import { ask, LASTING, wish } from './keys.js';
 import { connectPad } from './pad.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +12,34 @@ const $ = (id) => document.getElementById(id);
 const PAD = { X: ['turn'], View: ['back'], LB: ['next', -1], RB: ['next', 1], left: ['tip', -1], right: ['tip'] };
 const WALK = { ...PAD, LT: ['place'], RT: ['remove'], up: ['choose', -1] };
 const VIEW = { ...PAD, A: ['grab'], B: ['remove'] };
+/** How long a button on the page is down until it counts as held, and how often one that lasts asks from then on. */
+const [HELD_MS, AGAIN_MS] = [350, 40];
+
+/** A button asks when it is pressed. Held, the lasting ones go on instead, and "Crouch" asks for more than that. */
+function connectButton(button, act) {
+    const what = button.dataset.act;
+    const lasts = LASTING.includes(what);
+    let timer = 0;
+    let isHeld = false;
+    const ask = () => {
+        // The first one of those that go on is a press like any other.
+        act(what, isHeld || !lasts);
+        isHeld = true;
+        // It is gone from under the finger when somebody else has removed the item.
+        timer = lasts && !button.matches(':disabled') ? setTimeout(ask, AGAIN_MS) : 0;
+    };
+
+    button.addEventListener('click', () => isHeld || act(what));
+    button.addEventListener('pointerdown', () => { isHeld = false; });
+    // A key presses it without a pointer.
+    button.addEventListener('keydown', () => { isHeld = false; });
+    if (lasts || what === 'low') {
+        button.addEventListener('pointerdown', () => { timer = setTimeout(ask, HELD_MS); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => button.addEventListener(name, () => clearTimeout(timer)));
+        // Else a phone offers to do something with what is held.
+        button.addEventListener('contextmenu', (event) => event.preventDefault());
+    }
+}
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -96,7 +124,7 @@ export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, beg
         }
     });
     $('walk').addEventListener('click', walk);
-    document.querySelectorAll('[data-act]').forEach((button) => button.addEventListener('click', () => act(button.dataset.act)));
+    document.querySelectorAll('[data-act]').forEach((button) => connectButton(button, act));
     // A walk keeps the keys for itself and asks the same.
     document.addEventListener('keydown', (event) => {
         // A key that has moved an item does not move a side bar as well.

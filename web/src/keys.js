@@ -3,8 +3,8 @@ const LETTERS = {
     b: 'full', e: 'list', f: 'tip', g: 'hang', h: 'help', m: 'move', n: 'right', p: 'picture', q: 'take', r: 'turn', t: 'left', v: 'style', z: 'back',
 };
 const OTHERS = { Backspace: 'remove', Delete: 'remove', PageDown: 'lower', PageUp: 'raise' };
-/** These go on while their key is held, every other one counts once. */
-const LASTING = ['lower', 'raise'];
+/** These go on while their key or button is held, every other one counts once. */
+export const LASTING = ['lower', 'raise'];
 
 /**
  * What a pressed key asks for, or nothing when it belongs to the browser or to who types. It goes by the letter on the key,

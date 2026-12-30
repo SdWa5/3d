@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
 import { around, lying, tipped, turned, wayOf } from '../src/lying.js';
+import { raised, stepped } from '../src/height.js';
 import { ask, wish } from '../src/keys.js';
 import { undone } from '../src/undo.js';
 import { ORIGIN, respond } from './site.mjs';
@@ -57,8 +58,8 @@ async function offer(isWanted = () => true) {
 const shows = (field, value) => page.waitForFunction(([id, wanted]) => Math.abs(document.getElementById(id).valueAsNumber - wanted) < 0.006, [field, value]);
 const selected = (id) => page.waitForFunction((wanted) => document.getElementById('cabinet').value === wanted, id);
 const aims = (id) => page.waitForFunction((wanted) => document.getElementById('room').dataset.aimed === wanted, id);
-/** Until PHP has answered everything. */
-const settled = () => page.waitForFunction(() => document.getElementById('loading').hidden && document.getElementById('status').textContent === '');
+/** Until PHP has answered everything. The fields show an edit before that. */
+const settled = () => page.waitForFunction(() => document.getElementById('room').dataset.open === '0');
 /** Presses a button of the game pad. */
 const press = async (name, milliseconds = 90) => {
     for (const [value, wait] of [[1, milliseconds], [0, 120]]) {
@@ -117,6 +118,32 @@ test('an item tipped over lies on the side one sees, and four times brings it ba
             assert.deepEqual(back, { ...upright, yaw });
         }
     }
+});
+
+test('up lifts what stands, and down sets it on what is below', () => {
+    assert.deepEqual([[0, 1], [0.914, 1], [1.52, 1], [1.52, -1], [1.6, -1], [0.295, 1], [0.3, 4]].map((one) => stepped(...one)), [0.05, 0.95, 1.55, 1.45, 1.55, 0.35, 0.5]);
+
+    const item = (id, x, low, high, foot = 0) => ({ id, position_m: [x, 0, low + foot], box: { min: [x - 0.3, -0.4, low], max: [x + 0.3, 0.4, high] } });
+    // Two of the same height, and p3 hangs above the second one. On p4, which hangs too, nothing comes to stand.
+    const wall = (low) => [item('p1', 0, 0, 0.7), item('p2', 2, 0, 0.7), item('p3', 2, low, low + 1), item('p4', 2, 0.72, 0.8), item('p5', 2, 3, 4)];
+    const hangs = (id) => ['p3', 'p4'].includes(id);
+    const go = (steps, low, fly = { id: 'truss', height_m: low }) => raised({ id: 'p3', fly }, steps, wall(low), hangs);
+    assert.deepEqual(go(1, 0, undefined), { fly: { id: 'truss', height_m: 0.05 } });
+    assert.deepEqual(go(2, 1, { id: 'left', height_m: 1 }), { fly: { id: 'left', height_m: 1.1 } });
+    assert.deepEqual(go(-1, 1), { fly: { id: 'truss', height_m: 0.95 } });
+    // However far one step goes, it ends on the top under it, not on the one far above.
+    for (const [steps, low] of [[-1, 0.75], [-9, 1], [-1, 0.7]]) {
+        assert.deepEqual(go(steps, low), { fly: undefined, on: 'p2' }, `${steps} from ${low}`);
+    }
+    // Below that top already, there is only the floor.
+    assert.deepEqual(go(-1, 0.6), { fly: { id: 'truss', height_m: 0.55 } });
+    assert.deepEqual(go(-1, 0.05), { fly: undefined, on: 'floor' });
+    assert.equal(raised({ id: 'p3' }, -1, wall(0.7), hangs), null);
+    // One that lies has its foot further up, and still goes by whole steps from the floor and back onto it.
+    const lying = (low) => [item('p1', 0, low, low + 0.6, 0.2955)];
+    assert.equal(raised({ id: 'p1' }, 1, lying(0), hangs).fly.height_m, 0.3455);
+    assert.equal(raised({ id: 'p1', fly: { id: 'truss', height_m: 0.3955 } }, -1, lying(0.1), hangs).fly.height_m, 0.3455);
+    assert.deepEqual(raised({ id: 'p1', fly: { id: 'truss', height_m: 0.3455 } }, -1, lying(0.05), hangs), { fly: undefined, on: 'floor' });
 });
 
 test('undo takes back one change and leaves what others have done since', () => {
@@ -277,6 +304,10 @@ test('who walks takes an item along, puts it down elsewhere or back, and it keep
     await page.keyboard.press('m');
     await held('Empty hand');
     await aims('');
+    // What was not selected before is not afterwards, so the wheel is for the slots, and what was still is.
+    await selected('');
+    await click('right');
+    await selected('p1');
     await taken();
     await click('left');
     await held('Empty hand');
@@ -290,6 +321,8 @@ test('who walks takes an item along, puts it down elsewhere or back, and it keep
     assert.deepEqual(await values('x', 'y', 'yaw'), from);
     await page.locator('#walk').click();
     await page.waitForTimeout(500);
+    await click('right');
+    await selected('p1');
 
     // Put down elsewhere it is the same item, turned once more on the way.
     await taken();
@@ -360,6 +393,59 @@ test('what stood on an item falls once that is put down elsewhere, and the wheel
     await shows('extend', height);
 });
 
+test('what stands is lifted without being hung up first, and lowered it stands on what is below', async () => {
+    await open();
+    await page.locator('#devices button', { hasText: FLEXY }).click();
+    await items(1);
+    const [isUp, isDown] = [true, false].map((wanted) => () => page.waitForFunction((up) => document.getElementById('hangs').checked === up, wanted));
+    // On the floor there is no way down.
+    await page.keyboard.press('PageDown');
+    await settled();
+    await isDown();
+    assert.equal(await page.locator('#height').isVisible(), false);
+    const button = (what) => page.locator(`#fields [data-act=${what}]`);
+    await button('raise').click();
+    await isUp();
+    await shows('height', 0.05);
+    await button('lower').click();
+    await settled();
+    await isDown();
+    // Pressed faster than PHP answers it is the same.
+    for (const key of ['PageUp', 'PageUp', 'PageUp', 'PageDown', 'PageDown', 'PageDown', 'PageDown', 'PageUp', 'PageUp']) {
+        await page.keyboard.press(key);
+    }
+    await settled();
+    await shows('height', 0.1);
+    await isUp();
+    await page.keyboard.press('z');
+    await shows('height', 0.05);
+
+    // Held, a button goes on until it is let go, and lifts nothing further then.
+    await button('raise').hover();
+    await page.mouse.down();
+    await page.waitForFunction(() => document.getElementById('height').valueAsNumber > 0.9);
+    await page.mouse.up();
+    await settled();
+    const [high] = await values('height');
+    await page.waitForTimeout(200);
+    assert.deepEqual(await values('height'), [high]);
+
+    // Another one below it holds it on its way down.
+    await page.locator('#devices button', { hasText: FLEXY }).click();
+    await items(2);
+    await page.locator('#x').fill('0');
+    await page.locator('#x').press('Enter');
+    await settled();
+    await page.locator('#cabinet').selectOption('p1');
+    await button('lower').hover();
+    await page.mouse.down();
+    await isDown();
+    await page.mouse.up();
+    await settled();
+    await page.locator('#totals', { hasText: '1.53 m high' }).waitFor();
+    assert.equal(await page.locator('#faults li').count(), 0);
+});
+
 test('an item that hangs goes up and down with the view while somebody carries it', async () => {
     await open();
     await page.locator('#devices button', { hasText: FLEXY }).click();
@@ -368,21 +454,12 @@ test('an item that hangs goes up and down with the view while somebody carries i
     await page.waitForTimeout(500);
     await click('right');
     await selected('p1');
-    // G hangs it up, and the keys lift it for as long as they are held.
-    await page.keyboard.press('g');
-    await page.waitForFunction(() => document.getElementById('hangs').checked);
-    await settled();
-    await page.keyboard.press('PageUp');
-    await shows('height', 0.05);
-    await page.keyboard.down('PageUp');
-    for (let times = 0; times < 10; times += 1) {
-        await page.keyboard.down('PageUp');
-        await page.waitForTimeout(30);
+    // It hangs as soon as it goes up. Much higher, the cross would be below it.
+    const high = 0.2;
+    for (let press = 0; press < 4; press += 1) {
+        await page.keyboard.press('PageUp');
     }
-    await page.keyboard.up('PageUp');
-    await settled();
-    const [high] = await values('height');
-    assert.ok(high >= 0.2, `${high}`);
+    await shows('height', high);
     await page.keyboard.press('PageDown');
     await shows('height', high - 0.05);
     await settled();
@@ -422,11 +499,11 @@ test('a copy in the hand lies like its original, and Alt leaves neighbours and g
     const onGrid = ({ at }) => at.slice(0, 2).every((value) => Math.abs(value * 4 - Math.round(value * 4)) < 1e-6);
     const copy = await offer((now) => now !== null);
     assert.equal(copy.yaw, 30);
-    await page.keyboard.down('l');
-    await offer((now) => now && onGrid(now) && now.at[0] > copy.at[0] + 0.6);
-    await page.keyboard.up('l');
-    await page.waitForTimeout(200);
-    const place = await offer((now) => now && onGrid(now));
+    // A key turns the view for as long as it is down, on a slow machine past everything. The mouse turns it by its way.
+    const { x, y } = await page.locator('#walk').boundingBox();
+    await page.mouse.move(x + 20, y + 10);
+    await page.mouse.move(x + 100, y + 10, { steps: 4 });
+    const place = await offer((now) => now && onGrid(now) && now.at[0] > copy.at[0] + 0.6);
     await page.keyboard.down('Alt');
     const loose = await offer((now) => now && !onGrid(now));
     assert.ok(Math.hypot(loose.at[0] - place.at[0], loose.at[1] - place.at[1]) < 1);
@@ -448,7 +525,8 @@ test('the keys do beside a walk what they do in it', async () => {
     await page.keyboard.press('PageUp');
     await shows('height', 0.05);
     await page.keyboard.press('PageDown');
-    await shows('height', 0);
+    await page.waitForFunction(() => !document.getElementById('hangs').checked);
+    await settled();
     await page.keyboard.press('Delete');
     await items(1);
     await selected('');
@@ -505,11 +583,17 @@ test('a game pad selects, moves, copies, hangs, lifts and removes beside a walk'
     await press('up', 600);
     await page.waitForFunction(() => document.getElementById('hangs').checked);
     await settled();
+    await press('RB');
+    await page.waitForFunction(() => !document.getElementById('hangs').checked);
+    await settled();
     await press('LB');
     await shows('height', 0.05);
-    await press('LB', 1200);
+    const hold = (value) => page.evaluate(([at, to]) => { window.pad.buttons[at].value = to; }, [PAD.LB, value]);
+    await hold(1);
+    await page.waitForFunction(() => document.getElementById('height').valueAsNumber > 0.15);
+    await hold(0);
+    await page.waitForTimeout(120);
     await settled();
-    assert.ok((await values('height'))[0] > 0.15);
     await press('Y');
     await items(5);
     await selected('p5');
@@ -555,9 +639,8 @@ test('a game pad places, removes, chooses, tips and takes back, and holding the 
     await page.locator('#slots[data-held$="moving"]').waitFor();
     await press('Y', 600);
     await page.locator('#slots[data-held$="kg"]').waitFor();
-    // Afterwards it is still selected, so the empty hand can let go of it, select and turn it.
+    // Afterwards nothing is selected, as before. So the wheel is for the slots, and the empty hand can select and turn it.
     await press('up');
-    await press('LT');
     await selected('');
     await press('LT');
     await page.waitForFunction(() => document.getElementById('cabinet').value !== '');
@@ -578,7 +661,7 @@ test('fingers have a button for everything a hand does', async () => {
     const act = (what) => page.locator(`#presses [data-act=${what}]`);
     await page.locator('#walk').tap();
     await held('Empty hand');
-    assert.equal(await act('place').innerText(), 'Select');
+    assert.deepEqual([await act('place').isDisabled(), await act('select').isDisabled()], [true, false]);
     assert.equal(await act('turn').isVisible(), false);
     await page.locator('#slots button').first().tap();
     await offer((now) => now !== null);
@@ -588,16 +671,24 @@ test('fingers have a button for everything a hand does', async () => {
     await offer((now) => now?.pitch !== 0 || now?.roll !== 0);
     await act('place').tap();
     await items(1);
-    await page.locator('#slots button').last().tap();
-    await act('place').tap();
+    // One tap has the empty hand and what the cross is on, and the next one lets go of that.
+    await page.waitForFunction(() => document.getElementById('room').dataset.aimed === 'p1');
+    await selected('');
+    await act('select').tap();
+    await held('Empty hand');
+    await selected('p1');
+    await act('select').tap();
+    await selected('');
+    await act('select').tap();
+    await selected('p1');
     await act('turn').tap();
     await page.waitForFunction(() => document.getElementById('yaw').valueAsNumber === 180);
-    await act('hang').tap();
+    await act('raise').tap();
     await page.waitForFunction(() => document.getElementById('hangs').checked);
     assert.equal(await act('move').innerText(), 'Move');
     await act('move').tap();
     await page.locator('#slots[data-held$="moving"]').waitFor();
-    assert.deepEqual([await act('move').innerText(), await act('place').innerText()], ['Put back', 'Place']);
+    assert.deepEqual([await act('move').innerText(), await act('place').isDisabled()], ['Put back', false]);
     await act('move').tap();
     await held('Empty hand');
     for (const left of [1, 1, 0]) {
@@ -606,12 +697,93 @@ test('fingers have a button for everything a hand does', async () => {
     }
 });
 
+test('a button that a finger holds goes on lifting and lowering, and "Crouch" lies down', async () => {
+    await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const act = (what) => page.locator(`#presses [data-act=${what}]`);
+    // A browser ends every touch with a click, also a long one.
+    const hold = async (what, isEnough) => {
+        for (const [name, wait] of [['pointerdown', isEnough], ['pointerup'], ['click']]) {
+            await act(what).dispatchEvent(name, { pointerType: 'touch' });
+            await wait?.();
+        }
+    };
+    const does = (what) => page.waitForFunction((wanted) => document.getElementById('room').dataset.doing === wanted, what);
+    const hangs = (wanted) => page.waitForFunction((is) => document.getElementById('hangs').checked === is, wanted);
+
+    await page.locator('#devices button', { hasText: FLEXY }).tap();
+    await items(1);
+    await page.locator('#walk').tap();
+    await held('Empty hand');
+    await act('select').tap();
+    await selected('p1');
+    await hold('raise', () => page.waitForFunction(() => document.getElementById('height').valueAsNumber > 0.4));
+    await hold('lower', () => hangs(false));
+    await settled();
+    // Neither of them went on or pressed once more.
+    await act('raise').tap();
+    await hangs(true);
+    await shows('height', 0.05);
+    // As low as it hangs it can still be tipped, on every side.
+    const lies = () => page.evaluate(() => ['pitch', 'roll'].map((id) => document.getElementById(id).value).join());
+    const sides = [await lies()];
+    for (let tips = 0; tips < 4; tips += 1) {
+        await act('tip').tap();
+        await page.waitForFunction((was) => ['pitch', 'roll'].map((id) => document.getElementById(id).value).join() !== was, sides.at(-1));
+        await settled();
+        sides.push(await lies());
+    }
+    assert.deepEqual([sides[0], new Set(sides).size], [sides[4], 4], sides.join(' '));
+    assert.equal(await page.locator('#status').textContent(), '');
+
+    await hold('low', () => does('lie'));
+    await page.waitForTimeout(200);
+    await does('lie');
+    await act('low').tap();
+    await does('crouch');
+});
+
+test('the lists below a walk begin low, and their edge goes wherever a finger drags it', async () => {
+    await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const height = (id) => page.locator(`#${id}`).evaluate((part) => part.offsetHeight);
+    const drag = async (to) => {
+        const edge = await page.locator('.edge:not([hidden])').boundingBox();
+        await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(edge.x + edge.width / 2, to, { steps: 3 });
+        await page.mouse.up();
+    };
+    const beside = await height('left');
+    await page.locator('#walk').tap();
+    await page.locator('#hand:not([hidden])').waitFor();
+    const low = await height('left');
+    assert.ok(Math.abs(low - 0.25 * 844) < 2, `${low}`);
+    await drag(400);
+    const high = await height('left');
+    assert.ok(high > low + 100, `${high} is not much more than ${low}`);
+    await drag(820);
+    assert.equal(await height('left'), 96);
+    // As far up as it goes, the room still has a place for every button, which the test below looks at.
+    await drag(0);
+    assert.ok(await height('left') > high);
+    assert.equal(await height('view'), 224);
+    // Beside the walk it is as it was, and the next walk remembers.
+    const walking = await height('left');
+    await page.locator('#walk').tap();
+    await page.locator('#hand').waitFor({ state: 'hidden' });
+    assert.equal(await height('left'), beside);
+    await page.locator('#walk').tap();
+    await page.locator('#hand:not([hidden])').waitFor();
+    assert.equal(await height('left'), walking);
+});
+
 test('on a phone of any size the buttons of the hand stay in the room and off the cross', async () => {
     await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     await page.locator('#walk').tap();
     await page.locator('#slots button').first().tap();
-    for (const [width, height] of [[390, 844], [320, 568], [360, 640], [375, 667], [412, 915], [844, 390], [568, 320], [667, 375]]) {
+    // Also with the lists dragged up as far as they go, in the last ones.
+    for (const [width, height, isLow] of [[390, 844], [320, 568], [360, 640], [375, 667], [412, 915], [844, 390], [568, 320], [667, 375], [390, 844, true], [320, 568, true], [412, 915, true]]) {
         await page.setViewportSize({ width, height });
+        isLow && await page.evaluate(() => document.querySelector('main').style.setProperty('--walk', '2000px'));
         // The stylesheet follows at once, only the room draws itself again a moment later.
         const { room, cross, buttons } = await page.evaluate(() => {
             const box = (part) => part.getBoundingClientRect().toJSON();
@@ -623,7 +795,7 @@ test('on a phone of any size the buttons of the hand stay in the room and off th
             };
         });
         const size = `${width} x ${height}`;
-        assert.equal(buttons.length, 18, size);
+        assert.equal(buttons.length, 20, size);
         for (const button of buttons) {
             assert.ok(button.left >= room.left && button.right <= room.right && button.top >= room.top && button.bottom <= room.bottom, `${size}: ${JSON.stringify([button, room])}`);
             assert.ok(button.top >= cross.bottom || button.bottom <= cross.top, `${size}: ${JSON.stringify([button, cross])}`);

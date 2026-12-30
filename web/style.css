@@ -126,7 +126,9 @@ nav > [aria-expanded="true"] > span { position: absolute; width: 1px; height: 1p
 }
 /* Keys and pads have their own for these. */
 #presses { display: none; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+#presses span { display: flex; gap: inherit; }
 #presses button { padding-inline: .3rem; }
+#presses button:disabled { opacity: .4; }
 @media (pointer: coarse) { #presses { display: flex; } }
 @container (max-height: 18rem) or (max-width: 20rem) {
     #slots button { width: clamp(1.4rem, 8.4cqw, 2.2rem); text-shadow: 0 0 3px #000, 0 0 3px #000; }
@@ -137,13 +139,15 @@ nav > [aria-expanded="true"] > span { position: absolute; width: 1px; height: 1p
 }
 @container (max-height: 18rem) { #hand { gap: .2rem; padding: .25rem; } }
 @container (max-height: 16rem) and (min-width: 26rem) { #presses { flex-wrap: nowrap; } }
-/* With the empty hand only a selected item can be turned or tipped, and only a selected one is hung up. */
+/* With the empty hand only a selected item can be turned or tipped, and only a selected one goes up and down. */
 main:has(#fields:disabled) #presses:has(+ #slots [aria-pressed="true"]:last-child) :is([data-act="turn"], [data-act="tip"]),
-main:has(#fields:disabled) [data-act="hang"] { visibility: hidden; }
+main:has(#fields:disabled) #presses :is([data-act="raise"], [data-act="lower"]) { visibility: hidden; }
 
 /* What is needed most on a selected item, while the bar that shows it is hidden. */
 #quick { position: absolute; bottom: .5rem; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
 #quick button { padding-inline: .35rem; }
+/* Held for longer, they are no text to be marked. */
+[data-act] { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 main:has(#right:not([hidden])) #quick { display: none; }
 
 ul { max-height: 16rem; margin: .3rem 0; padding: 0; overflow-y: auto; list-style: none; }
@@ -237,8 +241,9 @@ progress:indeterminate::-moz-progress-bar { background: none; }
 @media (max-aspect-ratio: 1/1) {
     main { --switch: 2.75rem; --edge: 1.5rem; grid-template: "room" minmax(min-content, 1fr) "bar" minmax(0, auto) / minmax(0, 1fr); }
     #left, #right { grid-area: bar; width: auto; height: max(8rem, var(--below, 45dvh)); max-height: 100%; }
-    /* Whoever walks needs the room more than the lists. */
-    main:has(#hand:not([hidden])) > :is(#left, #right) { height: max(6rem, min(var(--below, 45dvh), 25dvh)); }
+    /* Whoever walks needs the room more than the lists, until they drag the edge. The buttons for fingers always fit. */
+    main:has(#hand:not([hidden])) > :is(#left, #right) { height: max(6rem, var(--walk, 25dvh)); }
+    main:has(#hand:not([hidden])) #view { min-height: 14rem; }
     main:has(#hand:not([hidden])) + footer { display: none; }
     #middle { position: relative; padding-bottom: var(--switch); }
     main:has(> .edge:not([hidden])) #middle { padding-bottom: calc(var(--switch) + var(--edge)); }

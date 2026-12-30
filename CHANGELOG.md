@@ -103,6 +103,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.191.0] - 2026-12-30
+
+### Added
+
+- `web/`: buttons ▲ and ▼ lift the selected item and lower it, by 5 cm, and held they go on. An item that goes up hangs by
+  itself, and one that comes down onto the floor or another item stands there again.
+- `web/`: holding the button "Crouch" lies down.
+- `web/`: a button "Select" beside "Place". Whatever the hand holds, it takes the empty hand and selects what the cross is on.
+
+### Changed
+
+- `web/`: `Page up`, `Page down`, the wheel in a walk and `LB`, `RB` of a game pad do the same as ▲ and ▼, so an item needs
+  no `G` first. The buttons "Hang" are gone. `G`, the box "Hangs" and the field for the height stay.
+- `web/`: an item that a walk takes along is selected afterwards only if it was before, so the wheel chooses slots again.
+
+### Fixed
+
+- `web/`: on an upright screen the lists below a walk go as far up and down as their edge is dragged. They stopped at a
+  quarter of the screen, which is only their first size now, and the browser keeps the one that was dragged.
+- `Web\Builder`: an item that hangs low can be tipped over. It was refused as reaching below the floor, and now it goes up
+  as far as it needs.
+
 ## [0.190.0] - 2026-12-30
 
 ### Added
