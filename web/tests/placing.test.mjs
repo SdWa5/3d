@@ -610,7 +610,7 @@ test('on a phone of any size the buttons of the hand stay in the room and off th
     await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     await page.locator('#walk').tap();
     await page.locator('#slots button').first().tap();
-    for (const [width, height] of [[390, 844], [320, 568], [844, 390], [568, 320]]) {
+    for (const [width, height] of [[390, 844], [320, 568], [360, 640], [375, 667], [412, 915], [844, 390], [568, 320], [667, 375]]) {
         await page.setViewportSize({ width, height });
         // The stylesheet follows at once, only the room draws itself again a moment later.
         const { room, cross, buttons } = await page.evaluate(() => {
