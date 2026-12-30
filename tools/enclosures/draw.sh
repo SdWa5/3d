@@ -6,7 +6,8 @@
 # section.py draws the cut and cutaway.py renders the box cut open in 3D, in Blender. A type of `types/` gets them as
 # `<type>.svg` and `<type>-cutaway.webp` in docs/enclosures/, a speaker of `cabinets/` as `section.svg` and
 # `cutaway.webp` on its page. `enclosure-types.webp` shows all types, and `<type>-range.svg` and `enclosure-ranges.svg`
-# are the graphs of their level that ranges.py draws. crossover.py draws `crossover.svg` for the page of the 2×12″ top.
+# are the graphs of their level that ranges.py draws. crossover.py and circuit.py draw `crossover.svg` and `circuit.svg`
+# for the page of the 2×12″ top.
 # Every picture also comes on a light ground, as `<name>-light`.
 # With --quick the renders are small and coarse and stay in build/enclosures/render/.
 #
@@ -79,3 +80,4 @@ done
 "$python" "$tool/overview.py" "$page"
 "$python" "$tool/ranges.py" "$page"
 "$python" "$tool/crossover.py" published/self-built-top-2x12
+"$python" "$tool/circuit.py" published/self-built-top-2x12
