@@ -102,6 +102,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.187.1] - 2026-12-30
+
+### Changed
+
+- `web/`: the people in a lobby begin their walk beside each other instead of on one spot, and "Show all" takes them in.
+  Whoever has not turned the room yet sees them come.
+
 ## [0.187.0] - 2026-12-30
 
 ### Added
