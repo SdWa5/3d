@@ -25,6 +25,18 @@ const PERSON = {
     lines: new THREE.MeshBasicMaterial({ color: 0x3d6b52 }),
     comic: new THREE.MeshStandardMaterial({ color: 0x25a835 }),
 };
+/** Saturation and lightness of the others in the lobby, each in a hue of their own. */
+const OTHERS = { plain: [0.9, 0.68], pretty: [0.65, 0.25], lines: [0.4, 0.38], comic: [0.75, 0.45] };
+const dyes = new Map();
+function dyed(style, hue) {
+    const name = `${style} ${hue}`;
+    if (!dyes.has(name)) {
+        const Material = style === 'lines' ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial;
+        dyes.set(name, new Material({ color: new THREE.Color().setHSL(hue / 360, ...OTHERS[style], THREE.SRGBColorSpace) }));
+    }
+
+    return dyes.get(name);
+}
 /** Trusses, towers and stands come in a light grey, below white paint and far above black cabinets. What is metal already mirrors a dark room. */
 const isAluminium = ({ color: { r, g, b }, metalness }) => metalness < 0.5 && Math.min(r, g, b) > 0.2 && Math.max(r, g, b) < 0.5;
 /** The studio shows it as smooth metal with streaks of light along its tubes, and darker, because the light there is made for black cabinets. */
@@ -58,10 +70,10 @@ function ground() {
 }
 
 /**
- * @param {{renderer: THREE.WebGLRenderer, scene: THREE.Scene, wall: THREE.Group, figure: THREE.Object3D, sky: THREE.Light, sun: THREE.DirectionalLight, isPlainer: boolean}} room
+ * @param {{renderer: THREE.WebGLRenderer, scene: THREE.Scene, wall: THREE.Group, figure: THREE.Object3D, others: THREE.Group, sky: THREE.Light, sun: THREE.DirectionalLight, isPlainer: boolean}} room
  *     with whether every style goes without shadows and mirror, which take the most time
  */
-export function createStyles({ renderer, scene, wall, figure, sky, sun, isPlainer }) {
+export function createStyles({ renderer, scene, wall, figure, others, sky, sun, isPlainer }) {
     const floor = ground();
     const ink = createInk(renderer);
     const mirrored = new THREE.Group();
@@ -131,9 +143,17 @@ export function createStyles({ renderer, scene, wall, figure, sky, sun, isPlaine
             node.castShadow = node.receiveShadow = true;
         }
     });
+    /** Somebody else, see figure.js. They throw no shadow, because it would be worked out anew for each of their steps. */
+    const clothePerson = (walker) => {
+        const { body, visor, hue } = walker.userData;
+        clothe(body, dyed(worn, hue));
+        clothe(visor, null);
+        walker.traverse((node) => { node.castShadow = false; });
+    };
     const dress = () => {
         clothe(wall, worn === 'lines' ? PAPER : null);
         clothe(figure, PERSON[worn]);
+        others.children.forEach(clothePerson);
         floor.material = worn === 'comic' ? toon(own.get(floor), ink.stroke, STYLES.comic.ground) : own.get(floor);
         mirrored.clear();
         if (worn === 'pretty' && !isPlainer) {
@@ -169,6 +189,7 @@ export function createStyles({ renderer, scene, wall, figure, sky, sun, isPlaine
         },
         /** After the wall has changed. */
         dress,
+        clothePerson,
         simplify(wanted) {
             if (wanted !== isPlainer) {
                 isPlainer = wanted;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GRID_M } from './drag.js';
+import { createCrowd, createFigure } from './figure.js';
 import { RIM, createStyles } from './styles.js';
 import { createWalk } from './walk.js';
 
@@ -90,19 +91,6 @@ function placed(object, { id, matrix, position_m: position, box, size_m: size, s
     return holder;
 }
 
-/** 1.75 m from the floor to the top of the head. */
-function person() {
-    const skin = new THREE.MeshStandardMaterial({ color: 0x7fe3aa });
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05), skin);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14), skin);
-    body.position.y = 0.725;
-    head.position.y = 1.61;
-    const figure = new THREE.Group().add(body, head);
-    figure.rotation.x = Math.PI / 2;
-
-    return figure;
-}
-
 /**
  * The floor, 40 × 40 m in pieces of 1 m. A long line ends behind the camera, and without a graphics card browsers draw
  * such a line wrong or not at all.
@@ -161,13 +149,15 @@ export function createRoom(canvas, settings) {
 
     const wall = new THREE.Group();
     const marks = new THREE.Group();
-    const figure = person();
+    const figure = createFigure(GREEN);
+    /** The others in the lobby who walk. */
+    const others = new THREE.Group();
     const grid = floor();
     const light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(-4, -8, 10);
     const sky = new THREE.HemisphereLight(0xffffff, 0x445566, 2.5);
-    const scene = new THREE.Scene().add(sky, light, grid, figure, wall, marks);
-    const styles = createStyles({ renderer, scene, wall, figure, sky, sun: light, isPlainer: settings.fast });
+    const scene = new THREE.Scene().add(sky, light, grid, figure, others, wall, marks);
+    const styles = createStyles({ renderer, scene, wall, figure, others, sky, sun: light, isPlainer: settings.fast });
 
     const perspective = new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 200);
     perspective.position.set(-4, -9, 4);
@@ -196,6 +186,11 @@ export function createRoom(canvas, settings) {
     let act = () => {};
     const walk = createWalk(canvas, { figure, wall, draw: () => draw(false), end: () => ended(), act: (...what) => act(...what) }, settings);
     const isWalking = () => active.camera === walk.camera;
+    // Who walks here gets a picture of everything with the next step anyway.
+    const crowd = createCrowd(others, styles.clothePerson, () => {
+        canvas.dataset.others = others.children.map(({ position }) => position.toArray().map((value) => value.toFixed(1)).join()).join(' ');
+        walk.isMoving() || draw(false);
+    });
     /** Whether somebody has put the person somewhere. Until then it stands beside the wall. */
     let put = false;
     // A phone can take the graphics from a page in the background. What was there is drawn once they are back.
@@ -344,6 +339,14 @@ export function createRoom(canvas, settings) {
             return { min: [x - 0.25, y - 0.25, z], max: [x + 0.25, y + 0.25, z + walk.height()] };
         },
         refresh: draw,
+        /** Where the person is: across, back and up in metres, the direction in radians from the back to the right, and what it does. */
+        whereabouts() {
+            const [turn, doing] = walk.bearing();
+
+            return [...[...figure.position.toArray(), turn].map((value) => Number(value.toFixed(2))), doing];
+        },
+        /** Shows where the others in the lobby walk. */
+        meet: crowd.show,
         /** What the eyes look at within some metres: a cabinet and the side of its box, or a place on the floor. */
         ahead(limit) {
             aim(0, 0);

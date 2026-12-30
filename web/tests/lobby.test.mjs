@@ -11,7 +11,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { ORIGIN, respond } from './site.mjs';
 
-const PORT = '8397';
+const PORT = process.env.LOBBY_PORT ?? '8397';
 const COMMAND = process.env.LOBBY ?? `exec php ${join(import.meta.dirname, '../../lobby/server.php')} start`;
 const SERVER = `ws://127.0.0.1:${PORT}`;
 const FLEXY = 'Flexy Folded Horn Hybrid';
@@ -45,11 +45,12 @@ async function stop() {
     await ended;
 }
 
-/** Somebody without the page, who can send anything. */
-async function stranger(origin = ORIGIN) {
-    const socket = new WebSocket(SERVER, { headers: { Origin: origin } });
+/** Somebody without the page, who can send anything. With a key it is somebody at the door of a private lobby. */
+async function stranger({ origin = ORIGIN, door = '', key } = {}) {
+    const socket = new WebSocket(`${SERVER}/live${door}`, { headers: { Origin: origin } });
     const heard = [];
     await new Promise((resolve, reject) => {
+        socket.addEventListener('open', () => key && socket.send(JSON.stringify({ key })));
         socket.addEventListener('message', ({ data }) => { heard.push(JSON.parse(data)); resolve(); });
         socket.addEventListener('close', () => reject(new Error('closed')));
         socket.addEventListener('error', () => reject(new Error('refused')));
@@ -66,13 +67,15 @@ async function person(address = '') {
     page.on('pageerror', (error) => complaints.push(String(error)));
     page.setDefaultTimeout(30_000);
     await page.context().route('**/*', respond);
-    await page.context().routeWebSocket('**/live', (side) => {
+    // Reading the real clipboard would need a permission that not every browser of a test gives.
+    await page.addInitScript(() => { navigator.clipboard.writeText = async (text) => { window.copied = text; }; });
+    await page.context().routeWebSocket(/\/live(\?.*)?$/, (side) => {
         if (one.isOut) {
             side.close();
 
             return;
         }
-        const socket = new WebSocket(SERVER, { headers: { Origin: ORIGIN } });
+        const socket = new WebSocket(`${SERVER}/live${new URL(side.url()).search}`, { headers: { Origin: ORIGIN } });
         const open = new Promise((resolve) => { socket.addEventListener('open', resolve); });
         side.onMessage(async (text) => { await open; socket.send(text); });
         side.onClose(() => socket.close());
@@ -93,6 +96,20 @@ async function person(address = '') {
             await page.locator(`#${id}`).click();
             await page.keyboard.press('Escape');
         },
+        /** The end of the address that leads others into the private lobby. */
+        async link(role) {
+            await page.locator('#of-lobby').click();
+            await page.locator(`[data-link="${role}"]`).click();
+            await page.locator('#copied', { hasText: role }).waitFor();
+            await page.keyboard.press('Escape');
+
+            return new URL(await page.evaluate(() => window.copied)).hash;
+        },
+        walk: () => page.locator('#walk').press('Enter'),
+        stand: () => page.keyboard.press('Escape'),
+        /** Waits until so many others are to be seen. */
+        sees: (count) => page.waitForFunction((wanted) => (document.getElementById('room').dataset.others ?? '')
+            .split(' ').filter(Boolean).length === wanted, count),
         add: (name) => page.locator('#devices button', { hasText: name }).click(),
         /** Waits until the wall has so many items. */
         has: (items) => page.locator('#totals', { hasText: new RegExp(`^${items} items?,`) }).waitFor(),
@@ -282,5 +299,132 @@ test('a stranger puts no words onto the page of anybody', async () => {
 });
 
 test('another site cannot use the lobby', async () => {
-    await assert.rejects(stranger('https://elsewhere.invalid'));
+    await assert.rejects(stranger({ origin: 'https://elsewhere.invalid' }));
+});
+
+test('a private lobby lets everybody do what their link says', async () => {
+    const owner = await person();
+    await owner.add(FLEXY);
+    await owner.has(1);
+    await owner.lobby('own');
+    await owner.meets(1);
+    const links = [await owner.link('editor'), await owner.link('player'), await owner.link('spectator')];
+    assert.equal(new Set(links).size, 3);
+    // The address of the owner is that for editors, so copied it gives away no more than that.
+    assert.equal(new URL(owner.page.url()).hash, links[0]);
+
+    const [editor, player, spectator] = await Promise.all(links.map(person));
+    await Promise.all([owner.meets(4), editor.has(1), player.has(1), spectator.has(1)]);
+    await editor.add(FLEXY);
+    await Promise.all([owner.has(2), player.has(2), spectator.has(2)]);
+
+    await player.page.locator('#cabinet').selectOption({ index: 1 });
+    assert.ok(await player.page.locator('#left').evaluate(({ inert }) => inert));
+    assert.ok(await player.page.locator('#yaw').isDisabled());
+    assert.ok(await player.page.locator('#quick').isHidden());
+    await player.walk();
+    await player.page.keyboard.press('Delete');
+    await player.page.keyboard.press('KeyZ');
+    await player.says('Only editors');
+    await player.stand();
+    for (const id of ['back', 'clear', 'close', 'links']) {
+        assert.ok(await player.page.locator(`#${id}`).evaluate(({ hidden }) => hidden), id);
+    }
+
+    // Nobody else is in the open lobby, and whoever closes the private one ends it for everybody.
+    const other = await person('#open-lobby');
+    await other.meets(1);
+    await owner.lobby('close');
+    await Promise.all([editor, player, spectator].map(({ says }) => says('has closed it')));
+    await editor.add(FLEXY);
+    await editor.has(3);
+    assert.equal(new URL(editor.page.url()).hash, '');
+    const late = await person(links[0]);
+    await late.page.locator('#of-lobby', { hasText: 'not open' }).waitFor();
+});
+
+test('the links of a private lobby work again when its owner comes back', async () => {
+    const owner = await person();
+    await owner.lobby('own');
+    await owner.meets(1);
+    const link = await owner.link('player');
+    await stop();
+    await start();
+    const player = await person(link);
+    await owner.meets(2);
+    await player.meets(2);
+
+    await owner.add(FLEXY);
+    await player.has(1);
+    await owner.page.reload();
+    await Promise.all([owner.meets(2), owner.has(1)]);
+    assert.equal(await owner.link('player'), link);
+    await owner.lobby('leave');
+    await player.meets(1);
+    await owner.lobby('own');
+    await Promise.all([owner.meets(2), owner.has(1)]);
+});
+
+test('nobody builds at the door of a private lobby', async () => {
+    const one = await person('#lobby-invented-key-012345678');
+    await one.page.locator('#of-lobby', { hasText: 'not open' }).waitFor();
+    assert.ok(await one.page.locator('#left').evaluate(({ inert }) => inert));
+    await one.lobby('leave');
+    await one.add(FLEXY);
+    await one.has(1);
+});
+
+test('the server holds everybody to the role of their key', async () => {
+    const owner = await person();
+    await owner.lobby('own');
+    await owner.meets(1);
+    const keys = [];
+    for (const role of ['player', 'spectator']) {
+        keys.push((await owner.link(role)).replace('#lobby-', ''));
+    }
+    const [player, spectator] = await Promise.all(keys.map((key) => stranger({ door: '?private', key })));
+    await owner.meets(3);
+    for (const { say } of [player, spectator]) {
+        say({ rows: [{ id: 'p1', device: 'flexy-folded-horn-hybrid', at: [0, 0] }] });
+        say({ back: true });
+        say({ close: true });
+    }
+    spectator.say({ at: [0, 0, 0, 0, 'stand'] });
+    player.say({ at: [2, -3, 0, 0, 'stand'] });
+    await owner.sees(1);
+    assert.equal(await owner.page.locator('#room').getAttribute('data-others'), '2.0,-3.0,0.0');
+    for (const { heard } of [player, spectator]) {
+        assert.equal(heard.filter(({ refused }) => refused === 'Only an editor changes this wall').length, 2);
+        assert.ok(heard.every(({ keys: given, rows }) => given === undefined && (rows ?? []).length === 0));
+    }
+    await owner.add(FLEXY);
+    await owner.has(1);
+    player.socket.close();
+    spectator.socket.close();
+    await owner.sees(0);
+});
+
+test('everybody sees who walks, and where', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    // A page from before the figures says nothing after the address, and would take one for a wall.
+    const former = await stranger();
+    await one.meets(3);
+    const place = () => two.page.locator('#room').getAttribute('data-others');
+    await one.walk();
+    await two.sees(1);
+    const before = await place();
+    await one.page.keyboard.down('ArrowUp');
+    await two.page.waitForFunction((first) => document.getElementById('room').dataset.others !== first, before);
+    await one.page.keyboard.up('ArrowUp');
+
+    // Both walk, and somebody who comes later sees them as well.
+    await two.walk();
+    await one.sees(1);
+    const late = await person('#open-lobby');
+    await late.sees(2);
+    await one.stand();
+    await Promise.all([two.sees(0), late.sees(1)]);
+    assert.ok(former.heard.length > 0 && former.heard.every((message) => !('figures' in message)));
+    former.socket.close();
 });

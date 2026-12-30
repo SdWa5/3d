@@ -102,6 +102,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.187.0] - 2026-12-30
+
+### Added
+
+- Private lobbies in the 3D builder: whoever makes one gives out links for editors, players and spectators, and can
+  close it. The server holds everybody to the role of their link.
+- `web/`, `lobby/`: the others in a lobby are seen as figures while they walk, in the colour that also frames what they
+  have selected. The window of the lobby shows one's own.
+- `lobby/`: `Lobbies` keeps the open and the private lobbies, `Role` says who may do what.
+
+### Changed
+
+- The button "Open lobby" is called "Lobby" and leads into both kinds.
+- `lobby/`: older walls are kept packed. A page from before this version stays in the open lobby and hears of no figures.
+
 ## [0.186.1] - 2026-12-30
 
 ### Added
