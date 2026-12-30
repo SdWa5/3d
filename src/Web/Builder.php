@@ -215,8 +215,8 @@ final class Builder
                 foreach ([0, 1] as $axis) {
                     $change['at'][$axis] += self::middle($wall[$id], $axis) - self::middle($entry, $axis);
                 }
-                if (null !== $wall[$id]->flyPoint && null !== $entry->flyPoint) {
-                    // It has no foot, so it keeps its middle upwards as well.
+                if (null !== $wall[$id]->flyPoint && null !== $entry->flyPoint && $wall[$id]->position[2] === $entry->position[2]) {
+                    // It has no foot, so it keeps its middle upwards as well, unless somebody gives it another height.
                     $change['fly']['height_m'] += self::middle($wall[$id], 2) - self::middle($entry, 2);
                 }
                 $entry = $this->compiled([$change])[0];

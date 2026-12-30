@@ -102,6 +102,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.186.1] - 2026-12-30
+
+### Added
+
+- `web/`: a number can be typed with a comma as well.
+- TODO: WEB-32, whoever walks selects an item (proposal).
+
+### Fixed
+
+- `App\Web\Builder`: what hangs on its side or its back goes to the height that somebody gives it.
+
 ## [0.186.0] - 2026-12-30
 
 ### Added

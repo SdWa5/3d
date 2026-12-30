@@ -164,6 +164,14 @@ final class BuilderTest extends TestCase
         }
         self::assertEquals([$row], $rows);
 
+        // Lying, it still goes to the height that somebody gives it.
+        $lying = self::edited([$row], ['roll_deg' => 90.0] + $row)['rows'];
+        foreach ([4.0, 1.5] as $height) {
+            $raised = self::edited($lying, ['fly' => ['height_m' => $height, 'id' => 'truss']] + $lying[0]);
+            self::assertSame($height, self::row($raised, 'p1')['fly']['height_m']);
+            self::assertSame($lying[0]['at'], self::row($raised, 'p1')['at']);
+        }
+
         // A tilt that somebody types turns it about its foot, as a scene file does.
         $tilted = self::edited([$row], ['pitch_deg' => 10.0] + $row);
         self::assertSame(3.0, self::row($tilted, 'p1')['fly']['height_m']);

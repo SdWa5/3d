@@ -1288,3 +1288,24 @@ test('PHP in the page solves the listed rigs like the PHP of the project', async
         assert.deepEqual(rounded(solved[name]), rounded(await readFile(join(ANSWERS, `${name}.json`), 'utf8')), name);
     }
 });
+
+test('what hangs on its side goes to the height that is typed, also with a comma', async () => {
+    await device(FLEXY).click();
+    await wall(1);
+    await press('tip');
+    await page.waitForFunction(() => document.getElementById('roll').valueAsNumber !== 0);
+    await press('hangs');
+    // The page fills the field with the height at which it hangs now.
+    await page.waitForFunction(() => document.getElementById('height').value !== '');
+    for (const [typed, height] of [['3', 3], ['1,5', 1.5]]) {
+        const { height: before } = await wall(1);
+        await page.locator('#height').click({ clickCount: 3 });
+        await page.keyboard.type(typed);
+        await page.keyboard.press('Enter');
+        await page.waitForFunction((was) => !document.getElementById('totals').textContent.includes(`${was.toFixed(2)} m high`), before);
+        assert.equal(await value('height'), height);
+        // An item is lower than 1.5 m, so the wall says by itself how high this one hangs.
+        const { height: top } = await wall(1);
+        assert.ok(top > height && top < height + 1.5, `${typed} m gives a wall of ${top} m`);
+    }
+});
