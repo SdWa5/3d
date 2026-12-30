@@ -13,7 +13,7 @@ overhanging top and bottom panels.
 | Build plan | [Eighteen Sound's kit](https://eighteensound.it/media/W1siZiIsIjIwMjUvMDEvMDgvMTBfNTdfNTBfNjE2XzE4c291bmRfMTVfMndheXMucGRmIl1d), 18 pages |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/eighteensound-2way-15/eighteensound-2way-15.glb) · [GLB](eighteensound-2way-15.glb) · [CAD](#cad) |
 | Credits | Design by [Eighteen Sound](https://www.eighteensound.it/), CAD by SdWa5 |
-| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+| At SdWa5 | [Number and power](https://sdwa5.org/Hardware/) · [Drivers](#drivers) |
 
 ## Inside
 
@@ -22,6 +22,16 @@ overhanging top and bottom panels.
 
 The dashed lines show the ways of the sound. The horn is blue, the port green and the chamber behind the cone orange.
 The port stands behind the cut. The front edges of the top and bottom panels are bowed and drawn straight here.
+
+## Drivers
+
+Ours carry the drivers and the horn of the kit.
+
+| Part | Name |
+|------|------|
+| LF driver, 15″ | Eighteen Sound 15W700 ([data sheet](https://www.eighteensound.it/en/products/lf-driver/15-0/8/15W700.pdf)) |
+| HF driver, 1.4″ exit | Eighteen Sound ND1460 ([data sheet](https://www.eighteensound.it/en/products/hf-driver/1-4/8/ND1460.pdf)) |
+| Horn, 60° × 50° | Eighteen Sound XT1464 ([data sheet](https://www.eighteensound.it/en/products/horn/1-4/0/XT1464.pdf)) |
 
 ## Files
 

@@ -12,7 +12,7 @@ drew the FreeCAD model, whose panel geometry matches the panel sizes Achenbach p
 | Build plan | [Achenbach's plan](https://lsv-achenbach.de/images/lautsprecher/plaene/pdf/18-195l.pdf) with a parts list, in German |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18.glb) · [with its grille](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/achenbach-18/achenbach-18-grille.glb) · [GLB](achenbach-18.glb) · [GLB with its grille](achenbach-18-grille.glb) · [CAD](#cad) |
 | Credits | Design by [Achenbach](https://lsv-achenbach.de/), CAD by SdWa5 |
-| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+| At SdWa5 | [Number and power](https://sdwa5.org/Hardware/) · [Drivers](#drivers) |
 
 ## Inside
 
@@ -21,6 +21,10 @@ drew the FreeCAD model, whose panel geometry matches the panel sizes Achenbach p
 
 The dashed lines show the ways of the sound. The ports are green and the chamber behind the cone is orange. The ports
 stand in the corners, behind the cut.
+
+## Drivers
+
+Ours carry the B&C 18TBW100 ([data sheet](https://www.bcspeakers.com/en/products/lf-driver/18-0/8/18tbw100)).
 
 ## Files
 

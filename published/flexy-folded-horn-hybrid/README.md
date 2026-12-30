@@ -14,7 +14,7 @@ and a double 18″.
 | Cut list | [Drawn on two sheets](#build-and-cut-plan) of 2500 × 1250 mm · [CSV](flexy-cutlist.csv) |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/flexy-folded-horn-hybrid/flexy-folded-horn-hybrid.glb) · [GLB](flexy-folded-horn-hybrid.glb) · [CAD](#cad) |
 | Credits | Design by [MrFlexySMP](https://www.youtube.com/watch?v=64m3NYRPHXs), CAD and build plan by [Oliver Ripper](https://github.com/Oletarier/bassw-rfel-folded-horn) |
-| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+| At SdWa5 | [Number and power](https://sdwa5.org/Hardware/) · [Drivers](#drivers) |
 
 ## Inside
 
@@ -23,6 +23,12 @@ and a double 18″.
 
 The dashed lines show the ways of the sound. The horn is blue, the port green and the chamber behind the cone orange.
 The braces and the frame are left out.
+
+## Drivers
+
+Ours carry the Eighteen Sound 18NLW9601 ([data sheet](https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601.pdf)) or its
+forerunner, the 18NLW9600 ([data sheet](https://images.static-thomann.de/pics/atg/atgdata/document/specs/237905.pdf)).
+We recone both with the kit of the 18NLW9601, because the one of the older driver is no longer available.
 
 ## Build and cut plan
 
@@ -85,6 +91,25 @@ without a low-pass. On average the Flexy was about 4 dB louder from 40 to 125 Hz
 0 dB is the Flexy's mean from 40 to 125 Hz. Each curve is the mean of three mics on the floor, 2 and 4 m away. The
 hall sessions show [each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#flexy) and a second Flexy on that
 spot, 0.1 dB apart from the first on average.
+
+On 2026-12-18 two Flexy played in our stack in the same hall, with two SKRAM and two tops. Each pair played alone,
+through [its filters](#filters) and at the level it has in our system. From 40 to 125 Hz both pairs of subs were about
+equally loud on average, and at 31.5 Hz the Flexy were about 20 dB quieter.
+
+![Level of two Flexy, two SKRAM and two tops of our stack in a hall](https://sdwa5.org/docs/dsp/speakers/flexy-folded-horn-hybrid-stack.svg)
+
+0 dB is the mean of the tops from 1 to 4 kHz at each mic. Each curve is the mean of three mics on stands, 5 and 10 m
+away, smoothed over a third of an octave. The hall sessions show
+[each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#set-flexy-both-wiz).
+
+On 2026-12-19 twelve Flexy played at the event Krampustek, with two SKRAM, two tops and the same filters. From 40 to
+125 Hz the Flexy were about 10 dB louder than the SKRAM.
+
+![Level of twelve Flexy, two SKRAM and two tops at Krampustek](https://sdwa5.org/docs/dsp/speakers/flexy-folded-horn-hybrid-krampustek.svg)
+
+This graph is made like the one above, with the mics 5 and 9 m away. The tops stood side by side in the hall and about
+3 m apart at Krampustek, which alone lifts both kinds of subs by about 2.5 dB here. The Krampustek sessions show
+[each group against the hall](https://sdwa5.org/docs/dsp/krampustek-sessions.html#sub-groups).
 
 ## Filters
 

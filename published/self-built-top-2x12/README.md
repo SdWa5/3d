@@ -12,7 +12,7 @@ own.
 | Build plan | None yet, because nobody has taken the finished cabinet's dimensions |
 | 3D model | [Turn it in the browser](https://3dviewer.net/#model=https://raw.githubusercontent.com/SdWa5/3d/main/published/self-built-top-2x12/self-built-top-2x12.glb) · [GLB](self-built-top-2x12.glb) |
 | Credits | Our own design |
-| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+| At SdWa5 | [Number and power](https://sdwa5.org/Hardware/) · [Drivers](#drivers) |
 
 The model takes its outer size of 500 × 960 × 520 mm from the M2122, its front is read off photographs to about 10 mm,
 and what lies behind the mouths is an estimate.
@@ -29,9 +29,9 @@ behind the mouths is an estimate here as well.
 
 | Way | Driver | Horn |
 |-----|--------|------|
-| LF | 2 × Eighteen Sound 12NMB1000, 12″ | Two horns that share a mouth of about 420 × 640 mm |
-| MF | 1 × PRV Audio D4400Ti-Nd, 2″ exit, 8 Ω | One horn above them, with a mouth of about 370 × 130 mm |
-| HF | 2 × PRV Audio D280Ti-B, 1″ | Two 3D-printed horns inside the LF horns, 140 × 70 mm at the mouth and 75 mm deep |
+| LF | 2 × Eighteen Sound 12NMB1000, 12″ ([data sheet](https://www.eighteensound.it/en/products/lf-driver/12-0/8/12NMB1000.pdf)) | Two horns that share a mouth of about 420 × 640 mm |
+| MF | 1 × PRV Audio D4400Ti-Nd, 2″ exit, 8 Ω ([data sheet](https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf)) | One horn above them, with a mouth of about 370 × 130 mm |
+| HF | 2 × PRV Audio D280Ti-B, 1″ ([data sheet](https://prvaudio.com/wp-content/uploads/2025/08/PRV-Audio-D280Ti-B-Datasheet.pdf)) | Two 3D-printed horns inside the LF horns, 140 × 70 mm at the mouth and 75 mm deep |
 
 ## Crossover
 
@@ -77,6 +77,16 @@ the side, they add 2.4 dB at most.
 ![What the printed HF horns change in the direct sound of the SdWa5 2×12″ top](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-horns-direct.svg)
 
 Direct sound means the first 3 ms, which still hold the reflection of the floor.
+
+On 2026-12-19 it stood as the centre top at the event Krampustek. Its channel for MF and HF stayed silent there, so only
+the LF way was measured, and the centre was muted for the event. From 160 Hz to 1.6 kHz it stayed within 2.5 dB of a
+factory top.
+
+![Level of the SdWa5 2×12″ top as the centre and of one factory top at Krampustek](https://sdwa5.org/docs/dsp/speakers/self-built-top-2x12-krampustek.svg)
+
+0 dB is each curve's own mean from 250 Hz to 1.6 kHz, because the centre was about 10 dB louder, probably by the gain
+of its amplifier. Each curve is the mean of three mics, 5 and 9 m away, smoothed over a third of an octave. The
+Krampustek sessions show [each mic alone](https://sdwa5.org/docs/dsp/krampustek-sessions.html#centre-top).
 
 ## Filters
 

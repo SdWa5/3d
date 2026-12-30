@@ -4,14 +4,14 @@
 ![The SKRAM with a banana for scale](preview-scale.png)
 
 A [folded horn hybrid](../../docs/enclosures/README.md#folded-horn-hybrid) for one 21″ driver, 610 × 914 × 813 mm, with four
-vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
+vents that set its tuning.
 
 | | |
 |---|---|
 | Build plan | [Josh Ricci's plans](https://www.jwsound.live/designs/riccis-skram-subwoofer) at JW Sound, with cut sheet and CAD |
 | 3D model | In the same package, because the CAD is Josh Ricci's |
 | Credits | Design by [Josh Ricci](https://www.jwsound.live/designs/riccis-skram-subwoofer) |
-| At SdWa5 | [Number, drivers and power](https://sdwa5.org/Hardware/) |
+| At SdWa5 | [Number and power](https://sdwa5.org/Hardware/) · [Drivers](#drivers) |
 
 ## Inside
 
@@ -20,6 +20,10 @@ vents that set its tuning. Ours carry the Eighteen Sound 21NLW9601.
 
 The dashed lines show the ways of the sound. The horn is blue, the vents are green and the chamber behind the cone is
 orange.
+
+## Drivers
+
+Ours carry the Eighteen Sound 21NLW9601 ([data sheet](https://www.eighteensound.it/en/products/lf-driver/21-0/8/21NLW9601.pdf)).
 
 ## Tuning
 
@@ -58,6 +62,25 @@ without a low-pass. On average the SKRAM was about 4 dB quieter from 40 to 125 H
 
 0 dB is the Flexy's mean from 40 to 125 Hz. Each curve is the mean of three mics on the floor, 2 and 4 m away. The
 hall sessions show [each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#skram).
+
+On 2026-12-18 both of ours played in our stack in the same hall, with two Flexy and two tops. Each pair played alone,
+through [its filters](#filters) and at the level it has in our system. From 40 to 125 Hz both pairs of subs were about
+equally loud on average, and at 31.5 Hz the SKRAM were about 20 dB louder.
+
+![Level of two SKRAM, two Flexy and two tops of our stack in a hall](https://sdwa5.org/docs/dsp/speakers/skram-stack.svg)
+
+0 dB is the mean of the tops from 1 to 4 kHz at each mic. Each curve is the mean of three mics on stands, 5 and 10 m
+away, smoothed over a third of an octave. The hall sessions show
+[each mic alone](https://sdwa5.org/docs/dsp/hall-sessions.html#set-skram-both-wiz).
+
+On 2026-12-19 both played at the event Krampustek, with twelve Flexy, two tops and the same filters. Up to 35 Hz the two
+SKRAM were louder than the twelve Flexy, and from 40 to 125 Hz about 10 dB quieter.
+
+![Level of two SKRAM, twelve Flexy and two tops at Krampustek](https://sdwa5.org/docs/dsp/speakers/skram-krampustek.svg)
+
+This graph is made like the one above, with the mics 5 and 9 m away. The tops stood side by side in the hall and about
+3 m apart at Krampustek, which alone lifts both kinds of subs by about 2.5 dB here. The Krampustek sessions show
+[each group against the hall](https://sdwa5.org/docs/dsp/krampustek-sessions.html#sub-groups).
 
 ## Filters
 
