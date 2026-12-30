@@ -222,6 +222,25 @@ test('the address leads into the lobby, also after a reload', async () => {
     await one.has(1);
 });
 
+test('a rig of one\'s own does not come along through an address, and that of the lobby is kept only after leaving', async () => {
+    const [one, two] = await Promise.all([person(), person('#open-lobby')]);
+    await two.meets(1);
+    await two.add(FLEXY);
+    await two.press('copy');
+    await two.has(2);
+    await one.add(FLEXY);
+    await one.has(1);
+    const keeps = () => one.page.evaluate(() => JSON.parse(localStorage.getItem('wall')).rows.length);
+    await one.page.evaluate(() => history.replaceState(null, '', '#open-lobby'));
+    await one.page.reload();
+    await Promise.all([one.has(2), two.meets(2)]);
+    await one.add(FLEXY);
+    await Promise.all([one.has(3), two.has(3)]);
+    assert.equal(await keeps(), 1);
+    await one.lobby('leave');
+    assert.equal(await keeps(), 3);
+});
+
 test('whatever two people do at the same moment is all there', async () => {
     const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
     await Promise.all([one.meets(2), two.meets(2)]);
