@@ -538,6 +538,68 @@ test('a click selects an item, and a click on the selected one lets go of it, wh
     assert.equal(await selected(), 'p1');
 });
 
+test('the info button names the version and leads to the project', async () => {
+    const { version } = JSON.parse(await readFile(join(import.meta.dirname, '../../composer.json'), 'utf8'));
+    await page.locator('[popovertarget=about]').click();
+    const text = await page.locator('#about').innerText();
+    assert.ok(text.includes(`Version ${version} of 20`), text);
+    assert.doesNotMatch(text, /[{}]|undefined/);
+    const links = await page.locator('#about a').evaluateAll((all) => all.map(({ href }) => href));
+    assert.ok(links.includes('https://sdwa5.org/') && links.includes('https://github.com/SdWa5/3d'), links.join());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#about').isVisible(), false);
+});
+
+test('the field of view and the graphics are set, stay for the next visit and go back to the start', async () => {
+    const fov = page.locator('[name=fov]');
+    const graphics = page.locator('[name=graphics]');
+    const room = page.locator('#room');
+    /** Pixels per point, and whether edges are smooth. */
+    const drawn = () => room.evaluate((canvas) => [canvas.width / canvas.clientWidth, canvas.getContext('webgl2').getContextAttributes().antialias]);
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 2, mobile: false });
+    await openRig();
+    await wall('[1-9][0-9]*');
+    const before = await room.screenshot();
+    const setTo = async (degrees, look) => {
+        await page.locator('[popovertarget=settings]').click();
+        await fov.fill(degrees);
+        await graphics.selectOption(look);
+        await page.keyboard.press('Escape');
+    };
+    await setTo('90', 'fast');
+    assert.equal(await page.locator('#settings').isVisible(), false);
+    const wide = await room.screenshot();
+    assert.ok(!before.equals(wide));
+    await press('fit');
+    assert.ok(wide.equals(await room.screenshot()), 'another field of view has pushed the wall out of sight');
+    assert.deepEqual(await drawn(), [1, true]);
+
+    await page.reload();
+    await page.locator('#devices button').first().waitFor();
+    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['90', 'fast']);
+    assert.deepEqual(await drawn(), [1, false]);
+
+    await page.locator('[popovertarget=settings]').click();
+    await page.locator('#settings [type=reset]').click();
+    await page.waitForFunction(() => document.getElementById('room').width === 2 * document.getElementById('room').clientWidth);
+    assert.deepEqual([await fov.inputValue(), await graphics.inputValue()], ['40', 'pretty']);
+    assert.equal(await page.locator('[name=degrees]').textContent(), '40°');
+});
+
+test('info and settings lie inside the window, also on a phone', async () => {
+    for (const [width, height] of [[1280, 800], [844, 390], [390, 844], [320, 640]]) {
+        await size(width, height);
+        for (const name of ['settings', 'about']) {
+            await page.locator(`[popovertarget=${name}]`).click();
+            const box = await page.locator(`#${name}`).boundingBox();
+            assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height,
+                `${name} in ${width} × ${height}: ${JSON.stringify(box)}`);
+            await page.keyboard.press('Escape');
+        }
+    }
+});
+
 test('the floor is drawn up to the camera', async () => {
     const { x, y, width, height } = await page.locator('#room').boundingBox();
     const clip = { x: x + width / 2, y: y + height * 0.8, width: width / 2, height: height * 0.2 };

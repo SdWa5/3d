@@ -102,6 +102,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.183.0] - 2026-12-30
+
+### Added
+
+- `web/`: an info button with the version, the day of the build, the commit and links to sdwa5.org, the project and the
+  licences
+- `web/`: settings for the field of view and for fast or pretty graphics, which the browser keeps
+
+### Changed
+
+- TODO WEB-6, WEB-22, WEB-23: what the settings do for the walk, the render styles and the grass
+- TODO WEB-29: the fields of "Own stage" start with calculated values
+
 ## [0.182.0] - 2026-12-30
 
 ### Changed

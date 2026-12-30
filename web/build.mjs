@@ -8,6 +8,7 @@ const root = dirname(web);
 const site = join(root, 'build/site/public');
 const engine = join(root, 'build/php');
 const packages = join(web, 'node_modules');
+const PROJECT = 'https://github.com/SdWa5/3d';
 
 const LICENCES = `Speaker Simulator 5, the 3D builder of SdWa5
 
@@ -50,7 +51,16 @@ const { metafile } = await build({
     metafile: true,
 });
 
-for (const name of ['index.html', 'style.css', 'favicon.ico']) {
+const sha = process.env.GITHUB_SHA;
+const facts = {
+    version: JSON.parse(await readFile(join(root, 'composer.json'), 'utf8')).version,
+    day: new Date().toISOString().slice(0, 10),
+    source: sha ? `${PROJECT}/tree/${sha}` : PROJECT,
+    commit: sha ? sha.slice(0, 8) : 'a local working tree',
+};
+const page = await readFile(join(web, 'index.html'), 'utf8');
+await writeFile(join(site, 'index.html'), page.replace(/\{(\w+)\}/g, (_, name) => facts[name]));
+for (const name of ['style.css', 'favicon.ico']) {
     await cp(join(web, name), join(site, name));
 }
 
@@ -84,10 +94,8 @@ const bundled = Object.keys(metafile.inputs)
     .filter((name) => name !== undefined);
 const notices = await Promise.all([...new Set(bundled)].sort().map((name) => notice(join(packages, name), 'package.json')));
 notices.push(await notice(join(root, 'vendor/symfony/yaml'), 'composer.json'));
-const sha = process.env.GITHUB_SHA;
-const source = sha ? `https://github.com/SdWa5/3d/tree/${sha}` : 'local working tree';
 await writeFile(join(site, 'licences.txt'), [
-    LICENCES.replace('{source}', source),
+    LICENCES.replace('{source}', sha ? facts.source : 'local working tree'),
     await readFile(join(root, 'LICENSE'), 'utf8'),
     ...notices,
     await readFile(join(engine, 'licences.txt'), 'utf8'),

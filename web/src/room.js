@@ -7,8 +7,7 @@ import { GRID_M } from './drag.js';
 /** A model file is Y up, the room is Z up. */
 const UPRIGHT = new THREE.Matrix4().makeRotationX(Math.PI / 2);
 const RIM = new THREE.LineBasicMaterial({ color: 0x9d9db0 });
-/** Half of what a camera sees from bottom to top, as an angle in the room and in metres in front and plan. */
-const HALF_ANGLE = Math.PI / 9;
+/** Half of what a camera sees from bottom to top in front and plan. */
 const HALF_VIEW_M = 5;
 const loader = new GLTFLoader();
 const models = new Map();
@@ -121,9 +120,19 @@ function orthographic(position, up) {
     return camera;
 }
 
-/** @throws {Error} when the browser has no WebGL 2 */
-export function createRoom(canvas) {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+/**
+ * @param {{fov: number, fast: boolean}} settings the field of view from bottom to top in degrees, and whether speed
+ *     counts more than looks
+ * @throws {Error} when the browser has no WebGL 2
+ */
+export function createRoom(canvas, settings) {
+    // Smooth edges and the choice between two graphics cards are fixed as long as the page is open.
+    const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: !settings.fast,
+        powerPreference: settings.fast ? 'low-power' : 'high-performance',
+    });
+    const sharpen = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio, settings.fast ? 1 : 2));
 
     const wall = new THREE.Group();
     const marks = new THREE.Group();
@@ -134,7 +143,7 @@ export function createRoom(canvas) {
     const scene = new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.5), light, grid, figure, wall, marks);
     scene.background = new THREE.Color(0x0a0a0f);
 
-    const perspective = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * HALF_ANGLE), 1, 0.1, 200);
+    const perspective = new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 200);
     perspective.position.set(-4, -9, 4);
     perspective.up.set(0, 0, 1);
     const views = {
@@ -165,7 +174,7 @@ export function createRoom(canvas) {
     new ResizeObserver(() => {
         const { clientWidth: width, clientHeight: height } = canvas;
         // Another one when somebody has zoomed the page.
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        sharpen();
         renderer.setSize(width, height, false);
         for (const { camera } of Object.values(views)) {
             camera.aspect = width / height;
@@ -194,6 +203,13 @@ export function createRoom(canvas) {
     const boxAt = ({ userData, position }) => userData.box.clone().translate(position);
 
     const room = {
+        set(changed) {
+            settings = changed;
+            sharpen();
+            perspective.fov = settings.fov;
+            perspective.updateProjectionMatrix();
+            whole ? room.fit() : draw();
+        },
         look(name) {
             active.controls.enabled = false;
             active = views[name];
@@ -219,7 +235,7 @@ export function createRoom(canvas) {
             const radius = box.getSize(new THREE.Vector3()).length() / 2;
             for (const { camera, controls, from } of Object.values(views)) {
                 const narrow = Math.min(1, camera.aspect);
-                const half = Math.atan(Math.tan(HALF_ANGLE) * narrow);
+                const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(settings.fov / 2)) * narrow);
                 camera.position.copy(centre).addScaledVector(from, camera.isOrthographicCamera ? 50 : radius / Math.sin(half));
                 camera.zoom = camera.isOrthographicCamera ? HALF_VIEW_M * narrow / radius : 1;
                 camera.updateProjectionMatrix();

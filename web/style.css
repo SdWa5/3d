@@ -33,6 +33,24 @@ p { margin: .3rem 0; color: var(--mute); }
 #totals { color: var(--text); }
 a { color: var(--link); }
 
+/* Below their buttons, so the room shows what a setting does. */
+header { position: relative; }
+header h1 { flex: 1; }
+[popover] {
+    inset: 3.2rem 1rem auto auto;
+    width: min(20rem, 100vw - 2rem);
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--link);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+}
+[popover] h2 { margin-top: 0; }
+[popover] label { display: block; margin-bottom: .8rem; }
+[popover] output { float: right; }
+input[type="range"] { width: 100%; padding: 0; accent-color: var(--link); }
+
 /* The widths and the height come from bars.js. However far a bar is pulled, the room keeps a size that shows something. */
 main {
     display: grid;
@@ -172,5 +190,7 @@ progress:indeterminate::-moz-progress-bar { background: none; }
     nav > button[aria-expanded="true"] { border-color: var(--link); }
     nav > button[aria-controls] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
     nav svg { display: none; }
+    /* Over the lists, because the room is as wide as the window. */
+    [popover] { inset: auto 1rem 1rem auto; }
     footer { gap: .3rem 1rem; padding: .2rem 1rem; font-size: .8rem; }
 }

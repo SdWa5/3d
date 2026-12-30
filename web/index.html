@@ -11,6 +11,29 @@
 <body>
 <header>
     <h1>Speaker Simulator 5</h1>
+    <button type="button" popovertarget="settings">Settings</button>
+    <button type="button" popovertarget="about">Info</button>
+    <form id="settings" popover method="dialog" autocomplete="off" aria-label="Settings">
+        <label>Field of view <output name="degrees"></output>
+            <input name="fov" type="range" min="30" max="110" step="5" value="40"></label>
+        <label>Graphics
+            <select name="graphics">
+                <option value="pretty">Pretty</option>
+                <option value="fast">Fast</option>
+            </select></label>
+        <p>Fast shows fewer pixels. Rough or smooth edges change when the page is opened again.</p>
+        <button type="reset">Reset</button>
+    </form>
+    <div id="about" popover role="dialog" aria-label="Info">
+        <h2>Speaker Simulator 5</h2>
+        <p>Stacks sound systems in the browser, by the association SdWa5.</p>
+        <p>Version {version} of {day}, built from <a href="{source}">{commit}</a></p>
+        <ul>
+            <li><a href="https://sdwa5.org/">sdwa5.org</a></li>
+            <li><a href="https://github.com/SdWa5/3d">Project on GitHub</a></li>
+            <li><a href="/licences.txt">Licences</a></li>
+        </ul>
+    </div>
 </header>
 <main>
     <section id="left" aria-label="Devices and rigs">

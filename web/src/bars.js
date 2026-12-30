@@ -2,6 +2,8 @@
  * The side bars. An edge is dragged or moved with the arrow keys, a button hides a bar, sections fold, and the browser
  * keeps all of it. Where the window is higher than wide, the bars lie below the room and their upper edge is dragged.
  */
+import { keep, kept } from './kept.js';
+
 const KEPT = 'bars';
 const STEP_PX = 24;
 const upright = matchMedia('(max-aspect-ratio: 1/1)');
@@ -31,11 +33,7 @@ function apply() {
 function change(values) {
     Object.assign(state, values);
     apply();
-    try {
-        localStorage.setItem(KEPT, JSON.stringify(state));
-    } catch {
-        // A browser can refuse to keep anything. Then every visit starts as the first.
-    }
+    keep(KEPT, state);
 }
 
 function show(name) {
@@ -82,11 +80,7 @@ function connectEdge(edge) {
 }
 
 export function connectBars() {
-    try {
-        Object.assign(state, JSON.parse(localStorage.getItem(KEPT)));
-    } catch {
-        // As above.
-    }
+    Object.assign(state, kept(KEPT));
     document.querySelectorAll('.edge').forEach(connectEdge);
     for (const button of document.querySelectorAll('nav [aria-controls]')) {
         const name = button.getAttribute('aria-controls');
