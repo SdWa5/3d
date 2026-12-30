@@ -110,7 +110,7 @@ export function createHands(bar, room, wall, acts) {
         const { name, weight_kg } = thing() ?? {};
         [...bar.children].forEach((slot, number) => slot.setAttribute('aria-pressed', number === held));
         bar.dataset.held = name ? `${name}, ${weight_kg} kg${carried ? ', moving' : ''}` : EMPTY;
-        button('place').textContent = name ? 'Place' : 'Select';
+        button('place').disabled = !name;
         button('move').textContent = carried ? 'Put back' : 'Move';
         room.refresh();
     };
@@ -124,14 +124,19 @@ export function createHands(bar, room, wall, acts) {
         carried = { id, box, far, beside, stretch, device: { ...wall.kind(id), size_m, packed }, wall: wall.cabinets() };
         way = wall.way(id);
         room.take(id, true);
-        acts.select(id, true);
+        carried.stays = acts.select(id, true);
+        tell();
+    };
+    /** Nothing is carried any more. An item that was not selected before is not afterwards, so the wheel is for the slots again. */
+    const letGo = () => {
+        carried.stays || acts.select(null);
+        carried = null;
         tell();
     };
     const putBack = () => {
         if (carried) {
             room.take(carried.id, false);
-            carried = null;
-            tell();
+            letGo();
         }
     };
     const choose = (index) => {
@@ -172,14 +177,22 @@ export function createHands(bar, room, wall, acts) {
         place() {
             if (carried) {
                 if (place?.free && acts.move(carried.id, place)) {
-                    carried = null;
-                    tell();
+                    letGo();
                 }
             } else if (slots[held]) {
                 place?.free && acts.put(slots[held], place);
             } else {
                 acts.select(target);
             }
+        },
+        /** A finger selects whatever the hand holds, and has the empty hand from then on. */
+        select() {
+            if (!thing()) {
+                acts.select(target);
+                return;
+            }
+            choose(slots.length - 1);
+            target !== null && acts.select(target, true);
         },
         move() {
             if (carried) {
@@ -205,7 +218,7 @@ export function createHands(bar, room, wall, acts) {
         },
         /** Key 0 comes as -1. */
         choose: (index) => index < slots.length && choose(index < 0 ? slots.length - 1 : index),
-        low: () => room.duck('crouch'),
+        low: (isHeld) => room.duck(isHeld ? 'lie' : 'crouch'),
     };
 
     return {

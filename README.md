@@ -224,8 +224,10 @@ change and saves the wall as a new scene file.
   see-through where it would go: on the floor or a top, or beside a cabinet without a gap. One press places it, another
   one removes what the cross aims at. Turned and tipped over, it reaches all 24 ways a cabinet can lie. The last slot is
   the empty hand. It selects what stands there already, and then the same keys turn and tip that item, and the wheel
-  lifts one that hangs. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other
-  change.
+  lifts it. [`web/src/hands.js`](web/src/hands.js) proposes the place, and PHP decides as for every other change.
+- **▲ and ▼ lift the selected item and lower it**, by 5 cm, and held they go on. An item that goes up hangs by itself, and
+  one that comes down onto the floor or another item stands there again. A truss stand gets longer or shorter instead.
+  The rule is in [`web/src/height.js`](web/src/height.js).
 - **The same key does the same in a walk and beside it**: it turns, tips, copies, hangs, lifts or removes an item, and
   `Alt` leaves neighbours and grid alone. The table is in [`web/src/keys.js`](web/src/keys.js). A walk has `M` in place
   of dragging, which takes an item into the hand until it is put down elsewhere or back. A game pad outside the walk

@@ -14,14 +14,15 @@ const upright = matchMedia('(max-aspect-ratio: 1/1)');
 /** Room for one bar at a time only. */
 const narrow = matchMedia('(max-width: 60rem), (max-aspect-ratio: 1/1)');
 const $ = (id) => document.getElementById(id);
-const state = { left: null, right: null, below: null, hidden: [], folded: [] };
+/** Below the room a bar has two sizes, because whoever walks needs more of the room. */
+const state = { left: null, right: null, below: null, walk: null, hidden: [], folded: [] };
 /** The bars that were hidden before full screen, null beside it. */
 let before = null;
 /** Hears when full screen begins and ends. */
 let changed = () => {};
 
 function apply() {
-    for (const name of ['left', 'right', 'below']) {
+    for (const name of ['left', 'right', 'below', 'walk']) {
         document.querySelector('main').style.setProperty(`--${name}`, state[name] === null ? null : `${state[name]}px`);
     }
     for (const name of ['left', 'right']) {
@@ -79,7 +80,8 @@ function fit() {
 
 function connectEdge(edge) {
     const name = edge.getAttribute('aria-controls');
-    const resize = (pixels) => change({ [upright.matches ? 'below' : name]: pixels && Math.round(pixels) });
+    const sized = () => (!upright.matches ? name : $('hand').hidden ? 'below' : 'walk');
+    const resize = (pixels) => change({ [sized()]: pixels && Math.round(pixels) });
     const size = () => $(name)[upright.matches ? 'offsetHeight' : 'offsetWidth'];
     /** How far the pointer is from the outer side of the bar. */
     const reach = ({ clientX, clientY }) => {

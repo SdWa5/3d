@@ -34,6 +34,9 @@ final class Builder
 
     private const TRUSS_FLY_ID = 'truss';
 
+    /** High enough for every cabinet to hang clear of the floor, however it is turned. */
+    private const CLEAR_M = 100.0;
+
     /** Air between two stacks, as `scene:stack` leaves it. */
     private const CLEARANCE_M = 0.5;
 
@@ -209,16 +212,29 @@ final class Builder
         if (true !== ($change['remove'] ?? false)) {
             $support = $change['on'] ?? null;
             unset($change['on']);
+            $fly = $change['fly'] ?? null;
+            $keepsHeight = null !== $fly && $fly == (array_column($rows, 'fly', 'id')[$id] ?? null);
+            if ($keepsHeight) {
+                // It is measured clear of the floor, because turned about its foot it can reach below that.
+                $change['fly']['height_m'] += self::CLEAR_M;
+            }
             $entry = $this->compiled([$change])[0];
+            if ($keepsHeight) {
+                $change['fly'] = $fly;
+            }
             $isTurned = isset($wall[$id]) && self::samePlace($wall[$id], $entry);
             if ($isTurned && (self::lies($wall[$id]) || self::lies($entry))) {
                 foreach ([0, 1] as $axis) {
                     $change['at'][$axis] += self::middle($wall[$id], $axis) - self::middle($entry, $axis);
                 }
-                if (null !== $wall[$id]->flyPoint && null !== $entry->flyPoint && $wall[$id]->position[2] === $entry->position[2]) {
-                    // It has no foot, so it keeps its middle upwards as well, unless somebody gives it another height.
-                    $change['fly']['height_m'] += self::middle($wall[$id], 2) - self::middle($entry, 2);
+                if ($keepsHeight) {
+                    // It has no foot, so it keeps its middle upwards as well, unless the floor is in its way or somebody
+                    // gives it another height.
+                    $change['fly']['height_m'] += self::CLEAR_M
+                        + max(self::middle($wall[$id], 2) - self::middle($entry, 2), -$entry->worldBox()['min'][2]);
                 }
+            }
+            if ($isTurned || $keepsHeight) {
                 $entry = $this->compiled([$change])[0];
             }
             if (null === $entry->flyPoint) {

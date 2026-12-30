@@ -4,6 +4,7 @@ import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { createHands } from './hands.js';
+import { raised, stepped } from './height.js';
 import { colorOf, createLobby } from './lobby.js';
 import { button, card, has, items } from './lists.js';
 import { connectLooks, give } from './looks.js';
@@ -28,6 +29,9 @@ const PAD_PRESS_M = 0.1;
 const PAD = 'pad';
 /** From this distance in pixels a dragged cabinet closes up to its neighbour, in whatever view. */
 const CLOSE_PX = 10;
+/** So long takes each step up or down while a key is held. After a slow answer some are made up for, but no more than one can follow. */
+const STEP_MS = 80;
+const MOST_STEPS = 5;
 const $ = (id) => document.getElementById(id);
 const canvas = $('room');
 const tenthMillimetre = (value) => Math.round(value * 1e4) / 1e4;
@@ -53,6 +57,8 @@ let given = 0;
 /** How many walls took the place of another one, because a press means nothing for the one that comes after. */
 let walls = 0;
 let drag = null;
+/** When a held key has moved the item up or down last, or null before that. */
+let lifted = null;
 let unsaved = false;
 /** The key of a request for walls to pick from, which opens none. */
 const WALLS = Symbol('walls');
@@ -79,7 +85,7 @@ const rowOf = (id) => wall.rows.find((row) => row.id === id);
 /** Whether an item hangs in the wall that PHP has answered. */
 const hung = (id) => rowOf(id).fly !== undefined;
 /** Whether an item hangs as the page shows it, so also before PHP has answered the press that told it to. */
-const hanging = (id) => [...edits].findLast((one) => one.id === id && one.field === 'hangs')?.value ?? hung(id);
+const hanging = (id) => [...edits].findLast((one) => one.id === id && one.values?.hangs !== undefined)?.values.hangs ?? hung(id);
 const cabinetOf = (id) => wall.cabinets.find((cabinet) => cabinet.id === id);
 const deviceOf = (id) => devices.find((device) => device.id === id);
 /** How many of each device shall be arranged, by what was typed and else by the wall. */
@@ -179,6 +185,7 @@ async function run(doing, request, use, opens = null) {
     }
     const mine = { opens, stop: new AbortController() };
     requests.add(mine);
+    canvas.dataset.open = requests.size;
     // An edit of a large wall takes a third of a second, and a box that flashes by would only disturb.
     const notice = setTimeout(() => { $('loading').hidden = false; }, [null, NEWS].includes(opens) ? 1000 : 300);
     const { signal } = mine.stop;
@@ -224,6 +231,7 @@ async function run(doing, request, use, opens = null) {
     } finally {
         clearTimeout(notice);
         requests.delete(mine);
+        canvas.dataset.open = requests.size;
         if (requests.size === 0) {
             $('loading').hidden = true;
         }
@@ -244,8 +252,8 @@ function isLocked() {
  *
  * @param {string} id
  * @param {() => object} change builds the changed row when its turn comes, from the wall as it is then
- * @param {{by: ?number[], field: ?string, value: *}} shown how far the item was dragged, or what was entered where. The
- *     page keeps showing that until PHP answers
+ * @param {{by: ?number[], values: ?object}} shown how far the item was dragged, or what its fields say. The page keeps
+ *     showing that until PHP answers
  */
 async function edit(id, change, shown = {}) {
     if (isLocked()) {
@@ -334,21 +342,38 @@ function tip(step = 1) {
 }
 
 /**
- * Moves the selected item up, or down with less than 0, by steps of its field: one that hangs as a whole, a stand by its
- * length. Returns whether there is one. While a key is held, each step waits for PHP, so that it ends with the key.
+ * Moves the selected item one step up, or down with -1: a stand by its length, everything else as a whole. Returns whether
+ * there is one. While a key is held it goes on at about the same speed however long PHP takes, and ends with the key.
  */
-function lift(steps, isHeld = false) {
-    const field = ['height', 'extend'].map($).find((one) => !one.matches(':disabled') && !one.parentElement.hidden);
-    if (!field) {
+function lift(way, isHeld = false) {
+    if ($('fields').disabled) {
         return false;
     }
-    if (isHeld && isBusy()) {
+    const now = performance.now();
+    const steps = isHeld && lifted ? Math.min(MOST_STEPS, Math.floor((now - lifted) / STEP_MS)) : 1;
+    if (isHeld && (isBusy() || steps === 0)) {
         return true;
     }
-    const before = field.value;
-    field.stepUp(steps);
-    if (field.value !== before) {
-        field.dispatchEvent(new Event('change', { bubbles: true }));
+    // A key is held for a while before it counts as that, and this while is no step.
+    lifted = isHeld ? now : null;
+    const isUp = $('hangs').checked;
+    const [extend, height] = ['extend', 'height'].map($);
+    if (!isUp && !$('extend-label').hidden) {
+        const before = extend.value;
+        extend.stepUp(way * steps);
+        extend.value === before || extend.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (isUp || way > 0) {
+        const cabinet = cabinetOf(selected);
+        const foot = cabinet ? cabinet.position_m[2] - cabinet.box.min[2] : 0;
+        alter((row) => {
+            const change = raised(row, way * steps, wall.cabinets, hung);
+            if (!change) {
+                throw new Error('');
+            }
+
+            return change;
+        }, { values: { hangs: true, height: foot + Math.max(0, stepped((height.valueAsNumber || 0) - foot, way * steps)) } });
+        select(selected);
     }
 
     return true;
@@ -364,7 +389,7 @@ function append(build, hangs = false) {
         given += 1;
     } while (given % lobby.places !== lobby.place || rowOf(`p${given}`));
     const id = `p${given}`;
-    edit(id, build, { field: 'hangs', value: hangs });
+    edit(id, build, { values: { hangs } });
 
     return id;
 }
@@ -529,12 +554,12 @@ function select(id) {
         yaw: row.yaw_deg ?? 0,
         pitch: row.pitch_deg ?? 0,
         roll: row.roll_deg ?? 0,
-        height: row.fly?.height_m,
+        height: row.fly?.height_m ?? cabinet.position_m[2],
         extend: cabinet.size_m[2],
         hangs: row.fly !== undefined,
     } : {};
     // What was entered since then stays there until its own answer.
-    edits.forEach((one) => { if (one.id === id && one.field) values[one.field] = one.value; });
+    edits.forEach((one) => one.id === id && Object.assign(values, one.values));
     $('cabinet').value = row ? id : '';
     allow();
     lobby.hold(id);
@@ -805,8 +830,13 @@ function connectHands() {
                 edit(id, () => ({ ...present(id), remove: true }));
             }
         },
-        // As a click does beside a walk, a second time lets go of it.
-        select: (id, stays) => choose(id === selected && !stays ? null : id),
+        /** As a click does beside a walk, a second time lets go of it, unless it `stays`. Returns whether it was selected before. */
+        select(id, stays) {
+            const before = selected;
+            choose(id === before && !stays ? null : id);
+
+            return id === before;
+        },
         lift,
         isLocked,
     });
@@ -929,7 +959,7 @@ function connect() {
 
             return;
         }
-        alter((row) => FIELDS[id](row, value), { field: id, value });
+        alter((row) => FIELDS[id](row, value), { values: { [id]: value } });
         // The field for the height comes and goes with the box for hanging, also before PHP answers.
         select(selected);
     });

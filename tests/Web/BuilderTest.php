@@ -164,6 +164,16 @@ final class BuilderTest extends TestCase
         }
         self::assertEquals([$row], $rows);
 
+        // Close to the floor it is lifted as far as it needs, and no further.
+        $rows = [['fly' => ['height_m' => 0.05, 'id' => 'truss']] + $row];
+        $lowest = [];
+        foreach ([90.0, 180.0, 270.0, 0.0] as $roll) {
+            $wall = self::edited($rows, ['roll_deg' => $roll] + $rows[0]);
+            $lowest[] = round($wall['cabinets'][0]['box']['min'][2], 4);
+            $rows = $wall['rows'];
+        }
+        self::assertSame([0.0, 0.2, 0.0, 0.2], $lowest);
+
         // Lying, it still goes to the height that somebody gives it.
         $lying = self::edited([$row], ['roll_deg' => 90.0] + $row)['rows'];
         foreach ([4.0, 1.5] as $height) {

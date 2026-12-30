@@ -886,7 +886,10 @@ test('presses do the same, however long PHP takes', async () => {
                 await set('x', -2);
             },
             () => press('turn'),
-            () => press('hangs'),
+            // It hangs from the first press on, and in the end 5 cm up.
+            () => page.locator('#fields [data-act=raise]').click(),
+            () => page.locator('#fields [data-act=raise]').click(),
+            () => page.locator('#fields [data-act=lower]').click(),
             () => press('copy'),
             // The copy hangs too, so this takes it down, and the field for its height goes at once.
             async () => {
@@ -917,6 +920,7 @@ test('presses do the same, however long PHP takes', async () => {
     assert.equal(files[1], files[0]);
     assert.match(files[0], /id: p1\n.*\n.*at: \[-2, .*\n.*fly: .*\n.*yaw_deg: 90/);
     assert.equal(files[0].match(/fly:/g).length, 1, 'only the first one hangs');
+    assert.match(files[0], /height_m: 0\.05\b/);
 });
 
 test('what was pressed before a wall is opened is done first, also when nothing comes of the opening', async () => {
@@ -1111,7 +1115,8 @@ test('a tower is extended within its range, and what hangs moves up in the front
     await look('front');
     const answer = await holdPhp();
     await press('hangs');
-    await drag(0, 60, 'height', [0.5, 0.72]);
+    assert.equal(await value('height'), 0);
+    await push(0, 0, [0.5, 0.72], 60);
     await answer();
     await page.waitForFunction(() => document.getElementById('height').valueAsNumber > 0.2);
 
