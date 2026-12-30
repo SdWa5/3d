@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `published/`: the pages of our speakers show each cabinet in our stack in the hall and at Krampustek, and name our
+  drivers with their data sheets, which `docs/sources.md` lists. A test keeps the drivers on the pages.
 - `docs/sources.md`, TODO SPEC-19: a render of a cabinet may be shown while its model file stays unpublished.
 - `published/`, `standalone/`: a `README.md` in every device folder with its files, its CAD and its rights. It is also
   the device's page on sdwa5.org/docs.

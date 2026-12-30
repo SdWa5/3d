@@ -70,6 +70,22 @@ final class SpeakerPagesTest extends TestCase
     }
 
     /**
+     * A speaker SdWa5 has names its drivers, each with the data sheet of its maker.
+     */
+    #[DataProvider('pages')]
+    public function testThePageOfASpeakerWeHaveNamesItsDrivers(string $page): void
+    {
+        if (!isset(self::table($page)['At SdWa5'])) {
+            self::assertStringNotContainsString("\n## Drivers\n", (string) file_get_contents($page));
+
+            return;
+        }
+
+        self::assertStringContainsString('[Drivers](#drivers)', self::table($page)['At SdWa5']);
+        self::assertMatchesRegularExpression('/\n## Drivers\n(?:(?!\n## ).)*\[data sheet\]\(https:/s', (string) file_get_contents($page));
+    }
+
+    /**
      * @return array<string, string> second column by first, of the table without a header above the first heading
      */
     private static function table(string $page): array

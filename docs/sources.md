@@ -856,3 +856,10 @@ The ND1460 stands inside the closed box, so the model leaves it out.
 | Eighteen Sound XT1464 | https://www.eighteensound.it/en/products/horn/1-4/0/XT1464.pdf and, with the drawing, https://www.dibirama.it/images/ingrandimenti/eighteen_sound_xt1464/eighteen_sound_xt1464_spec.pdf | 2026-12-24 |
 | Eighteen Sound ND1460 | https://www.eighteensound.it/en/products/hf-driver/1-4/8/ND1460.pdf | 2026-12-24 |
 | Eighteen Sound 15W700 | https://www.eighteensound.it/en/products/lf-driver/15-0/8/15W700.pdf | 2026-12-24 |
+| Eighteen Sound 18NLW9601 | https://www.eighteensound.it/en/products/lf-driver/18-0/8/18NLW9601.pdf | 2026-12-30 |
+| Eighteen Sound 18NLW9600, whose page at the maker is gone | https://images.static-thomann.de/pics/atg/atgdata/document/specs/237905.pdf, the maker's sheet of 2009 at Thomann | 2026-12-30 |
+| Eighteen Sound 21NLW9601 | https://www.eighteensound.it/en/products/lf-driver/21-0/8/21NLW9601.pdf | 2026-12-30 |
+| Eighteen Sound 12NMB1000 | https://www.eighteensound.it/en/products/lf-driver/12-0/8/12NMB1000.pdf | 2026-12-30 |
+| B&C 18TBW100 | https://www.bcspeakers.com/en/products/lf-driver/18-0/8/18tbw100 | 2026-12-30 |
+| PRV D4400Ti-Nd | https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf | 2026-12-30 |
+| PRV D280Ti-B, from the maker | https://prvaudio.com/wp-content/uploads/2025/08/PRV-Audio-D280Ti-B-Datasheet.pdf | 2026-12-30 |
