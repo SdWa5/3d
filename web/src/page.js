@@ -1,10 +1,11 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
 import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
+import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
 import { front } from './front.js';
 import { createHands } from './hands.js';
-import { createLobby } from './lobby.js';
+import { colorOf, createLobby } from './lobby.js';
 import { connectLooks, give } from './looks.js';
 import { tipped } from './lying.js';
 import { readable } from './names.js';
@@ -16,14 +17,10 @@ import { undone } from './undo.js';
 
 const RED = 0xff6b66;
 const GREEN = 0x7fe3aa;
-/** Hues for what the others in the lobby hold, none near the two above. */
-const HUES = [205, 275, 45, 320, 180, 25, 240, 300];
 /** How many changes can be taken back. */
 const MOST_UNDONE = 100;
 /** More of them help nobody, and somebody in the lobby can put everything into one place. */
 const MOST_FAULTS = 100;
-/** The address of the page with this at its end leads into the lobby. */
-const LOBBY = '#open-lobby';
 /** Movement in pixels below which a press selects and does not drag. */
 const PRESS_PX = 4;
 /** From this distance in pixels a dragged cabinet closes up to its neighbour, in whatever view. */
@@ -157,7 +154,7 @@ function replace(answer) {
 async function catchUp(solved, signal) {
     while (lobby.news) {
         const { news } = lobby;
-        if (news.revision === 0) {
+        if (news.revision === 0 && lobby.mayBuild) {
             lobby.show(news);
             if (wall.rows.length > 0) {
                 await lobby.give(wall.rows, false, signal).catch((error) => {
@@ -248,6 +245,15 @@ async function run(doing, request, use, opens = null) {
     }
 }
 
+/** Whether the wall belongs to others who only let one look at it. Then it says so. */
+function isLocked() {
+    if (!lobby.mayBuild) {
+        mention('Only editors change this wall');
+    }
+
+    return !lobby.mayBuild;
+}
+
 /**
  * Changes one item, or adds one.
  *
@@ -257,6 +263,9 @@ async function run(doing, request, use, opens = null) {
  *     page keeps showing that until PHP answers
  */
 async function edit(id, change, shown = {}) {
+    if (isLocked()) {
+        return;
+    }
     const mine = { id, ...shown };
     const meant = walls;
     edits.add(mine);
@@ -280,6 +289,9 @@ async function edit(id, change, shown = {}) {
 
 /** Takes back the last change made here, when its turn comes. One that cannot be taken back any more makes way for the one before. */
 async function undo() {
+    if (isLocked()) {
+        return;
+    }
     const meant = walls;
     let change;
     await run('Taking it back …', () => {
@@ -293,7 +305,7 @@ async function undo() {
         unsaved = true;
         show(answer);
     });
-    $('undo').disabled = past.length === 0;
+    allow();
 }
 
 /** Whoever works on this wall keeps it, also while another one is being opened. */
@@ -357,6 +369,9 @@ function append(build, hangs = false) {
 
 /** Adds a device at a place, or beside the wall. A free one ignores the neighbours and the grid. */
 function add(device, place, free) {
+    if (isLocked()) {
+        return;
+    }
     // Grid and view as they are now. The neighbours are those that stand there when its turn comes.
     const grid = $('grid').checked;
     const close = place && !free && room.span(CLOSE_PX, [place[0], place[1], 0]);
@@ -379,6 +394,9 @@ function add(device, place, free) {
  * @param {string|symbol} key the file of a rig, so that a repeated press keeps the same download
  */
 function open(name, read, key = Symbol(name)) {
+    if (isLocked()) {
+        return;
+    }
     const [current] = opening();
     const isKept = lobby.isShared ? wall.rows.length === 0 : !unsaved && edits.size === 0;
     if (key === current?.opens || (!current && !isKept
@@ -462,7 +480,6 @@ function show(answer) {
     countSpeakers();
     items($('stock'), stock.map(({ device, used, listed }) => `${deviceOf(device).name}: ${used} used, ${listed} listed`));
     $('save').disabled = cabinets.length === 0;
-    $('undo').disabled = past.length === 0;
     $('cabinet').replaceChildren(new Option('—', ''), ...cabinets.map(({ id, device }) => new Option(`${id} ${deviceOf(device).name}`, id)));
     room.show(wall.models);
     ahead.clear();
@@ -483,9 +500,16 @@ function mark() {
     room.mark([
         ...wall.faults.slice(0, MOST_FAULTS)
             .flatMap((fault) => fault.placements.map((placement) => [boxOf(cabinetOf(placement)), RED])),
-        ...held.map(([place, id]) => [boxOf(cabinetOf(id)), `hsl(${HUES[place % HUES.length]}, 90%, 68%)`]),
+        ...held.map(([place, id]) => [boxOf(cabinetOf(id)), colorOf(place)]),
         ...(cabinet ? [[boxOf(cabinet), GREEN]] : []),
     ]);
+}
+
+/** Offers what this page can change now. */
+function allow() {
+    $('left').inert = !lobby.mayBuild;
+    $('fields').disabled = $('quick').hidden = !lobby.mayBuild || selected === null;
+    $('undo').disabled = !lobby.mayBuild || past.length === 0;
 }
 
 function select(id) {
@@ -510,7 +534,7 @@ function select(id) {
     // What was entered since then stays there until its own answer.
     edits.forEach((one) => { if (one.id === id && one.field) values[one.field] = one.value; });
     $('cabinet').value = row ? id : '';
-    $('fields').disabled = $('quick').hidden = id === null;
+    allow();
     lobby.hold(id);
     mark();
     ['x', 'y', 'yaw', 'pitch', 'roll', 'height', 'extend'].filter((field) => $(field) !== typing)
@@ -678,7 +702,7 @@ function follow(event) {
     const to = room.follow(...pointer(event), drag.through);
     drag.last = event;
 
-    if (!drag.from || to === null) {
+    if (!drag.from || to === null || !lobby.mayBuild) {
         return;
     }
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < PRESS_PX) {
@@ -763,7 +787,7 @@ function connectHands() {
 function takeInHand() {
     choose(null);
     const inUse = [...new Set(wall.rows.map(({ device }) => deviceOf(device)))];
-    hands.start([...inUse, ...devices.filter((device) => !inUse.includes(device))]);
+    hands.start(lobby.mayBuild ? [...inUse, ...devices.filter((device) => !inUse.includes(device))] : []);
 }
 
 const lobby = createLobby({
@@ -773,44 +797,16 @@ const lobby = createLobby({
         }
     },
     people() {
-        const others = lobby.people.size - 1;
-        $('of-lobby').textContent = !lobby.isOn ? 'Open lobby' : lobby.isThere ? `Lobby: ${others + 1} here` : 'Lobby: no answer';
-        $('outside').hidden = lobby.isOn;
-        $('inside').hidden = !lobby.isOn;
-        $('others').textContent = !lobby.isThere
-            ? 'The lobby does not answer. Trying again …'
-            : others < 1 ? 'Nobody else is here right now.' : `${others} ${others === 1 ? 'other is' : 'others are'} here.`;
-        $('ends').textContent = lobby.endsAt === null ? '' : `The wall starts afresh at ${
-            new Date(lobby.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+        showLobby(lobby);
+        allow();
         mark();
     },
+    figures: (moved) => room.meet(moved),
     end(reason) {
         refusal = reason;
         say('');
     },
 });
-
-function join() {
-    if (!lobby.isOn && ((!unsaved && edits.size === 0)
-        || window.confirm('If somebody is building in the lobby, their wall takes the place of this one. Go on?'))) {
-        lobby.join();
-        // So that the address leads others here, and this page back after a reload.
-        history.replaceState(null, '', LOBBY);
-    }
-}
-
-function connectLobby() {
-    $('join').addEventListener('click', join);
-    $('leave').addEventListener('click', () => {
-        lobby.leave();
-        history.replaceState(null, '', location.pathname);
-    });
-    $('back').addEventListener('click', () => lobby.back());
-    $('clear').addEventListener('click', () => open('an empty wall', async () => ({ action: 'solve', rows: [] })));
-    const arrive = () => location.hash === LOBBY && join();
-    window.addEventListener('hashchange', arrive);
-    arrive();
-}
 
 function connect() {
     ['pointerdown', 'keydown'].forEach((name) => document.addEventListener(name, () => { refusal = ''; }, { capture: true }));
@@ -966,7 +962,7 @@ try {
         left: () => toggleBar('left'),
         right: () => toggleBar('right'),
         list: pickDevice,
-    }, { pointer, pressPx: PRESS_PX, begin: takeInHand, mention });
+    }, { pointer, pressPx: PRESS_PX, begin: takeInHand, step: lobby.step, mention });
     connect();
     $('file').disabled = false;
     // After a reload or on the way back, a browser can have the box as somebody left it.
@@ -977,7 +973,10 @@ try {
     room.fit();
     $('cancel').hidden = false;
     warm();
-    connectLobby();
+    connectDoors(lobby, {
+        hasOwn: () => unsaved || edits.size > 0,
+        clear: () => open('an empty wall', async () => ({ action: 'solve', rows: [] })),
+    });
 } catch (error) {
     say(`The builder did not start. Reload the page to try again. (${error.message})`);
 }

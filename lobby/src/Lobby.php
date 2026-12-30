@@ -23,11 +23,14 @@ final class Lobby
     /** More than three times the largest listed rig. A browser needs seconds for a wall much larger than this. */
     private const ITEMS = 200;
 
-    /** How long a wall lasts, counted from its first item. */
+    /** How long a wall lasts in the open lobby, counted from its first item. */
     private const LASTS_S = 3600;
 
     /** How long a wall waits for somebody after the last one has left, so that a reload does not end it. */
     private const WAITS_S = 120;
+
+    /** How long a private one waits. Whoever wants it for longer saves it as a file. */
+    private const PRIVATE_WAITS_S = 86400;
 
     /**
      * Older walls that can come back. Each one that was replaced is among them, and while a wall is edited one every few
@@ -39,6 +42,9 @@ final class Lobby
     /** Nothing of the project is that far from the middle of the room, and no angle is larger. */
     private const LARGEST_NUMBER = 1000;
 
+    /** What a figure can do, as web/src/body.js names it. */
+    private const DOING = ['stand', 'crouch', 'lie', 'slide', 'fall', 'hang', 'climb'];
+
     private int $revision = 0;
 
     /** Counts the walls that were put up in the place of another one. An edit for an earlier one means nothing now. */
@@ -49,7 +55,7 @@ final class Lobby
 
     private ?int $endsAt = null;
 
-    /** @var list<list<Row>> the oldest first */
+    /** @var list<string> packed, because sixty large ones would take some megabytes. The oldest first */
     private array $older = [];
     private int $keptAt = 0;
 
@@ -59,7 +65,13 @@ final class Lobby
     /** @var array<int, ?string> what each place holds */
     private array $people = [];
 
-    public function __construct(private int $emptySince)
+    /** @var array<int, list<float|int|string>> where the figure of each place is, see `step` */
+    private array $figures = [];
+
+    /** @var array<int, true> the places whose figure the others have not seen like that */
+    private array $moved = [];
+
+    public function __construct(private int $emptySince, private readonly bool $isPrivate = false)
     {
     }
 
@@ -79,13 +91,22 @@ final class Lobby
     public function leave(int $place, int $now): void
     {
         unset($this->people[$place]);
+        $this->step($place, null);
         $this->emptySince = $now;
     }
 
     /** Whether nobody has come back for so long that the wall is forgotten. */
     public function isOver(int $now): bool
     {
-        return [] === $this->people && $now - $this->emptySince >= self::WAITS_S;
+        $waits = $this->isPrivate && [] !== $this->rows ? self::PRIVATE_WAITS_S : self::WAITS_S;
+
+        return [] === $this->people && $now - $this->emptySince >= $waits;
+    }
+
+    /** Since when nobody is here, or null while somebody is. */
+    public function emptySince(): ?int
+    {
+        return [] === $this->people ? $this->emptySince : null;
     }
 
     /** @return array<int, ?string> the number of the item that each place holds */
@@ -104,6 +125,45 @@ final class Lobby
         $this->people[$place] = $id;
 
         return true;
+    }
+
+    /**
+     * Puts the figure of a place somewhere, or takes it away.
+     *
+     * @param mixed $at across, back and up in metres, the direction in radians from the back to the right, and what it
+     *                  does. Anything else means that nobody walks there
+     */
+    public function step(int $place, mixed $at): void
+    {
+        $isFigure = is_array($at) && [0, 1, 2, 3, 4] === array_keys($at) && in_array($at[4], self::DOING, true)
+            && [] === array_filter(array_slice($at, 0, 4), static fn (mixed $value): bool => !self::isMeasure($value));
+        $at = $isFigure ? $at : null;
+        if ($at === ($this->figures[$place] ?? null)) {
+            return;
+        }
+        unset($this->figures[$place]);
+        if (null !== $at) {
+            $this->figures[$place] = $at;
+        }
+        $this->moved[$place] = true;
+    }
+
+    /** @return array<int, list<float|int|string>> */
+    public function figures(): array
+    {
+        return $this->figures;
+    }
+
+    /** @return array<int, ?list<float|int|string>> who has moved since the last time, null for one that is gone */
+    public function moved(): array
+    {
+        $moved = [];
+        foreach (array_keys($this->moved) as $place) {
+            $moved[$place] = $this->figures[$place] ?? null;
+        }
+        $this->moved = [];
+
+        return $moved;
     }
 
     /** @return array{revision: int, round: int, ends_s: ?int, rows: list<Row>} revision 0 means that nobody put up a wall */
@@ -158,7 +218,7 @@ final class Lobby
             return false;
         }
         $index = 0 === $before ? count($this->older) - 1 : $before - 1;
-        $this->show($this->older[$index], true, $index, $now);
+        $this->show(json_decode((string) gzinflate($this->older[$index]), true, 8, JSON_THROW_ON_ERROR), true, $index, $now);
 
         return true;
     }
@@ -185,7 +245,7 @@ final class Lobby
         }
         $this->rows = $rows;
         $this->shown = $older;
-        if ([] !== $rows) {
+        if ([] !== $rows && !$this->isPrivate) {
             $this->endsAt ??= $now + self::LASTS_S;
         }
     }
@@ -197,7 +257,8 @@ final class Lobby
             return false;
         }
         $this->keptAt = $now;
-        $this->older = array_slice([...$this->older, $this->rows], -self::OLDER);
+        $packed = (string) gzdeflate(json_encode($this->rows, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
+        $this->older = array_slice([...$this->older, $packed], -self::OLDER);
 
         return true;
     }

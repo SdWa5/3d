@@ -19,11 +19,11 @@ const PAD = {
  * @param {object} room
  * @param {ReturnType<import('./hands.js').createHands>} hands
  * @param {Object<string, (value?: number) => void>} acts what can be asked for, beside what the hands do in a walk
- * @param {{pointer: (event: PointerEvent) => number[], pressPx: number, begin: () => void, mention: (text: string, milliseconds?: number) => void}} page
- *     where a pointer is in the room, below how many pixels a press is no drag, what comes before a walk, and how
- *     something is said that goes away again
+ * @param {{pointer: (event: PointerEvent) => number[], pressPx: number, begin: () => void, step: (at: ?Array) => void, mention: (text: string, milliseconds?: number) => void}} page
+ *     where a pointer is in the room, below how many pixels a press is no drag, what comes before a walk, what hears
+ *     where one is in it and null at its end, and how something is said that goes away again
  */
-export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, begin, mention }) {
+export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, begin, step, mention }) {
     let walking = false;
     /** Under a pressed pointer: where the person is held, where the press began and whether it moves. */
     let held = null;
@@ -56,7 +56,13 @@ export function connectPerson(canvas, room, hands, acts, { pointer, pressPx, beg
         if (!matchMedia('(pointer: fine)').matches && !$('controls').open) {
             mention('Left thumb walks, further out it runs. Right thumb looks, a tap there jumps and climbs', 8000);
         }
-        room.walk(() => turn(false), hands.look, act);
+        room.walk(() => {
+            turn(false);
+            step(null);
+        }, () => {
+            hands.look();
+            step(room.whereabouts());
+        }, act);
     };
     /** Tells who points at the person what a press does. */
     const show = (pointed) => {

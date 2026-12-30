@@ -231,11 +231,16 @@ change and saves the wall as a new scene file.
 - **The settings hold the field of view, the graphics and how one looks around**, and the browser
   keeps them. "Fast" draws at most one pixel per point, leaves out shadows and mirror, and asks a laptop with two graphics
   cards for the smaller one. From the next visit on it also leaves edges rough.
-- **In the open lobby several people build at one wall**, up to 16, and more people get a lobby of their own. Each page
-  solves its own edits. The server in [`lobby/`](lobby) only passes the walls on and says who was first. The page of
-  whoever was second repeats the edit on the newer wall. A coloured frame is around what somebody else has selected. No
-  names, no chat, and nothing is stored on a disk. The wall starts afresh an hour after its first item, and two minutes
-  after the last person has left. "Earlier wall" brings back one that was replaced.
+- **In a lobby several people build at one wall**, up to 16. Each page solves its own edits. The server in
+  [`lobby/`](lobby) only passes the walls on and says who was first. The page of whoever was second repeats the edit on
+  the newer wall. Everybody has a colour: the others see it as a frame around what one has selected, and as a figure
+  while one walks. No names, no chat, and nothing is stored on a disk. "Earlier wall" brings back one that was replaced.
+- **The open lobby takes everybody**, and more than 16 people get another one. Its wall starts afresh an hour after its
+  first item, and two minutes after the last person has left.
+- **A private lobby takes who has a link**, and the link says what one can do there. An editor builds. A player walks
+  through the room and changes nothing. A spectator looks, and nobody sees where. Whoever made the lobby gives out the
+  links and can close it, which ends them. The wall stays until nobody was there for a day. After that, or after a
+  restart of the server, the same links work again as soon as the owner comes back with the same browser.
 - **Tipping is not checked**, and neither is load or what holds a hanging item. A turned item is judged by the box
   around it, so one that barely stands can pass. The page says so too.
 - **A saved wall holds every cabinet on its own.** Groups, notes, grilles, figures for scale, aim lines, focus and aim
@@ -278,7 +283,7 @@ src/Load/       the pack: which unit rides in which van, and the two verdicts on
 src/Scene/      the solver and the scene compiler — five layered classes, see docs/pipeline.md
 src/Web/        what the 3D builder asks PHP for
 web/            the 3D builder in the browser: page, PHP entry, build script and tests
-lobby/          the server of its open lobby, an image of its own
+lobby/          the server of its lobbies, an image of its own
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/

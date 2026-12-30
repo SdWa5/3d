@@ -159,6 +159,78 @@ final class LobbyTest extends TestCase
         self::assertSame($rows, $lobby->state(0)['rows']);
     }
 
+    public function testAPrivateWallHasNoHourAndWaitsADay(): void
+    {
+        $lobby = new Lobby(0, true);
+        $place = $lobby->enter();
+        self::assertIsInt($place);
+        $lobby->put([self::row('p1')], 0, 0);
+        self::assertNull($lobby->state(0)['ends_s']);
+        self::assertFalse($lobby->startAfresh(self::HOUR * 99));
+
+        $lobby->leave($place, self::HOUR);
+        self::assertFalse($lobby->isOver(self::HOUR * 25 - 1));
+        self::assertTrue($lobby->isOver(self::HOUR * 25));
+
+        self::assertTrue((new Lobby(0, true))->isOver(120), 'nothing waits without a wall');
+    }
+
+    public function testOlderWallsKeepEveryDigit(): void
+    {
+        $lobby = new Lobby(0);
+        $rows = [self::row('p1', yaw_deg: 90.0, pitch_deg: 0.1 + 0.2, fly: ['height_m' => 3, 'id' => 'truss'])];
+        $lobby->put($rows, 0, 0);
+        $lobby->put([], null, 1);
+
+        $lobby->back(2);
+        self::assertSame($rows, $lobby->state(2)['rows']);
+    }
+
+    public function testTheOthersHearOfAFigureOnceUntilItMoves(): void
+    {
+        $lobby = new Lobby(0);
+        $place = $lobby->enter();
+        self::assertIsInt($place);
+        self::assertSame([], $lobby->moved());
+
+        $lobby->step($place, [1.5, -4, 0, 3.1, 'stand']);
+        $lobby->step($place, [1.5, -3.5, 0, 3.1, 'crouch']);
+        self::assertSame([$place => [1.5, -3.5, 0, 3.1, 'crouch']], $lobby->moved());
+        self::assertSame([], $lobby->moved());
+        $lobby->step($place, [1.5, -3.5, 0, 3.1, 'crouch']);
+        self::assertSame([], $lobby->moved());
+        self::assertSame([$place => [1.5, -3.5, 0, 3.1, 'crouch']], $lobby->figures());
+
+        $lobby->leave($place, 10);
+        self::assertSame([$place => null], $lobby->moved());
+        self::assertSame([], $lobby->figures());
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function noFigures(): iterable
+    {
+        yield 'nothing' => [null];
+        yield 'words' => ['over here'];
+        yield 'words as what it does' => [[0, 0, 0, 0, 'come over here']];
+        yield 'words as a place' => [['here', 0, 0, 0, 'stand']];
+        yield 'too few' => [[0, 0, 0, 'stand']];
+        yield 'too many' => [[0, 0, 0, 0, 'stand', 'come over here']];
+        yield 'far away' => [[0, 0, 1e9, 0, 'stand']];
+    }
+
+    #[DataProvider('noFigures')]
+    public function testAnythingElseTakesTheFigureAway(mixed $at): void
+    {
+        $lobby = new Lobby(0);
+        $place = $lobby->enter();
+        self::assertIsInt($place);
+        $lobby->step($place, [0, 0, 0, 0, 'stand']);
+        $lobby->moved();
+
+        $lobby->step($place, $at);
+        self::assertSame([$place => null], $lobby->moved());
+    }
+
     /** @return iterable<string, array{mixed}> */
     public static function walls(): iterable
     {

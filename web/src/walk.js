@@ -336,6 +336,10 @@ export function createWalk(canvas, { figure, wall, draw, end, act }, settings) {
         },
         duck,
         height: body.height,
+        /** Whether another picture comes by itself. */
+        isMoving: () => frame !== 0,
+        /** The direction in radians, from the back to the right, and what the body does. */
+        bearing: () => [THREE.MathUtils.euclideanModulo(turn, 2 * Math.PI), was],
         free: body.free,
         set(changed) {
             settings = changed;
