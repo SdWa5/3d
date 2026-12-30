@@ -102,12 +102,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
-## [0.188.0] - 2026-12-30
+## [0.189.0] - 2026-12-30
 
 ### Added
 
 - `web/`: whoever walks selects an item with the empty hand, by the button that places, and lets go of it the same way.
   `R` and `F` then turn and tip it, and the wheel lifts one that hangs. A game pad and fingers do it too.
+
+## [0.188.0] - 2026-12-30
+
+### Added
+
+- `published/self-built-top-2x12/`: the circuit diagram of its crossover, dark and light
+- `tools/enclosures/circuit.py`: draws it from the table of parts on that page
+
+### Changed
+
+- `published/achenbach-18/`: the 3D cut shows the ports in their colour as a whole and not only in the front
+- `tools/enclosures/cutaway.py`: the air of a port fills its hole in the front
 
 ## [0.187.1] - 2026-12-30
 

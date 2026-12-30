@@ -289,7 +289,7 @@ lobby/          the server of its lobbies, an image of its own
 blender/        bpy build scripts, invoked headless by the PHP CLI
 src/            PHP: spec loading, validation, catalog, build orchestration
 tests/          PHPUnit, mirroring src/
-tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (speakers and enclosure types cut open, the graphs of the types and of a crossover), and the scripts writing the scenes/_solo/ mock-ups
+tools/          check-glb.py, freecad-export.py, paint-tile.py, flexy-plan/ (the Flexy build plan, cut list and cut plan), enclosures/ (speakers and enclosure types cut open, the graphs of the types, a crossover and its circuit diagram), and the scripts writing the scenes/_solo/ mock-ups
 scenes/         setups as YAML — one file per event layout
 scenes/generated/  the sweep's output, one folder per inventory — committed so it can be read on the web
 events/         one file per event: the room, how each system is set up and what each system brings
