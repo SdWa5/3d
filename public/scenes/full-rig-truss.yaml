@@ -1,0 +1,155 @@
+# The full rig with a truss over it — the first scene in the library that is not just loudspeakers.
+#
+# WHY IT EXISTS. `docs/scenes.md` has wanted this for a while: "a truss/stage backdrop so a preview looks like a
+# venue rather than a void". Every other scene is cabinets on an infinite grey floor, which is fine for checking a
+# stack and useless for showing anybody what a stage looks like. This is `full-rig-arc` with a goalpost over it.
+#
+# WHAT IS OVER IT: four of our five 2 m F33 segments end to end, 8 m of span, on the two 4 m crank stands. Four
+# rather than five because the fifth has nowhere to go on a symmetrical span — an 8 m truss centred on the rig
+# leaves the stands 4 m apart either side of centre, and a 10 m one would put them outside the picture for no gain.
+#
+# HOW THE TRUSS IS PLACED: `fly`, which already exists for exactly this and is used by `scenes/flown-array.yaml`.
+# Its docblock even anticipates this case — "a truss cares about the total, not about which of the two hangs
+# contributed it". The truss is not literally hung here, it rests on the stands; `fly` is how a scene says "this
+# sits at this height" without standing it on a named placement, which is what a span between two supports needs.
+# `on: tower-left` would put it at the right height too, but it would claim the truss stands on ONE stand.
+#
+# THE HEIGHT IS DERIVED, not chosen. The stands are 4.000 m at full extension, so the truss sits with its bottom
+# chords on their tops: `fly.height_m` is 4.000 and the truss's own 0.258 m of section takes it to 4.258. That
+# clears the rig under it — the arc's highest point is 3.125 m — by 875 mm, which is the number to look at if
+# anything ever needs to hang from the truss.
+#
+# THE STANDS' SPACING IS DERIVED TOO: an 8 m truss centred on the rig's own centre line reaches 4 m either side, so
+# a stand under each end sits at that centre line plus and minus 4.000. Our rig's centre is -0.302, the same as
+# `full-rig-arc` uses, so the stands are at -4.302 and 3.698.
+#
+# THE STANDS' LEGS ARE DRAWN, and they spread to 1.6 m each. On a real stage that is what has to be kept clear at
+# the feet. No scene check sees them, because the checks read the 0.203 m mast column. See `truss-tower-4m.yaml`.
+id: full-rig-truss
+name: "Full rig — under a truss"
+
+focus:
+  distance_m: 10.0
+  height_m: 1.8
+
+placements:
+  # ─── THE RIG, exactly as `full-rig-arc.yaml` has it ────────────────────────────────────────────────────────
+  - id: sub-row-bottom
+    device: flexy-folded-horn-hybrid
+    at: [ -0.302, 0.0 ]
+    roll_deg: 180
+    row:
+      count: 6
+      gap_m: 0.02
+
+  - id: sub-row-top
+    device: flexy-folded-horn-hybrid
+    on: sub-row-bottom
+    at: [ -0.302, 0.0 ]
+    row:
+      count: 6
+      gap_m: 0.02
+
+  - id: achenbach-row
+    device: achenbach-18
+    on: sub-row-top
+    at: [ -0.302, 0.0 ]
+    row:
+      count: 6
+      gap_m: 0.02
+
+  - id: tops
+    device: tecnare-m2122
+    on: achenbach-row
+    at: [ -0.302, 0.0 ]
+    aim: focus
+    arc:
+      mode: convex
+      count: 3
+
+  - id: side-fills
+    device: eighteensound-2way-15
+    on: achenbach-row
+    at: [ -0.302, 0.0 ]
+    aim: focus
+    align:
+      mode: stereo
+      outside: tops
+      inset_m: 0.020
+    row:
+      count: 2
+
+  # ─── THE GOALPOST ─────────────────────────────────────────────────────────────────────────────────────────
+  # Two stands on the floor, 8 m apart, centred on the rig.
+  - id: tower-left
+    device: truss-tower-4m
+    at: [ -4.302, 0.0 ]
+
+  - id: tower-right
+    device: truss-tower-4m
+    at: [ 3.698, 0.0 ]
+
+  # Four 2 m segments end to end. `gap_m: 0.0` because truss bolts up flush — a working gap between segments is
+  # exactly what a truss coupler does not leave, unlike two cabinets standing side by side.
+  - id: truss
+    device: truss-f33-2m
+    at: [ -0.302, 0.0 ]
+    fly:
+      height_m: 4.000
+    row:
+      count: 4
+      gap_m: 0.0
+
+  # ─── THE SCAFFOLD TOWERS ──────────────────────────────────────────────────────────────────────────────────────
+  # Both Gerüste, outboard of the goalpost — which is where a work platform actually stands at an event: clear of
+  # the truss feet, with a view over the rig. 6.000 m either side of the rig's centre line puts them well outside
+  # the towers at 4.000, so nothing shares ground with anything.
+  #
+  # THEY ARE TALLER THAN THE TRUSS, and that is the useful thing to see: the platform is at 5.000 m against a truss
+  # at 4.000, so somebody standing on one is looking down on the rig rather than up at it. Reading 7 m off the
+  # Arbeitshöhe would have put them a further two metres up, which is exactly the mistake the spec warns about.
+  - id: geruest-left
+    device: geruest-krause-ah7
+    at: [ -6.302, 0.0 ]
+
+  - id: geruest-right
+    device: geruest-krause-ah7
+    at: [ 5.698, 0.0 ]
+
+  # ─── THE RACKS ────────────────────────────────────────────────────────────────────────────────────────────────
+  # Behind the sub wall, which is where amp racks actually live: short speaker runs, out of the audience's way, and
+  # reachable from behind. The wall's back face is at y = 0.482, and a rack centred at y = 0.900 is 0.750 deep, so
+  # its front face is at 0.525 — 43 mm clear of the wall.
+  #
+  # Two amp racks and one distro, in a row. 3 x 0.600 + 2 x 0.05 = 1.900 m of rack, and it is worth seeing next to
+  # the rig it powers: the whole amplifier complement for a 23-cabinet PA is a metre and a half of floor.
+  - id: amp-racks
+    device: rack-amp-12u
+    at: [ -0.902, 0.900 ]
+    row:
+      count: 2
+      gap_m: 0.05
+
+  - id: power-rack
+    device: rack-power-12u
+    at: [ 0.298, 0.900 ]
+
+notes: |
+  `full-rig-arc` with a goalpost over it: 8 m of F33 on two 4 m crank stands. The first scene here that places
+  something other than a loudspeaker.
+
+  `scene:build` reports gear from two owners, which is the Achenbachs and the 2-ways as always, and warns about
+  un-measured cabinets. The truss and the stands are `provenance: estimated` on dimensions too — the tube sizes
+  and the stand's weight are published figures, but that our segments are that class is an inference. See
+  docs/sources.md.
+
+  Nothing hangs from OUR truss yet — we own no fixtures. `scenes/gmss-full-stack-truss.yaml` shows what it looks
+  like when something does: four MACs on a shared `fly.id`, reported as one 195.2 kg bar total.
+
+  Both Gerüste stand outboard, platform at 5.000 m against the truss at 4.000 — so the platforms look down on the
+  rig. That is the frame height and not the 7 m Arbeitshöhe; see `geruest-krause-ah7.yaml`.
+
+  The three racks stand behind the sub wall, 43 mm off its back face. Two amp racks rather than one because 77.6 kg
+  of amplifier in a single case would be a 108 kg rack — see `rack-amp-12u.yaml`.
+
+  The truss sits 875 mm above the highest thing under it. Worth keeping if anything is ever slung below it.

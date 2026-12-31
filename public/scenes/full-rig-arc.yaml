@@ -1,0 +1,111 @@
+# The three tops as one group on an arc, instead of three placements that happen to point the same way —
+# now with the rest of the inventory under and beside them, so this is the whole PA rather than a fragment.
+#
+# `arc` with no size is the tightest the cabinets can be grouped: the M2122's own taper *is* its splay
+# angle, because that is the one angle at which two of them sit side by side with their side faces fully
+# in contact. Nothing here states an angle or a radius — 17.88° and 1.62 m fall out of the cabinet and its tilt.
+#
+# The arc owns the yaw, the focus owns the down-tilt. `at` is the middle of the fan and of every tier below
+# it, so the whole rig shares one centre line.
+#
+# WHAT IS UNDER AND BESIDE THE ARC:
+#
+#   sub wall        12 Flexys, two rows of six          3.646 m wide, 1.526 m tall
+#   achenbach row   6 on top of the wall                lifts the arc's bottom edge to 2.126 m
+#   tops            3 M2122s in the fan                 aimed long
+#   side-fills      2 18sound 2-ways beside the fan     same row as the tops, same focus
+#
+# The Achenbach row is what earns its place: without it the arc's bottom edge sits at 1.526 m and the tops
+# fire into the crowd. One row of them reaches 2.126 m, which clears head height — and the height is the same
+# whether four or six stand there, since a row is a row. Six is the whole holding, so six stand here, and at
+# 3.700 m the row is 27 mm proud of the 3.646 m wall under it — the same 27 mm full-rig-all-tops carries, and
+# what feet and working gaps absorb. Nothing warns: the overhang check belongs to `stack:`, which solves its
+# own tiers, and a hand-written row like this one is never support-checked. The bearing sweep in
+# ShippedScenesTest is what actually covers it — the outer Achenbach keeps 95% of itself on the wall.
+#
+# NO SKRAMS. They were in the bottom row of this scene and they had to come out. A SKRAM is 0.914 m tall
+# against a Flexy's 0.763, so a row containing both has two top faces: the row above rested on the SKRAMs and
+# four of its six Flexys hung 151 mm in the air over the ones either side. Calling that a shim on the day was
+# wrong. With only two SKRAMs there is no arrangement that works — a row of them alone is 1.240 m and carries
+# nothing — so they are not part of a stacked rig. `stack` refuses them for the same reason.
+id: full-rig-arc
+name: "Full rig — tops in a convex arc"
+
+focus:
+  distance_m: 10.0
+  height_m: 1.8
+
+placements:
+  - id: sub-row-bottom
+    device: flexy-folded-horn-hybrid
+    at: [-0.302, 0.0]        # the middle of the wall, not its left edge
+    roll_deg: 180
+    row:
+      count: 6
+      gap_m: 0.02
+
+  - id: sub-row-top
+    device: flexy-folded-horn-hybrid
+    on: sub-row-bottom
+    at: [-0.302, 0.0]        # the middle of the wall, not its left edge
+    row:
+      count: 6
+      gap_m: 0.02
+
+  # The 18" row that gets the arc above head height. Six is what we own, so six is what stands here.
+  - id: achenbach-row
+    device: achenbach-18
+    on: sub-row-top
+    at: [-0.302, 0.0]
+    row:
+      count: 6
+      gap_m: 0.02
+
+  # Fronts fanning outward, back edges meeting. `mode` has no default on purpose: an arc bent the wrong
+  # way is a quiet mistake, and `concave` would wrap these three around the crowd instead.
+  - id: tops
+    device: tecnare-m2122
+    on: achenbach-row
+    at: [-0.302, 0.0]
+    aim: focus
+    arc:
+      mode: convex
+      count: 3
+
+  # The two 2-ways BESIDE the fan, not on it — one either side, sharing the Achenbach row with the arc.
+  #
+  # Tops do not stack. Nothing stands on them, so width is the only thing they cost, and a 2-way perched on
+  # a tilted M2122 is a fill hovering over the middle of the rig rather than covering anything. Every top
+  # belongs in one row.
+  #
+  # `outside: tops` is the room outboard of the arc, which is what a fill beside it actually needs. This used
+  # to be `width_m: 2.60`, "the one stated number here", with a comment that it could not be derived: `align`
+  # could measure a placement's extent (`across`) or the gap between its outermost cabinets (`inside`) but not
+  # the room past its outer faces. It can now, and it turns out 2.60 was not the number it claimed to be —
+  # that spacing left **37.8 mm** of air, not the "about 20 mm" the comment said. `inset_m: 0.020` states the
+  # 20 mm and the solve finds the spacing, so the fills sit 18 mm further in than they used to.
+  - id: side-fills
+    device: eighteensound-2way-15
+    on: achenbach-row
+    at: [-0.302, 0.0]
+    aim: focus
+    align:
+      mode: stereo
+      outside: tops
+      inset_m: 0.020
+    row:
+      count: 2
+
+notes: |
+  An arc is a fan, not three cabinets that happen to point the same way: the seats share one centre of
+  curvature, so the pattern behaves as one source rather than three overlapping ones.
+
+  `splay_deg: 25` opens the fan and keeps the back edges touching, with the fronts opening out. A
+  `radius_m` states the arc the front faces sit on instead — and note that for a convex arc a *larger*
+  radius is a *flatter* fan, so it is bounded above rather than below.
+
+  Compare stacked-6-achenbach-center.yaml: the same cabinets solved from constraints rather than arranged by
+  hand. It reaches the opposite conclusion about the SKRAMs — it finds a place for them, in the middle of the
+  bottom row, from the geometry alone — and its Flexys end up in three tiers rather than two.
+
+  Mixes owners — the Achenbachs and the 2-ways are Sepp's — which `scene:build` reports.
