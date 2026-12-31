@@ -121,7 +121,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The cuts follow the 3D models: the raised mounting ring of the Flexy, the throat plates and the flares of the RS660, the
   Achenbach 18, the Eighteen Sound top and our own top
-- `published/skram/`: the cut shows both of its outer vents in the colour of the port
+- `published/skram/`: the cut shows both vents behind it in the colour of the port
+
+## [0.194.0] - 2026-12-30
+
+### Added
+
+- Speaker Simulator 5: the rig is back after a reload and at the next visit, with its name. The browser keeps the last
+  one, each tab its own. A page that ended before the rig was up asks first.
+
+### Changed
+
+- Speaker Simulator 5: leaving the page asks only while a change is on its way, somebody types or the browser keeps
+  nothing.
+- TODO: WEB-29, the calculated start values, is planned together with CVR-10.
+
+### Removed
+
+- TODO: WEB-20, done.
 
 ## [0.193.0] - 2026-12-30
 
