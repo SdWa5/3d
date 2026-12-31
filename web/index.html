@@ -10,20 +10,31 @@
 </head>
 <body>
 <header>
-    <h1>Speaker Simulator 5</h1>
+    <h1><span>Speaker Simulator 5</span><abbr title="Speaker Simulator 5">SIM5</abbr></h1>
+    <a id="logo" href="https://sdwa5.org/" title="To the website of SdWa5"><img src="/logo.webp" alt="SdWa5" width="77" height="32"></a>
+    <button id="of-file" type="button" popovertarget="filing" title="Open, name and save your rig">File</button>
     <button id="of-lobby" type="button" popovertarget="lobby" title="Build together with others">Lobby</button>
     <button type="button" popovertarget="settings" title="Field of view, graphics and looking around">Settings</button>
     <button type="button" popovertarget="about" title="Version, project and licences">Info</button>
+    <div id="filing" popover role="dialog" aria-label="File">
+        <label id="opening" title="Opens a rig you saved, in place of the one here">Open a rig <input id="file" disabled type="file" accept=".yaml,.yml"></label>
+        <label title="Also the name of the file">Name of your rig <input id="name" type="text" maxlength="120" placeholder="Without one the file gets a number"></label>
+        <button id="save" disabled type="button" title="Saves your rig as a file on this device">Download</button>
+        <p>The file holds every item on its own. Groups, grilles, notes, focus and aim points of an opened rig stay in its
+            own file.</p>
+        <p>This browser brings your last rig back at the next visit. A file keeps more than one, also for another device.</p>
+    </div>
     <div id="lobby" popover role="dialog" aria-label="Lobby">
         <div id="outside">
             <h2>Open lobby</h2>
-            <p>Everybody who comes in builds the same rig. No names and no chat.</p>
+            <p id="playing" role="status"></p>
+            <p>Everybody who joins builds the same rig. No names and no chat.</p>
             <p>The rig starts afresh an hour after its first item, and two minutes after the last one has left.</p>
-            <button id="join" type="button" title="Joins the lobby that is open to everybody">Come in</button>
+            <button id="join" type="button" title="Joins the lobby that is open to everybody">Join</button>
             <h2>Private lobby</h2>
-            <p>Only who has a link from you comes in. There is one for editors, one for players, who walk through the room
+            <p>Only people with a link from you can join. There is one for editors, one for players, who walk through the room
                 and change nothing, and one for spectators, whom nobody sees.</p>
-            <button id="own" type="button" title="Opens a lobby that only people with your link can enter">Make one</button>
+            <button id="own" type="button" title="Creates a lobby that only people with your link can join">Create one</button>
         </div>
         <div id="inside" hidden>
             <h2 id="which"></h2>
@@ -33,7 +44,7 @@
             <p id="seen">Your colour is <span id="colour"></span>. Others see you in it while you walk, and a frame in it
                 around what you have selected.</p>
             <div id="links" hidden>
-                <p>Copy a link and send it to those who shall come in:</p>
+                <p>Copy a link and send it to those who shall join:</p>
                 <button type="button" data-link="editor" title="Copies the link. Editors build with you">Link for editors</button>
                 <button type="button" data-link="player" title="Copies the link. Players walk around and change nothing">Link for players</button>
                 <button type="button" data-link="spectator" title="Copies the link. Spectators only look, and nobody sees them">Link for spectators</button>
@@ -84,10 +95,13 @@
             <input id="device-search" type="search" aria-label="Search speakers and parts" placeholder="Name, category or id" title="Shortens the list to what you type">
             <ul id="devices"></ul>
         </details>
-        <details id="of-stage" open>
+        <details id="of-stage">
             <summary title="Folds this part in or out"><h2>Suggest a rig</h2></summary>
-            <p>Type into the list of speakers how many you have, and here the size of your stage.</p>
             <form id="stage">
+                <h3>How many of each speaker</h3>
+                <ul id="gear"></ul>
+                <select id="more" aria-label="Add a speaker" title="Adds one that you have to the list above"></select>
+                <h3>Size of your stage</h3>
                 <label title="How wide the rig may be">Width, m <input id="stage-width" type="number" min="1" max="60" step="0.1" required></label>
                 <label title="How high the rig may be">Height, m <input id="stage-height" type="number" min="1" max="20" step="0.1" required></label>
                 <label title="Into how many stacks the speakers are split">Stacks <input id="stage-stacks" type="number" min="1" max="3" value="2" required></label>
@@ -116,15 +130,15 @@
                 <button id="fit" type="button" title="Moves the view until the whole rig is in sight">Show all</button>
                 <button id="undo" type="button" data-act="back" disabled title="Takes back the last change. Key Z">Undo</button>
                 <label title="Dragged items move in steps along a grid"><input id="grid" type="checkbox" checked> Grid</label>
-                <button type="button" data-act="style" title="Changes the style: plain, pretty, lines, comic. Key V"><span>Style: </span><output id="style">plain</output></button>
+                <button type="button" data-act="style" title="Changes the style: default, pretty, lines, comic. Key V"><span>Style: </span><output id="style">default</output></button>
                 <button type="button" data-act="picture" title="Saves the view as a PNG. Key P">Picture</button>
                 <button id="full" type="button" data-act="full" aria-pressed="false" title="Hides everything but the room, and brings it back. Key B">
                     <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5V1h5M14 1h5v4M19 11v4h-5M6 15H1v-4"/></svg>
                     <span>Full screen</span>
                 </button>
             </div>
-            <button type="button" aria-controls="right" title="What you have built, key N">
-                <span>Your rig<span id="signs"></span></span>
+            <button type="button" aria-controls="right" title="The selected item, and size, checks and parts of your rig. Key N">
+                <span>Selected, rig info<span id="signs"></span></span>
                 <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M8 1H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5z"/></svg>
             </button>
         </nav>
@@ -171,21 +185,20 @@
             and the grid. ▲ and ▼ lift the selected item and lower it onto what is below.
             Press the person to walk through the room and build there. All keys stand under Controls.</p>
     </section>
-    <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of your rig's data"></div>
+    <div class="edge" role="separator" tabindex="0" aria-controls="right" aria-label="Size of selected item and rig info"></div>
     <!-- In place of the two buttons above the room where only one bar has room, in the order one works. -->
     <div id="tabs" role="group" aria-label="Lists">
         <button type="button" data-tab="devices" title="Speakers and parts to put in">Speakers</button>
         <button type="button" data-tab="rigs" title="Rigs that are ready-made or suggested for your stage">Rigs</button>
         <button type="button" data-tab="selected" title="Place and angles of the selected item">Selected</button>
-        <button type="button" data-tab="rig" title="Checks, parts used, open and save">Check, save</button>
+        <button type="button" data-tab="rig" title="Size, weight, checks and parts used">Rig info</button>
     </div>
-    <section id="right" aria-label="Your rig">
-        <h2>Your rig</h2>
-        <p id="totals" role="status"></p>
+    <section id="right" aria-label="Selected item and rig info">
         <details id="of-selected" open>
             <summary title="Folds this part in or out"><h2>Selected item</h2></summary>
             <form id="selected">
                 <select id="cabinet" aria-label="Selected item" title="Selects an item of your rig"></select>
+                <p id="unselected">Press an item in the room, or choose it here.</p>
                 <fieldset id="fields" disabled>
                     <label title="Where it stands, to the left or right of the middle">Across, m <input id="x" type="number" step="0.01"></label>
                     <label title="Where it stands, to the front or back">Back, m <input id="y" type="number" step="0.01"></label>
@@ -205,7 +218,8 @@
             </form>
         </details>
         <details id="of-checks" open>
-            <summary title="Folds this part in or out"><h2>Checks</h2></summary>
+            <summary title="Folds this part in or out"><h2>Rig info</h2></summary>
+            <p id="totals" role="status"></p>
             <ul id="faults"></ul>
             <p>Checked: items that float or overlap. Not checked: tipping, load and what holds a hanging item.</p>
             <details>
@@ -215,18 +229,10 @@
                     the stand.</p>
             </details>
         </details>
-        <details id="of-stock" open>
+        <details id="of-stock">
             <summary title="Folds this part in or out"><h2>Parts used</h2></summary>
             <ul id="stock"></ul>
         </details>
-        <h2>File</h2>
-        <label id="opening" title="Opens a rig you saved, in place of the one here">Open <input id="file" disabled type="file" accept=".yaml,.yml"></label>
-        <label for="name">Save as a new file</label>
-        <input id="name" type="text" maxlength="120" placeholder="Name of your rig" title="Also the name of the file">
-        <button id="save" disabled type="button" title="Saves your rig as a file on this device">Download</button>
-        <p>The file holds every item on its own. Groups, grilles, notes, focus and aim points of an opened rig stay in its
-            own file.</p>
-        <p>This browser brings your last rig back at the next visit. A file keeps more than one, also for another device.</p>
     </section>
 </main>
 <footer>

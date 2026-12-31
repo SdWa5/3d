@@ -14,7 +14,7 @@ const LICENCES = `Speaker Simulator 5, the 3D builder of SdWa5
 
 The page's own code is by Musikverein Schmeiß die Wand an 5 (SdWa5), under the MIT licence.
 Specs, scenes and models are by the same, under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-The icon is the association's mark and is not licensed.
+The icon and the logo are the association's marks and are not licensed.
 Source and build scripts, also of PHP: {source}
 
 The licence texts follow, those of PHP and its parts last.
@@ -60,7 +60,7 @@ const facts = {
 };
 const page = await readFile(join(web, 'index.html'), 'utf8');
 await writeFile(join(site, 'index.html'), page.replace(/\{(\w+)\}/g, (_, name) => facts[name]));
-for (const name of ['style.css', 'favicon.ico']) {
+for (const name of ['style.css', 'favicon.ico', 'logo.webp']) {
     await cp(join(web, name), join(site, name));
 }
 

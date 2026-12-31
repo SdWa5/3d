@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { chromium } from 'playwright-core';
-import { ORIGIN, respond } from './site.mjs';
+import { ORIGIN, serve } from './site.mjs';
 
 const FLEXY = 'Flexy Folded Horn Hybrid';
 const complaints = [];
@@ -28,7 +28,7 @@ before(async () => {
 
 beforeEach(async () => {
     context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    await context.route('**/*', respond);
+    await serve(context);
     page = await tab();
 });
 
@@ -61,7 +61,9 @@ test('the rig is back after a reload, with its name and whether it is saved as a
     await page.locator('#cabinet').selectOption('p1');
     await page.locator('#remove').click();
     await has(1);
+    await page.locator('#of-file').click();
     await page.locator('#name').fill('Mine');
+    await page.keyboard.press('Escape');
     assert.equal(await asks(), false, 'the browser has it, so nothing would be lost');
     await reload();
     await has(1);
@@ -84,6 +86,7 @@ test('the rig is back after a reload, with its name and whether it is saved as a
     await has(2);
     await openOther();
     assert.deepEqual(questions, ['Discard this rig?']);
+    await page.locator('#of-file').click();
     await page.locator('#save').click();
     await page.locator('#status', { hasText: 'built once more' }).waitFor();
     await reload();
@@ -180,6 +183,7 @@ test('leaving asks where the browser keeps nothing', async () => {
     await add();
     await has(1);
     assert.equal(await asks(), true);
+    await page.locator('#of-file').click();
     await page.locator('#save').click();
     await page.locator('#status', { hasText: 'built once more' }).waitFor();
     assert.equal(await asks(), false);

@@ -98,10 +98,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: TOOL-30, the size check fails for the Achenbach 18 at 1:24 and eight smaller scales.
 - `TODO.md`, `docs/`: descriptions shortened
 - TODO: WEB-34, the builder in a VR headset (proposal).
+- TODO: WEB-37, controls shared by the builder and the editor of `sdwa5-dsp`.
 
 ### Removed
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
+
+## [0.195.0] - 2026-12-31
+
+### Added
+
+- Speaker Simulator 5: the window of the lobby and its button say how many people are in the open lobby before one
+  joins. The server answers `{"count": true}` with the number and ends the connection.
+- Speaker Simulator 5: the logo of SdWa5 beside the name leads to the website.
+
+### Changed
+
+- Speaker Simulator 5: "Suggest a rig" holds everything it needs: how many of each speaker, the size of the stage and
+  the drawings. The list "Speakers and parts" only adds items by hand.
+- Speaker Simulator 5: on the right stands the selected item, whose fields show while one is selected, and below it
+  "Rig info" with size, weight and checks.
+- Speaker Simulator 5: "File" at the top opens, names and saves the rig.
+- Speaker Simulator 5: "Suggest a rig" and "Parts used" are folded at first. The browser keeps what somebody folds.
+- Speaker Simulator 5: the style "plain" is called "default", and one joins or creates a lobby.
 
 ## [0.194.0] - 2026-12-30
 
