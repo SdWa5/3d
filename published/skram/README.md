@@ -25,6 +25,16 @@ orange.
 
 Ours carry the Eighteen Sound 21NLW9601 ([data sheet](https://www.eighteensound.it/en/products/lf-driver/21-0/8/21NLW9601.pdf)).
 
+### Driver sensitivity
+
+Each row describes one driver. Power is the maker's nominal or AES rating. The frequency range describes
+the driver's response, not the recommended crossover. Sensitivity is the maker's rating at 2.83 V and 1 m.
+Loudspeaker Database lists 1 W at 1 m in an infinite baffle. Different test conditions can give different numbers.
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity | Other source |
+|---|---|---|---|---|---|
+| 21NLW9601 | 1800 W nominal | 25–2000 Hz | 8 Ω | 98 dB | [95.9 dB, Loudspeaker Database](https://loudspeakerdatabase.com/18Sound/21NLW9601_8%CE%A9) |
+
 ## Tuning
 
 | Open vents | Tuned to |

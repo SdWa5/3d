@@ -26,6 +26,16 @@ stand in the corners, behind the cut.
 
 Ours carry the B&C 18TBW100 ([data sheet](https://www.bcspeakers.com/en/products/lf-driver/18-0/8/18tbw100)).
 
+### Driver sensitivity
+
+Each row describes one driver. Power is the maker's nominal or AES rating. The frequency range describes
+the driver's response, not the recommended crossover. Sensitivity is the maker's rating at 2.83 V and 1 m.
+Loudspeaker Database lists 1 W at 1 m in an infinite baffle. Different test conditions can give different numbers.
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity | Other source |
+|---|---|---|---|---|---|
+| 18TBW100 | 1500 W nominal | 35–1000 Hz | 8 Ω | 96 dB | [94 dB, Loudspeaker Database](https://loudspeakerdatabase.com/BC/18TBW100_8%CE%A9) |
+
 ## Files
 
 - [`achenbach-18.glb`](achenbach-18.glb) is the SdWa5 build of the cabinet. It stands open, so the driver is in view.

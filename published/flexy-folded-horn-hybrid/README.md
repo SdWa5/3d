@@ -30,6 +30,20 @@ Ours carry the Eighteen Sound 18NLW9601 ([data sheet](https://www.eighteensound.
 forerunner, the 18NLW9600 ([data sheet](https://images.static-thomann.de/pics/atg/atgdata/document/specs/237905.pdf)).
 We recone both with the kit of the 18NLW9601, because the one of the older driver is no longer available.
 
+### Driver sensitivity
+
+Each row describes one driver. Power is the maker's nominal or AES rating. The frequency range describes
+the driver's response, not the recommended crossover. Sensitivity is the maker's rating at 2.83 V and 1 m.
+Loudspeaker Database lists 1 W at 1 m in an infinite baffle. Different test conditions can give different numbers.
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity | Other source |
+|---|---|---|---|---|---|
+| 18NLW9601 | 1800 W nominal | 30–2300 Hz | 8 Ω | 96 dB | [94.9 dB, Loudspeaker Database](https://loudspeakerdatabase.com/18Sound/18NLW9601_8%CE%A9) |
+| 18NLW9600 | 1800 W AES | 32–2500 Hz | 8 Ω | [96.5 dB, earlier sheet](https://images.thomann.de/pics/prod/237905_datasheet.pdf) | [97 dB, later maker's sheet](https://en.toutlehautparleur.com/media/catalog/product/datasheet/eighteen_sound/18NLW9600-8.pdf) |
+
+The two 18NLW9600 figures come from different editions of the same manufacturer's data.
+They describe the original driver. A reconed unit needs its own measurement.
+
 ## Build and cut plan
 
 The build plan has 26 sheets A3, [in English](build-plan-rev-e-en.pdf) and [in German](bauplan-rev-e-de.pdf). The last

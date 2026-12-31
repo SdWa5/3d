@@ -7,6 +7,9 @@ repository points at it, for example a QR code on a build plan, when its design 
 may be published, because it is SdWa5's own drawing or its rights are recorded. The SKRAM has only its page and
 its pictures here, because its CAD is Josh Ricci's.
 
+Each speaker page lists individual driver ratings and their test conditions separately from measurements of the
+finished box. [Sources](../docs/sources.md) records the data sheets and comparison catalogues.
+
 Each folder's `README.md` is also the device's page on
 [sdwa5.org/docs](https://sdwa5.org/docs/build-plans/). A new folder gets its page with a line in
 [`scripts/site/catalog.mjs`](https://github.com/SdWa5/docs/blob/main/scripts/site/catalog.mjs) of `SdWa5/docs`.

@@ -14,7 +14,16 @@ from its plan.
 
 Every panel is 15 mm and every panel position is dimensioned on the plan. Estimated are the port tunnel's side walls,
 the top opening's exact span and the driver, a generic rear-mounted 15″ whose frame is reduced to 363 mm so that it
-clears the hatch cleat. A real 15″ frame of about 387 mm would touch it.
+clears the hatch cleat. Sensitivity depends on the driver chosen for the build. The generic cone in the drawing
+has no electrical rating. A real 15″ frame of about 387 mm would touch it.
+
+## Drivers
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity |
+|---|---|---|---|---|
+| Generic 15″ woofer | — | — | — | — |
+
+The plan specifies the size only. Each rating depends on the model fitted.
 
 ## Inside
 

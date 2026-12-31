@@ -4,7 +4,7 @@
 ![The RS660 from behind](preview-rear.png)
 ![The RS660 with a banana for scale](preview-scale.png)
 
-A three-way trapezoid [horn top](../../docs/enclosures/README.md#straight-horn) from 1995, 514 × 857 × 514 mm, modelled
+A three-way trapezoid [horn top](../../docs/enclosures/README.md#horn-hybrid) from 1995, 514 × 857 × 514 mm, modelled
 by hand from its data sheet.
 
 | | |
@@ -21,13 +21,32 @@ the 3 mm steel and a shelf between the mid and the LF section that the faceplate
 The build prints the modelled LF chamber against the 98 L the data sheet states. It comes to about 87.5 L, so the
 shelf position or the depths behind the faceplate are somewhat off. The outside is not affected.
 
+## Drivers
+
+The [Community data sheet](https://downloads.biamp.com/assets/docs/default-source/discontinued/biamp_data_sheets_community_rs660_jun21.pdf)
+rates the complete system. Both sensitivity values refer to 1 W at 1 m. The bandwidth explains the difference.
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity |
+|---|---|---|---|---|
+| Complete RS660 | 300 W RMS | 75–18,000 Hz | 8 Ω | 103 dB across that range, 108.4 dB from 400 to 4000 Hz |
+| LF, two 10″ woofers | — | — | — | — |
+| MF, M200 | — | — | — | — |
+| HF, VHF100 | — | — | — | — |
+
+A dash means the system sheet gives no separate rating for that driver. The crossover frequencies are
+650 Hz and 3 kHz.
+
 ## Inside
 
 ![The RS660 cut open, seen from the side](section.svg)
 ![The RS660 cut open in 3D](cutaway.webp)
 
 The dashed lines show the ways of the sound. The horns are blue, the port is green and the chamber behind the cones is
-orange. The port stands behind the cut. Everything behind the faceplate is estimated here as well.
+orange. The port stands behind the cut. Each woofer seats behind a round plate with a 142 mm opening into the horn.
+The space in front of the cone lets it move. The frame closes that space off from the rear chamber.
+The drawing follows the model. The 142 mm throat comes from the lower opening in the front drawing.
+The model uses it for both woofers. The flare depth, plate thickness and cone profiles are estimates.
+The cuts simplify the hardware that supports the coaxial horn.
 
 ## Files
 

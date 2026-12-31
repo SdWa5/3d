@@ -33,6 +33,19 @@ Ours carry the drivers and the horn of the kit.
 | HF driver, 1.4″ exit | Eighteen Sound ND1460 ([data sheet](https://www.eighteensound.it/en/products/hf-driver/1-4/8/ND1460.pdf)) |
 | Horn, 60° × 50° | Eighteen Sound XT1464 ([data sheet](https://www.eighteensound.it/en/products/horn/1-4/0/XT1464.pdf)) |
 
+### Driver sensitivity
+
+Each row describes one driver. Power is the maker's nominal or AES rating. The frequency range describes
+the driver's response, not the recommended crossover. Sensitivity is the maker's rating at 2.83 V and 1 m.
+Loudspeaker Database lists 1 W at 1 m in an infinite baffle. Different test conditions can give different numbers.
+
+| Driver | Rated power | Frequency range | Impedance | Sensitivity | Other source |
+|---|---|---|---|---|---|
+| 15W700 | 450 W AES | 38–5000 Hz | 8 Ω | 99 dB | [96.5 dB, Loudspeaker Database](https://loudspeakerdatabase.com/18Sound/15W700_8%CE%A9) |
+| ND1460 | 100 W nominal | 500–20,000 Hz | 8 Ω | 109 dB on XR1464C | [109 dB on XT1464, earlier sheet](https://cdn-docs.av-iq.com/dataSheet/ND1460.pdf) |
+
+The kit uses the XT1464. The earlier sheet averages 1 to 4 kHz at 1 W, 1 m from the horn mouth.
+
 ## Files
 
 - [`eighteensound-2way-15.glb`](eighteensound-2way-15.glb) is the SdWa5 build of the cabinet, with the XT1464 horn, the

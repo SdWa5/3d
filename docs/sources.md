@@ -863,3 +863,11 @@ The ND1460 stands inside the closed box, so the model leaves it out.
 | B&C 18TBW100 | https://www.bcspeakers.com/en/products/lf-driver/18-0/8/18tbw100 | 2026-12-30 |
 | PRV D4400Ti-Nd | https://prvaudio.com/wp-content/uploads/2025/09/PRV-Audio-D4400Ti-Nd-Datasheet-1.pdf | 2026-12-30 |
 | PRV D280Ti-B, from the maker | https://prvaudio.com/wp-content/uploads/2025/08/PRV-Audio-D280Ti-B-Datasheet.pdf | 2026-12-30 |
+
+## Driver sensitivity references
+
+The tables under Drivers on the [published pages](../published/README.md) link the exact 8 Ω variants in
+Loudspeaker Database for 18TBW100, 18NLW9601, 21NLW9601, 15W700 and 12NMB1000. The database specifies 1 W at
+1 m in an infinite baffle. The makers specify their own conditions. For the 18NLW9600 and ND1460 the comparisons
+use archived sheets. Parts Express and Nonsolospeakers list PRV ratings. These are catalogue comparisons, not
+independent measurements of the installed drivers. The RS660 figures apply to the complete system.

@@ -61,6 +61,35 @@ class ShapesTest(unittest.TestCase):
                 data = load(name)
                 yield data, shapes(data)
 
+    def test_the_raised_driver_separates_horn_and_chamber_in_both_views(self):
+        air = {part["kind"]: part for part in shapes(load("flexy"))["air"]}
+        for view in ("shape", "wall"):
+            with self.subTest(view):
+                chamber = air["chamber"][view]
+                horn = air["horn"][view]
+                self.assertEqual(0, (chamber & horn).area)
+                self.assertTrue(chamber.contains(Point(480, 480)))
+                self.assertTrue(horn.contains(Point(480, 723)))
+
+    def test_both_rs660_cones_seal_against_the_round_plate_of_the_model(self):
+        parts = shapes(load("community-rs660"))
+        rear = parts["air"][0]["shape"]
+        self.assertNotIn("wall", parts["air"][1])
+        self.assertTrue(parts["air"][0]["wall"].contains(Point(410, 490)))
+        for index, height in ((1, 438.3), (2, 165)):
+            driver = parts["drivers"][index]
+            with self.subTest(height):
+                self.assertEqual((506.35, height - 117, 509.35, height + 117), driver["lip"].bounds)
+                self.assertEqual((414.35, height - 130.5, 420.35, height + 130.5), driver["plate"].bounds)
+                self.assertTrue(parts["air"][1]["shape"].contains(Point(410, height + 50)))
+                self.assertEqual(0, driver["frame"].distance(driver["plate"]))
+                self.assertEqual(0, driver["frame"].distance(driver["cone"]))
+                self.assertAlmostEqual(2 * (130.5 - 71) * 6, driver["plate"].area)
+                self.assertAlmostEqual(0, driver["plate"].distance(parts["section"]))
+                self.assertAlmostEqual(0, driver["lip"].distance(parts["section"]))
+                self.assertFalse(rear.contains(Point(410, height + 50)))
+                self.assertTrue(rear.contains(Point(300, height + 90)))
+
     def test_the_way_of_the_sound_meets_no_panel_and_no_motor(self):
         for _, parts in self.each():
             motors = [driver["motor"] for driver in parts["drivers"] if "motor" in driver]

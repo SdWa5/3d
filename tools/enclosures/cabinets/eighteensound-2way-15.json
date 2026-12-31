@@ -20,7 +20,7 @@
   "air": [
     {"name": "Rear\nchamber", "kind": "chamber", "at": [[118, 460]]}
   ],
-  "drivers": [{"inch": 15, "at": [370, 293], "faces": [1, 0]}, {"size": 132, "deep": 62, "at": [128, 653], "faces": [1, 0]}],
+  "drivers": [{"inch": 15, "at": [377, 293], "faces": [1, 0]}, {"size": 132, "deep": 62, "at": [128, 653], "faces": [1, 0]}],
   "paths": [
     {"by": "Treble", "way": [[395, 653], [560, 653]]},
     {"by": "Cone", "way": [[366, 293], [560, 293]]},
