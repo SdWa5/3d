@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO: SIG-9, the patches of MARK Salzburg on 2026-12-12 and Krampustek on 2026-12-19 (proposal).
 - TODO: SCN-15, an isometric camera on `scene:render`, and SCN-16, a 2D preview without Blender.
 - TODO: WEB-1, what Build Your Soundsystem and STM-D can do beyond the builder in the browser.
+- TODO: SCN-25, the banana lies on its back in the scale renders, and WEB-38, the help of the builder in six groups.
 - TODO: SCN-17, a person for scale in the renders.
 - TODO: SPEC-5, the driver of the Achenbach and its power (proposal).
 - TODO: SCN-18, the example scene `full-rig` no longer exists (proposal).
