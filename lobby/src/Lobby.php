@@ -267,14 +267,14 @@ final class Lobby
     private static function checked(mixed $rows): array
     {
         if (!is_array($rows) || !array_is_list($rows)) {
-            throw new \InvalidArgumentException('This wall cannot go into the lobby');
+            throw new \InvalidArgumentException('This rig cannot go into the lobby');
         }
         if (count($rows) > self::ITEMS) {
             throw new \InvalidArgumentException(sprintf('The lobby takes up to %d items', self::ITEMS));
         }
         foreach ($rows as $row) {
             if (!is_array($row) || !isset($row['id'], $row['device'], $row['at'])) {
-                throw new \InvalidArgumentException('This wall cannot go into the lobby');
+                throw new \InvalidArgumentException('This rig cannot go into the lobby');
             }
             foreach ($row as $key => $value) {
                 $isKnown = match ($key) {
@@ -288,12 +288,12 @@ final class Lobby
                     default => false,
                 };
                 if (!$isKnown) {
-                    throw new \InvalidArgumentException('This wall cannot go into the lobby');
+                    throw new \InvalidArgumentException('This rig cannot go into the lobby');
                 }
             }
         }
         if (count(array_unique(array_column($rows, 'id'))) < count($rows)) {
-            throw new \InvalidArgumentException('This wall cannot go into the lobby');
+            throw new \InvalidArgumentException('This rig cannot go into the lobby');
         }
 
         return $rows;

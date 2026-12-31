@@ -6,7 +6,7 @@ import { around, lying, tipped, turned, wayOf } from '../src/lying.js';
 import { raised, stepped } from '../src/height.js';
 import { ask, wish } from '../src/keys.js';
 import { undone } from '../src/undo.js';
-import { ORIGIN, respond } from './site.mjs';
+import { ORIGIN, serve } from './site.mjs';
 
 const FLEXY = 'Flexy Folded Horn Hybrid';
 /** The buttons of a pad by number, https://w3c.github.io/gamepad/#remapping. */
@@ -35,7 +35,7 @@ async function open(options = {}) {
         window.pad = { id: 'Pad', index: 0, connected: false, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0 })) };
         navigator.getGamepads = () => [window.pad.connected ? window.pad : null];
     });
-    await page.context().route('**/*', respond);
+    await serve(page.context());
     await page.goto(ORIGIN + '/');
     await page.locator('#devices button').first().waitFor();
 }

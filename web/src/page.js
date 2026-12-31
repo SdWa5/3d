@@ -1,5 +1,5 @@
 /** The page: lists, fields and dragging. PHP answers every change, and this file shows the answer. */
-import { connectBars, fullScreen, showFields, showTab, toggleBar } from './bars.js';
+import { connectBars, fullScreen, showFields, toggleBar } from './bars.js';
 import { connectDoors, showLobby } from './doors.js';
 import { apart, moved, restingHeight, snap } from './drag.js';
 import { ask, warm } from './engine.js';
@@ -518,11 +518,12 @@ function arrange() {
     // What is typed from now on is for the next time.
     const numbers = new Map(typed);
     items($('walls'), []);
-    showTab('rigs');
     run(`Looking for rigs for ${width_m} × ${height_m} m …`, () => ({
         action: 'arrange', speakers: Object.fromEntries(speakers(numbers)), stage: { width_m, height_m, stacks },
     }), ({ walls }) => {
         items($('walls'), walls.map((answer) => card(answer, answer, () => open(answer.name, async () => answer), deviceOf)));
+        // Many speakers make a long list, and the drawings come below it.
+        $('walls').scrollIntoView({ block: 'nearest' });
     }, WALLS);
 }
 
@@ -534,7 +535,7 @@ function save() {
         // Somebody can type while PHP writes.
         unsaved = $('name').value !== name;
         remember();
-        say(`${file} built once more: ${answer.faults.length === 0 ? 'no floating or overlap faults reported' : `${answer.faults.length} to look at, see Checks`}.`);
+        say(`${file} built once more: ${answer.faults.length === 0 ? 'no floating or overlap faults reported' : `${answer.faults.length} to look at, see Rig info`}.`);
     });
 }
 
@@ -551,14 +552,7 @@ function show(answer) {
         choose(fault.placements[0]);
         showFields();
     }, 'Selects the item')));
-    const numbers = gear(typed);
-    document.querySelectorAll('#devices input').forEach((field) => {
-        // One that somebody types in stays as it is.
-        if (!typed.has(field.name)) {
-            field.value = numbers.get(field.name) ?? 0;
-        }
-    });
-    countSpeakers();
+    listGear();
     items($('stock'), stock.map(({ device, used, listed }) => `${deviceOf(device).name}: ${used} used, ${listed} listed`));
     $('save').disabled = cabinets.length === 0;
     $('cabinet').replaceChildren(new Option('—', ''), ...cabinets.map(({ id, device }) => new Option(`${id} ${deviceOf(device).name}`, id)));
@@ -589,6 +583,9 @@ function mark() {
 /** Offers what this page can change now. */
 function allow() {
     $('left').inert = $('opening').inert = !lobby.mayBuild;
+    // Without an item there is nothing to fill in, and what is below comes into sight.
+    $('fields').hidden = selected === null;
+    $('unselected').hidden = selected !== null;
     $('fields').disabled = $('quick').hidden = !lobby.mayBuild || selected === null;
     $('undo').disabled = !lobby.mayBuild || past.length === 0;
 }
@@ -652,39 +649,59 @@ function pointer(event) {
 function listDevices() {
     const wanted = $('device-search').value;
     const found = devices.filter(({ id, name, category, subtype }) => has(`${id} ${name} ${category} ${subtype}`, wanted));
-    const numbers = gear(typed);
-    // What the wall is made of comes first, so its numbers are at hand.
-    found.sort((a, b) => numbers.has(b.id) - numbers.has(a.id));
+    const used = new Set(wall.stock.map(({ device }) => device));
+    // What the wall is made of comes first, because more of the same is what most walls need.
+    found.sort((a, b) => used.has(b.id) - used.has(a.id));
     items($('devices'), found.length === 0 ? ['Nothing found'] : found.map((device) => {
         const entry = button(`${device.name}, ${device.weight_kg} kg`, () => (person.isWalking ? hands.take(device) : add(device)),
             'Puts it beside your rig, in a walk into your hand. Drag it to choose the place');
         entry.draggable = true;
         entry.addEventListener('dragstart', (event) => event.dataTransfer.setData('text/plain', device.id));
-        if (device.category !== 'speaker') {
-            return entry;
-        }
 
-        const number = Object.assign(document.createElement('input'), {
-            type: 'number', min: 0, max: 99, name: device.id, value: numbers.get(device.id) ?? 0, ariaLabel: `Number of ${device.name}`,
-            title: 'How many you have, for "Suggest a rig"',
-        });
-        // Part of the form, so the browser checks it, and Enter arranges.
-        number.setAttribute('form', 'stage');
-        number.addEventListener('input', () => {
-            keep();
-            typed.set(device.id, Math.floor(number.valueAsNumber) || 0);
-            countSpeakers();
-        });
-
-        return [entry, number];
+        return entry;
     }));
+}
+
+/** The number of one speaker that shall be arranged. */
+function gearRow({ id, name }, value) {
+    const row = document.createElement('li');
+    const label = Object.assign(document.createElement('label'), { textContent: `${name} `, title: 'How many of them you have. 0 leaves it out' });
+    const number = Object.assign(document.createElement('input'), { type: 'number', min: 0, max: 99, name: id, value });
+    number.addEventListener('input', () => {
+        keep();
+        typed.set(id, Math.floor(number.valueAsNumber) || 0);
+        countSpeakers();
+    });
+    label.append(number);
+    row.append(label);
+
+    return row;
+}
+
+/** Lists the speakers to arrange: those of the wall, and those that somebody has added. What is typed stays as it is. */
+function listGear() {
+    const list = $('gear');
+    const numbers = new Map([...gear(typed)].filter(([id]) => deviceOf(id).category === 'speaker'));
+    const fields = new Map([...list.querySelectorAll('input')].map((field) => [field.name, field]));
+    fields.forEach((field, id) => numbers.has(id) || field.closest('li').remove());
+    numbers.forEach((number, id) => {
+        if (!fields.has(id)) {
+            list.append(gearRow(deviceOf(id), number));
+        } else if (!typed.has(id)) {
+            fields.get(id).value = number;
+        }
+    });
+    $('more').replaceChildren(new Option('Add a speaker …', ''), ...devices
+        .filter(({ id, category }) => category === 'speaker' && !numbers.has(id))
+        .map(({ id, name }) => new Option(name, id)));
+    countSpeakers();
 }
 
 const speakers = (numbers) => [...gear(numbers)].filter(([device, count]) => count > 0 && deviceOf(device).category === 'speaker');
 
 function countSpeakers() {
     const count = speakers(typed).reduce((sum, [, number]) => sum + number, 0);
-    $('arrange').textContent = `Suggest with ${count} ${count === 1 ? 'speaker' : 'speakers'}`;
+    $('arrange').textContent = count === 0 ? 'Suggest' : `Suggest with ${count} ${count === 1 ? 'speaker' : 'speakers'}`;
     $('arrange').disabled = count === 0;
 }
 
@@ -984,6 +1001,12 @@ function connect() {
     });
     $('device-search').addEventListener('input', listDevices);
     ['rig-search', 'stage-width', 'stage-height'].forEach((id) => $(id).addEventListener('input', listRigs));
+    $('more').addEventListener('change', ({ target: { value } }) => {
+        typed.set(value, 1);
+        listGear();
+        // The next thing to say is how many.
+        document.querySelector(`#gear [name="${value}"]`).select();
+    });
     $('stage').addEventListener('submit', (event) => {
         event.preventDefault();
         arrange();
@@ -992,6 +1015,7 @@ function connect() {
         const [file] = $('file').files;
         $('file').value = '';
         if (file) {
+            $('filing').hidePopover();
             open(file.name, async () => ({ action: 'open', text: await file.text() }));
         }
     });

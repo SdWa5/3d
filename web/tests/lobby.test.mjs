@@ -188,6 +188,26 @@ test('two people build at one wall', async () => {
     assert.equal((await one.items()).length, 1);
 });
 
+test('whoever is outside sees how many are in the open lobby, and is not counted', async () => {
+    const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
+    await Promise.all([one.meets(2), two.meets(2)]);
+    const three = await person();
+    await three.lobby('own');
+    await three.meets(1);
+    const four = await person();
+    await four.page.locator('#of-lobby', { hasText: /^Lobby \(2\)$/ }).waitFor();
+    await one.lobby('leave');
+    await two.meets(1);
+    // The window asks once more, and whoever asked is not in the lobby.
+    await four.page.locator('#of-lobby').click();
+    await four.page.locator('#playing', { hasText: '1 person is there right now.' }).waitFor();
+    await two.lobby('leave');
+    await two.page.locator('#of-lobby', { hasText: /^Lobby$/ }).waitFor();
+    await four.page.keyboard.press('Escape');
+    await four.page.locator('#of-lobby').click();
+    await four.page.locator('#playing', { hasText: 'Nobody is there right now.' }).waitFor();
+});
+
 test('undo takes back what one has done oneself, and nothing of the others', async () => {
     const [one, two] = await Promise.all([person('#open-lobby'), person('#open-lobby')]);
     await Promise.all([one.meets(2), two.meets(2)]);
@@ -444,7 +464,7 @@ test('the server holds everybody to the role of their key', async () => {
     await owner.sees(1);
     assert.equal(await owner.page.locator('#room').getAttribute('data-others'), '2.0,-3.0,0.0');
     for (const { heard } of [player, spectator]) {
-        assert.equal(heard.filter(({ refused }) => refused === 'Only an editor changes this wall').length, 2);
+        assert.equal(heard.filter(({ refused }) => refused === 'Only an editor changes this rig').length, 2);
         assert.ok(heard.every(({ keys: given, rows }) => given === undefined && (rows ?? []).length === 0));
     }
     await owner.add(FLEXY);

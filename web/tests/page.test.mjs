@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { chromium } from 'playwright-core';
-import { ORIGIN, respond, SITE } from './site.mjs';
+import { ORIGIN, serve, SITE } from './site.mjs';
 
 /** What the PHP of the project says about each listed rig, see answers.php. */
 const ANSWERS = join(import.meta.dirname, '../../build/answers/rigs');
@@ -33,7 +33,7 @@ beforeEach(async () => {
     page.on('pageerror', (error) => complaints.push(String(error)));
     page.on('response', (response) => !response.ok() && complaints.push(`${response.status()} ${response.url()}`));
     page.setDefaultTimeout(30_000);
-    await page.context().route('**/*', respond);
+    await serve(page.context());
     await page.goto(ORIGIN + '/');
     await page.locator('#devices button').first().waitFor();
 });
@@ -58,6 +58,43 @@ async function wall(items) {
     const [, weight, width, height, depth] = (await totals.textContent()).match(/[\d.]+/g).map(Number);
 
     return { weight, width, height, depth };
+}
+
+/** Does something in the window of the file, which is closed otherwise. */
+async function inFile(act) {
+    await press('of-file');
+    await act();
+    await page.keyboard.press('Escape');
+}
+const save = () => inFile(() => press('save'));
+const rename = (name) => inFile(() => page.locator('#name').fill(name));
+
+const isOpen = (section) => page.locator(`#${section}`).evaluate((details) => details.open);
+/** Opens "Suggest a rig", which is folded at first. */
+async function unfold(section = 'of-stage') {
+    if (!await isOpen(section)) {
+        await page.locator(`#${section} summary`).click();
+    }
+}
+
+/** Says how large the stage is. */
+async function stage(sizes) {
+    await unfold();
+    for (const [field, text] of Object.entries(sizes)) {
+        await page.locator(`#stage-${field}`).fill(String(text));
+    }
+}
+
+/** Says how many of a speaker shall be arranged, and returns the field for it. */
+async function plan(count, id = 'flexy-folded-horn-hybrid') {
+    await unfold();
+    const field = page.locator(`#gear input[name="${id}"]`);
+    if (await field.count() === 0) {
+        await page.locator('#more').selectOption(id);
+    }
+    await field.fill(String(count));
+
+    return field;
 }
 
 async function set(id, text) {
@@ -168,14 +205,11 @@ test('a listed rig opens without PHP, and with a broken answer PHP solves it', a
 });
 
 test('speakers are arranged for a stage, and each drawing opens its own wall', async () => {
-    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
-    await number.fill('12');
+    const number = await plan(12);
     await number.press('Enter');
     assert.equal(await page.locator('#totals').textContent(), 'Empty', 'a stage without a size is not arranged');
 
-    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
-        await page.locator(`#stage-${field}`).fill(text);
-    }
+    await stage({ width: 6, height: 3, stacks: 1 });
     await number.press('Enter');
     const walls = page.locator('#walls button');
     await walls.nth(1).waitFor();
@@ -201,15 +235,35 @@ test('speakers are arranged for a stage, and each drawing opens its own wall', a
     await faults(0);
 });
 
+test('the speakers to arrange are those of the rig and whatever is added, and 0 leaves one out', async () => {
+    const listed = () => page.$$eval('#gear input', (fields) => fields.map(({ name, value: number }) => `${name} ${number}`));
+    assert.deepEqual(await listed(), []);
+    assert.ok(await page.locator('#arrange').isDisabled());
+    await unfold();
+    await page.locator('#more').selectOption('skram');
+    // The number is marked, so it can be typed at once.
+    await page.keyboard.type('4');
+    await device(FLEXY).click();
+    await wall(1);
+    await device('Wind Up').click();
+    await wall(2);
+    assert.deepEqual(await listed(), ['skram 4', 'flexy-folded-horn-hybrid 1']);
+    assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 5 speakers');
+    assert.equal(await page.locator('#more option[value=skram]').count(), 0, 'a speaker can be added twice');
+    await plan(0, 'skram');
+    assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 1 speaker');
+    // What nobody has typed follows the rig.
+    await page.locator('#cabinet').selectOption('p1');
+    await press('copy');
+    await wall(3);
+    assert.deepEqual(await listed(), ['skram 0', 'flexy-folded-horn-hybrid 2']);
+});
+
 test('speakers that do not fit the stage are refused with a reason, and the wall stays', async () => {
     await device(FLEXY).click();
     await wall(1);
-    await page.locator('#stage-width').fill('1');
-    await page.locator('#stage-height').fill('1');
-    await page.locator('#stage-stacks').fill('1');
-    await page.locator('#devices input[name="flexy-folded-horn-hybrid"]').fill('9.5');
-    // Once a search has taken the field away, the browser does not check its number any more.
-    await page.locator('#device-search').fill('truss');
+    await stage({ width: 1, height: 1, stacks: 1 });
+    await plan(9);
     assert.equal(await page.locator('#arrange').textContent(), 'Suggest with 9 speakers');
     await press('arrange');
     await shows('status', 'These speakers do not fit on 1 × 1 m');
@@ -217,11 +271,8 @@ test('speakers that do not fit the stage are refused with a reason, and the wall
 });
 
 test('a rig takes the place of speakers being arranged, and a number typed for the next ones keeps the wall', async () => {
-    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
-    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
-        await page.locator(`#stage-${field}`).fill(text);
-    }
-    await number.fill('12');
+    await stage({ width: 6, height: 3, stacks: 1 });
+    const number = await plan(12);
     const answer = await holdPhp();
     await number.press('Enter');
     // The build has solved this one, so it needs no PHP.
@@ -238,11 +289,8 @@ test('a rig takes the place of speakers being arranged, and a number typed for t
 });
 
 test('the speakers that are arranged are those of the press, however long PHP takes', async () => {
-    for (const [field, text] of Object.entries({ width: '6', height: '3', stacks: '1' })) {
-        await page.locator(`#stage-${field}`).fill(text);
-    }
-    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
-    await number.fill('4');
+    await stage({ width: 6, height: 3, stacks: 1 });
+    const number = await plan(4);
     const answer = await holdPhp();
     // This one is still on its way, but was there first.
     await device('Achenbach').click();
@@ -261,7 +309,7 @@ test('the list shows drawings of the rigs that fit the stage, and the search fin
     await page.waitForFunction((count) => document.querySelectorAll('#rigs button rect:last-child').length >= count, all);
     assert.equal(new Set(await entries.allTextContents()).size, all, 'two rigs have the same name and size');
 
-    await page.locator('#stage-width').fill('4');
+    await stage({ width: 4 });
     const sizes = (await entries.locator('small').allTextContents()).map(parseFloat);
     assert.ok(sizes.length > 0 && sizes.length < all && sizes.every((width) => width <= 4), `${sizes}`);
     assert.match(await page.locator('#rigs').textContent(), new RegExp(`${all - sizes.length} are bigger than the stage$`));
@@ -295,12 +343,16 @@ test('side bars are resized, hidden and folded, and stay so', async () => {
     await page.locator('.edge[aria-controls=left]').press('ArrowLeft');
     near(await width('left') / 100, (before + 36) / 100);
     assert.equal(await page.locator('.edge[aria-controls=left]').getAttribute('aria-valuenow'), String(Math.round((before + 36) / 12.8)));
+    // At first only what most visits need is open, and from then on it is as somebody left it.
+    const open = () => page.$$eval('#left > details, #right > details', (all) => all.filter((part) => part.open).map(({ id }) => id));
+    assert.deepEqual(await open(), ['of-devices', 'of-rigs', 'of-selected', 'of-checks']);
     await page.locator('#of-stock summary').click();
+    await page.locator('#of-rigs summary').click();
     await page.locator('nav [aria-controls=right]').click();
-    const bars = async () => [await width('left'), await width('right'), await page.locator('#of-stock').getAttribute('open')];
+    const bars = async () => [await width('left'), await width('right'), await open()];
     const left = await bars();
     assert.equal(left[1], 0);
-    assert.equal(left[2], null);
+    assert.deepEqual(left[2], ['of-devices', 'of-selected', 'of-checks', 'of-stock']);
 
     // Full screen hides both for as long as it lasts.
     await press('full');
@@ -340,7 +392,7 @@ test('the room keeps its size when there is something to check, which the button
     await bar.click();
     const closed = await bar.boundingBox();
     assert.ok(open.width < 50 && closed.width > 100, `${open.width}, ${closed.width}`);
-    assert.equal(await bar.innerText(), 'Your rig, 1 to check');
+    assert.equal(await bar.innerText(), 'Selected, rig info, 1 to check');
 });
 
 test('the buttons of the bars stand where their bars open', async () => {
@@ -371,12 +423,12 @@ test('the buttons of the bars stand where their bars open', async () => {
 
 test('where only one bar has room, four tabs show a part each on the same side', async () => {
     const tab = (name) => page.locator(`#tabs [data-tab=${name}]`);
-    const parts = () => page.$$eval('#left > details, #right > details, #opening', (all) => all.filter((part) => part.getClientRects().length > 0).map(({ id }) => id));
+    const parts = () => page.$$eval('#left > details, #right > details', (all) => all.filter((part) => part.getClientRects().length > 0).map(({ id }) => id));
     for (const [width, height] of [[390, 844], [844, 390]]) {
         await size(width, height);
         const places = new Set();
         for (const [name, expected] of Object.entries({
-            rigs: ['of-stage', 'of-rigs'], devices: ['of-devices'], selected: ['of-selected'], rig: ['of-checks', 'of-stock', 'opening'],
+            rigs: ['of-stage', 'of-rigs'], devices: ['of-devices'], selected: ['of-selected'], rig: ['of-checks', 'of-stock'],
         })) {
             await tab(name).click();
             assert.deepEqual(await parts(), expected);
@@ -393,24 +445,23 @@ test('where only one bar has room, four tabs show a part each on the same side',
         await tab('devices').click();
     }
 
-    // What a number of speakers still needs, and what comes of it, is under another tab.
-    const number = page.locator('#devices input[name="flexy-folded-horn-hybrid"]');
-    await number.fill('4');
+    // Everything a suggestion needs, and what comes of it, is under one tab.
+    await tab('rigs').click();
+    const number = await plan(4);
     await number.press('Enter');
-    assert.deepEqual(await parts(), ['of-stage', 'of-rigs']);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'stage-width');
-    await page.locator('#stage-width').fill('6');
-    await page.locator('#stage-height').fill('3');
-    await tab('devices').click();
+    await stage({ width: 6, height: 3 });
     await number.press('Enter');
     await page.locator('#walls button').first().click();
-    await wall(4);
+    await page.waitForFunction(() => document.getElementById('cabinet').options.length === 5);
 
     // A part that was folded opens with its tab, and so do the fields with a press on an item.
     await tab('selected').click();
     await page.locator('#of-selected summary').click();
     await tab('devices').click();
     await tab('selected').click();
+    assert.equal(await page.locator('#x').isVisible(), false, 'nothing is selected yet');
+    await page.locator('#cabinet').selectOption('p1');
     assert.equal(await page.locator('#x').isVisible(), true);
 });
 
@@ -915,7 +966,7 @@ test('presses do the same, however long PHP takes', async () => {
         // The second time begins without the rig of the first.
         await page.evaluate(() => [sessionStorage, localStorage].forEach((store) => store.clear()));
         await page.goto(ORIGIN + '/');
-        await page.locator('#name').fill('Mine');
+        await rename('Mine');
         await device(FLEXY).click();
         await wall(1);
         await look('plan');
@@ -965,7 +1016,7 @@ test('presses do the same, however long PHP takes', async () => {
         await answered(presses.length);
 
         const download = page.waitForEvent('download');
-        await press('save');
+        await save();
         files.push((await readFile(await (await download).path(), 'utf8')).replace(/^id: .*$/m, ''));
         await wall(5);
     }
@@ -981,12 +1032,12 @@ test('what was pressed before a wall is opened is done first, also when nothing 
     const answer = await holdPhp();
     const download = page.waitForEvent('download');
     await press('copy');
-    await page.locator('#name').fill('First');
-    await press('save');
+    await rename('First');
+    await save();
     page.once('dialog', (dialog) => dialog.accept());
     await long();
     // Whoever types a name keeps this wall. The file has the name from when it was asked for.
-    await page.locator('#name').fill('Second');
+    await rename('Second');
     await press('turn');
     await answer();
     const file = await readFile(await (await download).path(), 'utf8');
@@ -1099,7 +1150,7 @@ test('two items in one place are named, also by the button of the bar, and press
     await wall(2);
     await press('tip');
     await faults(1);
-    assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Your rig, 1 to check');
+    assert.equal((await page.locator('nav [aria-controls=right]').textContent()).trim(), 'Selected, rig info, 1 to check');
     await page.locator('#faults button').click();
     assert.equal(await page.locator('#cabinet').inputValue(), 'p1');
 
@@ -1128,13 +1179,19 @@ test('a tower is extended within its range, and what hangs moves up in the front
     await shows('status', '.*extend_to_m 9.000');
     assert.equal(await value('extend'), 3);
 
-    // Pressing a button enters the number too. What PHP says to it stays, whatever the button does.
-    for (const [number, height, said] of [[9, 3, '.*extend_to_m 9.000.*'], [2.5, 2.5, '']]) {
+    // Pressing a button enters the number too, such as the one that opens the window of the file.
+    for (const [number, height] of [[9, 3], [2.5, 2.5]]) {
         await page.locator('#extend').fill(String(number));
+        await press('of-file');
+        if (number !== height) {
+            await shows('status', '.*extend_to_m 9.000');
+        }
         const download = page.waitForEvent('download');
         await press('save');
+        await page.keyboard.press('Escape');
         assert.match(await readFile(await (await download).path(), 'utf8'), new RegExp(`extend_to_m: ${height}\\b`));
-        await shows('status', `${said}rig-.* built once more`);
+        // What PHP says to the number stays in front of it when it comes that late.
+        await shows('status', '.*rig-.* built once more');
     }
     await press('remove');
     await wall(0);
@@ -1193,7 +1250,7 @@ test('a tower is extended within its range, and what hangs moves up in the front
     // Its box takes it down, and from then on it lies there.
     await press('hangs');
     const download = page.waitForEvent('download');
-    await press('save');
+    await save();
     assert.match(await readFile(await (await download).path(), 'utf8'), /device: truss-f33-2m\n.*\n +'?on'?: p3\n/);
     assert.equal(await page.locator('#hangs').isChecked(), false);
 });
@@ -1287,15 +1344,15 @@ test('a repeated rig press keeps one read and a local file supersedes it', async
 
 test('a rig opens without a fault, and the saved file opens as the same wall', async () => {
     // A name alone is nothing to discard. The question would go unanswered and keep the empty wall.
-    await page.locator('#name').fill('Mine');
+    await rename('Mine');
     await openRig();
     const opened = await wall('[1-9][0-9]*');
     assert.ok(opened.weight > 0);
     await faults(0);
 
-    await page.locator('#name').fill('Main stage');
+    await rename('Main stage');
     const download = page.waitForEvent('download');
-    await press('save');
+    await save();
     const file = await download;
     assert.equal(file.suggestedFilename(), 'Main stage.yaml');
     await shows('status', 'Main stage.yaml built once more: no floating or overlap faults reported');

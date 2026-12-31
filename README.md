@@ -209,14 +209,16 @@ The 3D builder in the browser, SIM5 for short, is a page for laying out a rig. I
 your own, opens the scenes of this repository or a file of your own, shows items that float or overlap after each
 change and saves the rig as a new scene file.
 
-- **Left is what you can put in, right is what you have built.** Left are speakers and parts, a rig suggested for your
-  stage, and the ready-made rigs. Right, under "Your rig", are the selected item, the checks, the parts used and the file
-  to open or save. Where only one side has room, as on a phone, four tabs take their place: "Speakers", "Rigs", "Selected"
-  and "Check, save". They lie below the room, and at the right edge when the phone lies on its side.
+- **Left is what you can put in, right is what you have built.** Left are speakers and parts to add by hand, a rig
+  suggested for your speakers and your stage, and the ready-made rigs. Right are the selected item, then size, weight,
+  checks and parts of the rig. "File" at the top opens, names and saves it. Where only one side has room, as on a phone,
+  four tabs take their place: "Speakers", "Rigs", "Selected" and "Rig info". They lie below the room, and at the right
+  edge when the phone lies on its side.
 - **The rules stay in PHP.** The classes of `src/` run unchanged in the browser, by PHP as WebAssembly in a worker.
   [`App\Web\Builder`](src/Web/Builder.php) opens a scene, applies each change, checks the rig and writes the file.
   The JavaScript in [`web/`](web) draws it and previews a cabinet while it is dragged.
-- **A stage is a width, a height and a number of stacks.** The page draws every shape of a
+- **A suggestion needs your speakers and your stage.** You say how many of each speaker you have, then width, height and
+  number of stacks. The list starts with the speakers of the rig in the room. The page draws every shape of a
   [`stack`](docs/scenes.md#stack) that fits, by the rules of `scene:stack`, and the drawing you press opens.
 - **A listed rig opens ready solved.** The build has solved it already, and its drawing comes from the same answer.
   The list hides what is bigger than the stage. A searched rig and a file of your own are solved in the page.
@@ -242,7 +244,7 @@ change and saves the rig as a new scene file.
   uses the cross in the middle: `A` selects what is there, and held it takes that along with the view.
 - **Undo takes back the last 100 changes made on this screen**, one after the other. In a lobby it leaves alone what
   somebody else has done to an item since.
-- **The view has four styles**: plain, pretty with shadows and a floor that mirrors, lines, and comic. "Picture" saves the
+- **The view has four styles**: default, pretty with shadows and a floor that mirrors, lines, and comic. "Picture" saves the
   view as a PNG with 3840 pixels on its longer side, and "Full screen" leaves nothing but the room.
 - **The settings hold the field of view, the graphics and how one looks around**, and the browser
   keeps them. "Fast" draws at most one pixel per point, leaves out shadows and mirror, and asks a laptop with two graphics
@@ -254,7 +256,8 @@ change and saves the rig as a new scene file.
   the newer rig. Everybody has a colour: the others see it as a frame around what one has selected, and as a figure
   while one walks. No names, no chat, and nothing is stored on a disk. "Earlier rig" brings back one that was replaced.
 - **The open lobby takes everybody**, and more than 16 people get another one. Its rig starts afresh an hour after its
-  first item, and two minutes after the last person has left.
+  first item, and two minutes after the last person has left. The button "Lobby" says how many are in there before one
+  joins.
 - **A private lobby takes who has a link**, and the link says what one can do there. An editor builds. A player walks
   through the room and changes nothing. A spectator looks, and nobody sees where. Whoever made the lobby gives out the
   links and can close it, which ends them. The rig stays until nobody was there for a day. After that, or after a
@@ -320,7 +323,7 @@ docs/
 No *binary* artefact is committed, with three exceptions. `build/` and `meshes/` are reproducible or third-party, so the
 repository stays text-only and diffable. The exception is [`standalone/`](standalone/README.md), single loudspeakers
 modelled by hand for people who asked for a Blender file, where the `.blend` and `.glb` are the deliverable itself. The other is [`published/`](published/README.md), the public package of a device
-whose source CAD may be published or that a printed build plan links to by QR code, with the CAD it comes from. The third is the icon of the 3D builder, `web/favicon.ico`.
+whose source CAD may be published or that a printed build plan links to by QR code, with the CAD it comes from. The third are the icon and the logo of the 3D builder, `web/favicon.ico` and `web/logo.webp`.
 The generated scenes under `scenes/generated/` **are** committed, on purpose, so that any of
 them can be read on the web without a checkout and a solve — see [docs/scenes.md](docs/scenes.md).
 
@@ -503,7 +506,7 @@ derivative of the documentation stays under the same licence. The code carries n
 **The built 3D builder** contains PHP, three.js and the YAML component of Symfony. Its `licences.txt` holds their
 licences and notices.
 
-**Not licensed**: `web/favicon.ico`, the association's mark.
+**Not licensed**: `web/favicon.ico` and `web/logo.webp`, the association's marks.
 
 **Not ours to license**: any mesh referenced by a spec's `mesh_override`. Those files are third-party
 CAD, they are deliberately not committed, and `docs/sources.md` records where each one came from and

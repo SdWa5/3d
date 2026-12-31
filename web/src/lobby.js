@@ -20,6 +20,20 @@ export const hueOf = (place) => HUES[place % HUES.length];
 export const colorOf = (place) => `hsl(${hueOf(place)}, 90%, 68%)`;
 
 /**
+ * Asks how many people build in the open lobby right now, without going in. Asked like for a private lobby, because
+ * whoever connects for the open one is in it.
+ *
+ * @returns {Promise<?number>} null when nobody says
+ */
+export const countOpen = () => new Promise((resolve) => {
+    const asking = new WebSocket(`${ADDRESS}?private`);
+    asking.onopen = () => asking.send('{"count": true}');
+    asking.onmessage = ({ data }) => resolve(JSON.parse(data).here ?? null);
+    // It also ends after the answer, which stays then.
+    asking.onclose = () => resolve(null);
+});
+
+/**
  * @param {object} page
  * @param {() => void} page.news hears that the server has a wall which is not on this screen yet
  * @param {() => void} page.people hears of everything else that has changed

@@ -10,6 +10,7 @@ declare(strict_types=1);
  *
  * It hears   {"key": "...", "open": true}   the way into a private lobby. With `open` the key is the secret of its
  *                                           owner, and a lobby that is not there begins
+ *            {"count": true}                at the door of a private lobby: how many are in the open ones, and no way in
  *            {"rows": [...], "base": 3}     the wall after an edit made on revision 3, without `base` another wall
  *            {"back": true}                 somebody wants the wall before this one
  *            {"holds": "p5"}                the item somebody has selected, or null
@@ -21,6 +22,7 @@ declare(strict_types=1);
  *                                           rows when it was taken, else false with the newest
  *            {"people": {"0": null, "2": "p5"}}   who is there and what they hold
  *            {"figures": {"2": [1, -4, 0, 3.1, "stand"], "5": null}}   who has moved
+ *            {"here": 3}                    that number, and the connection ends
  *            {"shut": true}                 no lobby has this key now
  *            {"refused": "...", "over": true}     a wall that is not taken, with `over` when the connection ends
  */
@@ -119,6 +121,11 @@ $server->onWebSocketConnect = static function (TcpConnection $person, Request $r
 
 /** Somebody at the door of a private lobby. */
 $knock = static function (TcpConnection $person, array $message) use ($lobbies, $welcome, $end): void {
+    if (true === ($message['count'] ?? null)) {
+        $person->close(json_encode(['here' => $lobbies->inOpen()], JSON_THROW_ON_ERROR));
+
+        return;
+    }
     $key = $message['key'] ?? null;
     if (true === ($message['open'] ?? null)) {
         $lobbies->open($key, time());
@@ -137,10 +144,6 @@ $knock = static function (TcpConnection $person, array $message) use ($lobbies, 
         return;
     }
     $welcome($person, $id, $place, $role);
-};
-
-$server->onWebSocketPong = static function (TcpConnection $person): void {
-    $person->context->heardAt = time();
 };
 
 $server->onWebSocketPong = static function (TcpConnection $person): void {
@@ -175,7 +178,7 @@ $server->onMessage = static function (TcpConnection $person, string $text) use (
     }
     $lobby = $lobbies->get($about->lobby);
     if ((isset($message['rows']) || isset($message['back'])) && !$about->role->builds()) {
-        $say($person, ['refused' => 'Only an editor changes this wall']);
+        $say($person, ['refused' => 'Only an editor changes this rig']);
     } elseif (isset($message['rows'])) {
         $base = $message['base'] ?? null;
         try {
