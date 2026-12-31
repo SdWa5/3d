@@ -1,5 +1,5 @@
 /**
- * The styles the room is drawn in: plain to work with, pretty to show, in lines like a drawing, and as a comic.
+ * The styles the room is drawn in: the default to work with, pretty to show, in lines like a drawing, and as a comic.
  *
  * Pretty is a studio: the wall is lit from the front and from behind, throws a shadow, and the floor mirrors it and ends in the dark.
  */
@@ -11,7 +11,7 @@ import { createInk, toon } from './comic.js';
 export const RIM = new THREE.LineBasicMaterial({ color: 0x9d9db0, transparent: true });
 
 const STYLES = {
-    plain: { ground: 0x0a0a0f, sky: 2.5, sun: 2, rim: 0x9d9db0, clear: 1, tone: THREE.NoToneMapping },
+    default: { ground: 0x0a0a0f, sky: 2.5, sun: 2, rim: 0x9d9db0, clear: 1, tone: THREE.NoToneMapping },
     pretty: { ground: 0x08080b, sky: 0, sun: 6, rim: 0xc8ccd8, clear: 0.12, tone: THREE.ACESFilmicToneMapping },
     lines: { ground: 0x0a0a0f, sky: 2.5, sun: 2, rim: 0xe8e8f0, clear: 1, tone: THREE.NoToneMapping },
     comic: { ground: 0x08080c, sky: 1.5, sun: 4.4, rim: 0x000000, clear: 0, tone: THREE.NoToneMapping },
@@ -26,7 +26,7 @@ const PERSON = {
     comic: new THREE.MeshStandardMaterial({ color: 0x25a835 }),
 };
 /** Saturation and lightness of the others in the lobby, each in a hue of their own. */
-const OTHERS = { plain: [0.9, 0.68], pretty: [0.65, 0.25], lines: [0.4, 0.38], comic: [0.75, 0.45] };
+const OTHERS = { default: [0.9, 0.68], pretty: [0.65, 0.25], lines: [0.4, 0.38], comic: [0.75, 0.45] };
 const dyes = new Map();
 function dyed(style, hue) {
     const name = `${style} ${hue}`;
@@ -85,7 +85,7 @@ export function createStyles({ renderer, scene, wall, figure, others, sky, sun, 
     const own = new WeakMap();
     /** The same aluminium for the light of the studio. */
     const aluminium = new WeakMap();
-    let worn = 'plain';
+    let worn = 'default';
     let studio = null;
     mirrored.scale.z = -1;
     scene.add(floor, mirrored, back, sun.target, back.target);
@@ -219,7 +219,7 @@ export function createStyles({ renderer, scene, wall, figure, others, sky, sun, 
         },
         /** Lets something be drawn plainly, whatever the room wears. */
         plainly(draw) {
-            light('plain');
+            light('default');
             draw();
             light(worn);
         },

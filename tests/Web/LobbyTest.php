@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Web;
 
+use App\Lobby\Lobbies;
 use App\Lobby\Lobby;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -229,6 +230,22 @@ final class LobbyTest extends TestCase
 
         $lobby->step($place, $at);
         self::assertSame([$place => null], $lobby->moved());
+    }
+
+    public function testOnlyThoseInOpenLobbiesAreCounted(): void
+    {
+        $lobbies = new Lobbies();
+        self::assertSame(0, $lobbies->inOpen());
+        for ($people = 1; $people <= Lobby::PLACES + 1; ++$people) {
+            $lobbies->enter(0);
+        }
+        $secret = str_repeat('a', 22);
+        $lobbies->open($secret, 0);
+        $lobbies->get($secret)->enter();
+        self::assertSame(Lobby::PLACES + 1, $lobbies->inOpen(), 'the full one and the next one');
+
+        $lobbies->get(1)->leave(0, 0);
+        self::assertSame(Lobby::PLACES, $lobbies->inOpen());
     }
 
     /** @return iterable<string, array{mixed}> */

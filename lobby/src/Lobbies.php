@@ -37,6 +37,14 @@ final class Lobbies
         return [$number, $place];
     }
 
+    /** How many people are in the open lobbies. */
+    public function inOpen(): int
+    {
+        $open = array_filter($this->lobbies, is_int(...), ARRAY_FILTER_USE_KEY);
+
+        return array_sum(array_map(static fn (Lobby $lobby): int => count($lobby->people()), $open));
+    }
+
     /**
      * Opens a private lobby, or finds it when it is there already.
      *

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
 import { chromium } from 'playwright-core';
-import { ORIGIN, respond } from './site.mjs';
+import { ORIGIN, serve } from './site.mjs';
 
 const complaints = [];
 let browser;
@@ -19,7 +19,7 @@ beforeEach(async () => {
     page.on('pageerror', (error) => complaints.push(String(error)));
     page.setDefaultTimeout(30_000);
     await page.addInitScript(() => { navigator.getGamepads = () => []; });
-    await page.context().route('**/*', respond);
+    await serve(page.context());
     await page.goto(ORIGIN + '/');
     await page.locator('#devices button', { hasText: 'Flexy Folded Horn Hybrid' }).click();
     await page.locator('#totals', { hasText: /^1 item,/ }).waitFor();
@@ -45,13 +45,13 @@ const size = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 test('every style looks different, the fourth press comes back to the first, and the browser keeps the choice', async () => {
     const looks = [];
-    for (const name of ['plain', 'pretty', 'lines', 'comic']) {
+    for (const name of ['default', 'pretty', 'lines', 'comic']) {
         await style(name);
         looks.push(await seen());
         await page.keyboard.press('v');
     }
     assert.equal(new Set(looks).size, 4);
-    await style('plain');
+    await style('default');
     assert.ok(looks[0] === await seen(), 'something of the other styles has stayed');
 
     await page.locator('[data-act=style]').first().click();
@@ -88,7 +88,9 @@ test('the picture shows the view alone, larger than the screen, named like the w
 
     // Without the frame of the selected item it is the same picture.
     await page.locator('#cabinet').selectOption('');
+    await page.locator('#of-file').click();
     await page.locator('#name').fill('Hall: 2/3 "loud"');
+    await page.keyboard.press('Escape');
     const [other, second] = await saved(() => page.locator('[data-act=picture]').click());
     assert.equal(other, 'Hall 2 3 loud.png');
     assert.ok(first.equals(second), 'the picture shows the frame of the selected item');
@@ -160,12 +162,14 @@ test('T and N open and close the side bars, R, F and Z do to the selected item w
     await page.keyboard.press('Control+z');
     await holds('yaw', '0');
 
+    await page.locator('#of-file').click();
     await page.locator('#name').fill('');
     await page.locator('#name').pressSequentially('brown fvtz');
     assert.equal(await page.locator('#name').inputValue(), 'brown fvtz');
-    assert.deepEqual([await visible('left'), await page.locator('#style').textContent()], [true, 'plain']);
+    assert.deepEqual([await visible('left'), await page.locator('#style').textContent()], [true, 'default']);
     // On a keyboard without these letters their places do the same.
-    await page.locator('#name').blur();
+    await page.keyboard.press('Escape');
+    await page.locator('#of-file').blur();
     await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'м', code: 'KeyV', bubbles: true })));
     await style('pretty');
 });

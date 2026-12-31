@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
-import { ORIGIN, respond } from './site.mjs';
+import { ORIGIN, serve } from './site.mjs';
 
 const FLEXY = 'Flexy Folded Horn Hybrid';
 const RIG = 'full-rig-stereo';
@@ -33,7 +33,7 @@ async function open(options = {}) {
         window.pad = { id: 'Pad', index: 1, connected: false, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 20 }, () => ({ value: 0 })) };
         navigator.getGamepads = () => [null, window.pad.connected ? window.pad : null];
     });
-    await page.context().route('**/*', respond);
+    await serve(page.context());
     await page.goto(ORIGIN + '/');
     await page.locator('#devices button').first().waitFor();
 }

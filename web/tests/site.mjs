@@ -23,3 +23,9 @@ export async function respond(route) {
         body: body ?? '',
     });
 }
+
+/** The page alone, whose question for the lobby finds nobody. */
+export async function serve(context) {
+    await context.route('**/*', respond);
+    await context.routeWebSocket(/\/live\?/, (socket) => socket.close());
+}

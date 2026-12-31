@@ -16,8 +16,12 @@ const narrow = matchMedia('(max-width: 60rem), (max-aspect-ratio: 1/1)');
 const $ = (id) => document.getElementById(id);
 /** With room for one bar, each tab shows a part of one, and unfolds what it is named after. */
 const TABS = { devices: ['left', 'of-devices'], rigs: ['left', 'of-rigs'], selected: ['right', 'of-selected'], rig: ['right', 'of-checks'] };
-/** Below the room a bar has two sizes, because whoever walks needs more of the room, and beside it the tabs share one. */
-const state = { left: null, right: null, beside: null, below: null, walk: null, hidden: [], folded: [], tab: 'devices' };
+/**
+ * Until somebody folds a section, `folds` is null and the page itself says which ones are open.
+ *
+ * Below the room a bar has two sizes, because whoever walks needs more of the room, and beside it the tabs share one.
+ */
+const state = { left: null, right: null, beside: null, below: null, walk: null, hidden: [], folds: null, tab: 'devices' };
 /** The bars that were hidden before full screen, null beside it. */
 let before = null;
 /** Hears when full screen begins and ends. */
@@ -60,12 +64,12 @@ function show(name, tab = name === 'left' ? 'devices' : 'rig') {
 /** Shows or hides a bar, by itself the other way round than it is. */
 export function toggleBar(name, shown = state.hidden.includes(name)) {
     shown ? show(name) : change({ hidden: [...state.hidden, name] });
-    // Its top holds what is asked for most, such as the totals and the checks.
+    // Its top holds what is asked for most.
     $(name).scrollTop = 0;
 }
 
 /** Where only one bar has room, shows a part of it, unless the room is wanted alone. */
-export function showTab(tab) {
+function showTab(tab) {
     if (narrow.matches && state.hidden.length < 2) {
         show(TABS[tab][0], tab);
     }
@@ -151,13 +155,6 @@ export function connectBars(hear) {
     for (const button of document.querySelectorAll('#tabs button')) {
         button.addEventListener('click', () => pressTab(button.dataset.tab));
     }
-    // A field that is not in sight cannot say what is wrong with it. The browser goes to the first one after this.
-    $('stage').addEventListener('invalid', ({ target }) => {
-        if (target === [...target.form.elements].find((field) => field.matches(':invalid'))) {
-            showTab('rigs');
-        }
-    }, true);
-    $('devices').addEventListener('invalid', () => showTab('devices'), true);
     document.addEventListener('keydown', ({ key }) => key === 'Escape' && fullScreen(false));
     // Where the browser takes Escape for itself, it tells only that its full screen is over. One that began too late ends here.
     document.addEventListener('fullscreenchange', () => {
@@ -168,8 +165,8 @@ export function connectBars(hear) {
         }
     });
     for (const section of document.querySelectorAll(SECTIONS)) {
-        section.open = !state.folded.includes(section.id);
-        section.addEventListener('toggle', () => change({ folded: [...document.querySelectorAll(SECTIONS)].filter(({ open }) => !open).map(({ id }) => id) }));
+        section.open = state.folds === null ? section.open : !state.folds.includes(section.id);
+        section.addEventListener('toggle', () => change({ folds: [...document.querySelectorAll(SECTIONS)].filter(({ open }) => !open).map(({ id }) => id) }));
     }
     narrow.addEventListener('change', fit);
     window.addEventListener('resize', apply);
