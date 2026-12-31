@@ -104,6 +104,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - TODO and this file: effort estimates with the *Effort* column; its `phys` mark is in *Needs* now (public repo).
 
+## [0.196.0] - 2026-12-31
+
+### Added
+
+- `docs/enclosures/README.md`: the horn hybrid as the thirteenth type, a straight horn with a port behind the cone, which
+  the RS660 is
+- The speaker pages give power, frequency range, impedance and sensitivity per driver, beside the sensitivity in external
+  catalogues, which `docs/sources.md` lists. The page of the RS660 gives the sensitivity of the complete system.
+- `published/self-built-top-2x12/README.md`: the estimates of the new crossover with and without the printed HF horns, what
+  another crossover frequency or an L-pad would change, and the graph of the crossover from 20 Hz up with a part of it
+  larger
+- `tools/enclosures/shapes.py`: `cut` keeps the colour of a part of the air off the wall behind it
+- TODO: WEB-28, a fader moves the cut through the speaker
+
+### Changed
+
+- The cuts follow the 3D models: the raised mounting ring of the Flexy, the throat plates and the flares of the RS660, the
+  Achenbach 18, the Eighteen Sound top and our own top
+- `published/skram/`: the cut shows both vents behind it in the colour of the port
+
 ## [0.195.0] - 2026-12-31
 
 ### Added

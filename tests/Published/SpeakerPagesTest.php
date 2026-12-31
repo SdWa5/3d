@@ -75,12 +75,16 @@ final class SpeakerPagesTest extends TestCase
     #[DataProvider('pages')]
     public function testThePageOfASpeakerWeHaveNamesItsDrivers(string $page): void
     {
+        $text = (string) file_get_contents($page);
+        self::assertStringContainsString("\n## Drivers\n", $text);
+        self::assertStringContainsString('| Driver | Rated power | Frequency range | Impedance | Sensitivity |', $text);
         if (!isset(self::table($page)['At SdWa5'])) {
-            self::assertStringNotContainsString("\n## Drivers\n", (string) file_get_contents($page));
-
             return;
         }
 
+        self::assertStringContainsString('### Driver sensitivity', $text);
+        self::assertStringContainsString('https://loudspeakerdatabase.com/', $text);
+        self::assertMatchesRegularExpression('/\| [^|]+ \| \d+ W (?:nominal|AES) \| [\d,]+–[\d,]+ Hz \| 8 Ω \| \[?\d+(?:\.\d+)? dB/', $text);
         self::assertStringContainsString('[Drivers](#drivers)', self::table($page)['At SdWa5']);
         self::assertMatchesRegularExpression('/\n## Drivers\n(?:(?!\n## ).)*\[data sheet\]\(https:/s', (string) file_get_contents($page));
     }

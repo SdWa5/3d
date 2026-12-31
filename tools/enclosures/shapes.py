@@ -10,11 +10,15 @@ panels     lines through the middle of every inner panel; the outer walls follow
 borders    lines where one part of the air ends and the next one starts, such as the inner end of a port
 air        a name, its kind and points in it, which are also where its label stands. The kind is horn, port, chamber
            for one behind the cone or front for a chamber or a line in front of it
+           With `cut` its colour lies in the cut alone, not on the wall behind it
 closed     points in spaces that stay without a colour, such as the one behind a bent reflector or the recess in front
            of a baffle
 driver     size in inches, the middle of its hole in the panel, and the direction in which its cone looks
 drivers    several instead of one `driver`. One with `passive`, its mass in kilograms and its resonance in hertz, has no
-           motor. One with `deep` is a compression driver of that length, and its `size` is in millimetres
+           motor. One with `deep` is a compression driver of that length, and its `size` is in millimetres. `steps`
+           are its parts from the front to the back as [radius, length]. `long` is how many times as long as usual the
+           motor of a cone is. `rim` gives the depth of a raised mounting ring from the driver face to its seat
+           and `throat` describes a rear-mounted cone with a round plate, in millimetres from its mounting face
 paths      the ways of the sound, each from its driver to the outside, and what it leaves the box by. A picture lets
            every way start in the middle of the driver: on its axis, or beside it at half its height. `starts` are the
            points it shows in place of the first one where response.py counts from elsewhere, and `line` is the middle
@@ -30,6 +34,8 @@ panel      the thickness of its panels, 18 mm without it
 back       the width of its back when that is narrower than the front
 beside     how far the cut lies beside the middle, to pass through something that is not there
 panels     also as {line, thick, from, to}, for one with a thickness of its own or that does not reach from side to side
+sides      the outline of the side wall, where it does not fill the whole height and depth
+front      the front edge of the lid and the floor as [x, away] from the middle to the side, where it is not straight
 boards     panels that run from the back to the front: `x` is where they start and end, `ring` their outline as
            [y, away]. One with a `kind` is not wood but the air of a port, which ends in a hole in the front
 horns      round and square horns and tubes: `wall` is the thickness, and every station is [x, y, half its height, half
@@ -91,26 +97,50 @@ def driver_profile(driver):
     """Half of a driver as closed outlines of (radius, place on its axis), 0 being the front of its panel."""
     if "deep" in driver:
         radius, deep = driver["size"] / 2, driver["deep"]
+        if "steps" in driver:
+            place, steps = 0, []
+            for wide, length in driver["steps"]:
+                steps.append(box(0, place - length, wide, place))
+                place -= length
+            return {"motor": unary_union(steps)}
         return {"motor": Polygon([(0, 0), (0.6 * radius, 0), (0.6 * radius, -0.12 * deep), (radius, -0.12 * deep),
                                   (radius, -deep), (0, -deep)])}
 
     size = driver["inch"] * 25.4
+    long = size * driver.get("long", 1)
     rim, reach = 0.5 * size, 0.46 * size
     cone = [(rim, -5), (reach, -5), (0.435 * size, 7), (0.4 * size, -5), (0.105 * size, -0.2 * size)]
 
     def sheet(points, thickness):
         return LineString(points).buffer(thickness / 2, cap_style="flat", join_style="mitre")
 
+    if "throat" in driver:
+        throat = driver["throat"]
+        outer, inner = throat["outer"], throat["inner"]
+        # The cone sits behind the annular plate. The frame seals the edge, leaving space for the cone to move.
+        return {
+            "plate": box(throat["radius"], 0, outer, throat["depth"]),
+            "lip": box(*throat["lip"]),
+            "frame": box(inner, -throat["frame"], outer, 0),
+            "cone": sheet(throat["cone"], 3),
+            "basket": sheet(throat["basket"], 6),
+            "motor": Polygon(throat["motor"]),
+        }
+
     if "passive" in driver:
         return {"cone": sheet([*cone, (0, -0.2 * size)], 6)}
 
-    return {
+    parts = {
         "motor": Polygon([(0, -0.15 * size), (0.08 * size, -0.165 * size), (0.11 * size, -0.2 * size),
-                          (0.11 * size, -0.25 * size), (0.25 * size, -0.25 * size), (0.25 * size, -0.4 * size),
-                          (0, -0.4 * size)]),
+                          (0.11 * size, -0.25 * long), (0.25 * size, -0.25 * long), (0.25 * size, -0.4 * long),
+                          (0, -0.4 * long)]),
         "cone": sheet(cone, 6),
-        "basket": sheet([(reach, -6), (0.43 * size, -0.06 * size), (0.235 * size, -0.255 * size)], 7),
+        "basket": sheet([(reach, -6), (0.43 * size, -0.06 * size), (0.235 * size, -0.255 * long)], 7),
     }
+
+    if "rim" in driver:
+        parts["rim"] = box(reach, -driver["rim"], rim, 0)
+    return parts
 
 
 def placed(shape, at, faces):
@@ -233,6 +263,11 @@ def shapes(data):
         if "deep" in driver:
             membranes.append(parts["motor"])
             continue
+        if "throat" in driver:
+            # The side wall lies beyond this round driver, so all of the wall behind it belongs to the chamber.
+            continue
+        if "rim" in parts:
+            membranes.append(parts["rim"])
         size = driver["inch"] * 25.4
         holes.append(placed(box(0, -2 * PANEL, 0.46 * size, 2 * PANEL), at, faces))
         membranes.append(placed(box(0, -0.01, 0.48 * size, 0.01), at, faces))
@@ -258,7 +293,10 @@ def shapes(data):
         border = LineString(line).buffer(0.01, cap_style="flat")
         free, behind = free - border, behind - border
 
-    air = [{**part, "shape": around(free, part, data), "wall": around(behind, part, data)} for part in data["air"]]
+    air = [{**part, "shape": around(free, part, data)} for part in data["air"]]
+    for part in air:
+        if not part.get("cut"):
+            part["wall"] = around(behind, part, data)
     air += [{"kind": "horn", "at": [], "shape": shape} for shape in blown]
 
     return {
@@ -323,6 +361,8 @@ def export(data, parts):
         + [{"shape": ring, "from": start, "to": end} for shape, start, end in panel_shapes(data)
            if start or end is not None for ring in rings(shape & parts["outline"])],
         "boards": data.get("boards", []),
+        "sides": data.get("sides"),
+        "front": data.get("front"),
         "horns": [horn_body(horn) for horn in data.get("horns", [])],
         "air": [{"kind": part["kind"], "away": part.get("away"), "shape": rings(part["wall"])}
                 for part in parts["air"] if "wall" in part],

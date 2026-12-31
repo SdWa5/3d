@@ -136,18 +136,25 @@ def box(model, cut):
     data, wall = cut.data, cut.data["panel"]
     wood, edge = model.material("plywood", "925f1f"), model.material("cut plywood", "e8cf9c")
     zones = {kind: model.material(kind, colour.lstrip("#"), roughness=0.9) for kind, colour in ZONES.items()}
-    outline = [[0, 0], [data["depth"], 0], [data["depth"], data["across"]], [0, data["across"]]]
+    outline = data["sides"] or [[0, 0], [data["depth"], 0], [data["depth"], data["across"]], [0, data["across"]]]
     model.mesh_object("far-wall", between([outline], *(partial(lambda away, x, y: cut.wall(x, y, away), away)
                                                        for away in (cut.half - wall, cut.half))), "Box", wood)
 
     holes = []
     for driver in data["drivers"]:
-        if "inch" in driver:
+        if "inch" in driver and "throat" not in driver:
             radius = 0.46 * driver["inch"] * 25.4
             cylinder = [[0, -3 * wall], [radius, -3 * wall], [radius, 3 * wall], [0, 3 * wall]]
             holes.append(turned(cut, driver, cylinder, -90, 270))
     holes += [around(cut, horn["hole"], closed=True, caps=True) for horn in data["horns"]]
     holes += [beam(cut, board["ring"], board["x"][0], board["x"][1] + 2) for board in data["boards"] if "kind" in board]
+    if data["front"]:
+        # What the front edge of the lid and the floor leaves away, as seen from above.
+        ahead = data["depth"] + 50
+        ring = [[ahead, -10], [data["front"][0][0], -10], *data["front"], [data["front"][-1][0], cut.half + 10],
+                [ahead, cut.half + 10]]
+        holes.append(between([ring], *(partial(lambda y, x, away: cut.place(x, y, away), y)
+                                       for y in (-10, data["across"] + 10))))
     holes = [model.mesh_object(f"hole-{index + 1}", hole, "Box", wood) for index, hole in enumerate(holes)]
 
     for index, given in enumerate(data["panels"]):

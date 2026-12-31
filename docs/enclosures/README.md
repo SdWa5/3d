@@ -1,6 +1,9 @@
 # Speaker enclosure types
 
-![Twelve speaker enclosures cut open, from the sealed box to the Paraflex](enclosure-types.webp)
+![Thirteen speaker enclosures cut open, from the sealed box to the Paraflex](enclosure-types.webp)
+
+These examples compare how enclosures load a bass driver. The same cabinet can also be described by its
+coverage, the number of frequency bands it reproduces and the placement of its drivers.
 
 A cone moves air on both of its sides, and the enclosure decides what becomes of the sound from its back. The dashed
 lines show the ways of the sound. Horns and long lines are blue, and ports are green. A chamber behind the cone is
@@ -14,6 +17,7 @@ orange, and a chamber or a short line in front of it is violet.
 | [Bandpass](#bandpass) | Loud in its band, protects its driver | Plays about two octaves only |
 | [Sixth-order bandpass](#sixth-order-bandpass) | A wider band than the simple bandpass | Two ports to tune, and both have to be large |
 | [Straight horn](#straight-horn) | Loud for its power | Too large for deep bass |
+| [Horn hybrid](#horn-hybrid) | Loud for its power, and deeper than its horn alone | Large, falls steeply below its tuning |
 | [Folded horn](#folded-horn) | Loud for its power, also in the bass | Deep notes need a very large mouth |
 | [Folded horn hybrid](#folded-horn-hybrid) | Loud for its power, and deeper than its horn alone | Many panels, falls steeply below its tuning |
 | [W-bin](#w-bin) | Loud up to the low mids | Colours the midrange |
@@ -136,10 +140,20 @@ Below the lower tuning nothing holds the cone, so it needs a high-pass filter.
 The cone plays into a horn, a duct that widens towards its mouth. The horn couples the cone to the air, so more of the
 amplifier's power becomes sound. How deep it reaches depends on the mouth, whose edge should be about one wavelength
 long in free air. The mouth in this cut is large enough from about 125 Hz. The woofers of our
-[2×12″ top](../../published/self-built-top-2x12/README.md) and of the
-[Community RS660](../../standalone/community-rs660/README.md) play into straight horns, and the RS660 also has ports.
+[2×12″ top](../../published/self-built-top-2x12/README.md) play into straight horns.
 
 ![Loudest level of the straight horn, over 130 dB from 33 Hz up](straight-horn-range.svg)
+
+## Horn hybrid
+
+![Horn hybrid from the side, a straight horn with a port above it](horn-hybrid.svg)
+![Horn hybrid cut open, the port leads from the chamber behind the cone to the front](horn-hybrid-cutaway.webp)
+
+This is the straight horn with a port in the chamber behind the cone. The port adds output below the range of the horn,
+in the same way as in a bass reflex box, and the horn gives up a little of its height for it. The woofers of the
+[Community RS660](../../standalone/community-rs660/README.md) are of this type, with the port between their two horns.
+
+![Loudest level of the horn hybrid, over 130 dB from 27 Hz up](horn-hybrid-range.svg)
 
 ## Folded horn
 
@@ -235,6 +249,7 @@ to:
 | Bandpass | 312 l | 105 l | 130 l, 48 Hz |
 | Sixth-order bandpass | 290 l | 127 l, 36 Hz | 77 l, 77 Hz |
 | Straight horn | 454 l | 205 l | 174 l |
+| Horn hybrid | 454 l | 209 l, 35 Hz | 165 l |
 | Folded horn | 403 l | 142 l | 183 l |
 | Folded horn hybrid | 403 l | 131 l, 35 Hz | 183 l |
 | W-bin | 540 l | 135 l, 40 Hz | 286 l |
